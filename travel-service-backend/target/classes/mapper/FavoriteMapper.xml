@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.FavoriteMapper">
+    
+    <select id="findByUserAndScenic" resultType="com.travel.service.entity.Favorite">
+        SELECT * FROM favorite 
+        WHERE user_id = #{userId} AND scenic_id = #{scenicId}
+        LIMIT 1
+    </select>
+    
+    <insert id="insert" parameterType="com.travel.service.entity.Favorite" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO favorite (user_id, scenic_id)
+        VALUES (#{userId}, #{scenicId})
+    </insert>
+    
+    <delete id="deleteByUserAndScenic">
+        DELETE FROM favorite 
+        WHERE user_id = #{userId} AND scenic_id = #{scenicId}
+    </delete>
+    
+    <select id="findScenicIdsByUser" resultType="java.lang.Long">
+        SELECT scenic_id FROM favorite WHERE user_id = #{userId}
+    </select>
+    
+    <select id="countByScenicId" resultType="int">
+        SELECT COUNT(*) FROM favorite WHERE scenic_id = #{scenicId}
+    </select>
+    
+    <select id="findListByUserId" resultType="com.travel.service.entity.Favorite">
+        SELECT f.id, f.user_id AS userId, f.scenic_id AS scenicId, f.create_time AS createTime,
+               s.name AS scenicName, s.location AS location
+        FROM favorite f
+        LEFT JOIN scenic_spot s ON f.scenic_id = s.id
+        WHERE f.user_id = #{userId}
+        ORDER BY f.create_time DESC
+    </select>
+    
+</mapper>

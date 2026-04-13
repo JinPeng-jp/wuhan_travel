@@ -1,0 +1,92 @@
+<view class="page-user">
+  <navigation-bar title="我的" back="{{false}}" color="#fff" background="#d43c33"></navigation-bar>
+
+  <scroll-view scroll-y class="user-scroll">
+    <!-- 未完成微信资料登录：简洁入口 -->
+    <block wx:if="{{!wxProfileLogin}}">
+      <view class="login-hero">
+        <view class="login-hero-mark">武</view>
+        <view class="login-hero-title">武汉文旅</view>
+        <view class="login-hero-desc">登录后可同步收藏、评论与打卡记录</view>
+        <button class="login-hero-btn" bindtap="openLoginPanel">用户登录</button>
+      </view>
+    </block>
+
+    <!-- 已完成登录：资料摘要 -->
+    <block wx:else>
+      <view class="header-bg header-bg--compact">
+        <image class="avatar-display" src="{{userInfo.avatar || 'https://picsum.photos/id/64/160/160'}}" mode="aspectFill" />
+        <view class="user-name">{{userInfo.nickname || userInfo.nickName || '用户'}}</view>
+        <view class="user-id">ID: {{userId ? userId : '未登录'}}</view>
+        <button class="btn-text-link" bindtap="openLoginPanel" size="mini">修改资料</button>
+      </view>
+    </block>
+
+    <view class="func-card">
+      <view class="func-grid">
+        <view class="func-item" bindtap="goToMyList" data-type="checkin">
+          <view class="icon-wrapper">📍</view>
+          <text class="func-text">我的打卡</text>
+        </view>
+        <view class="func-item" bindtap="goToMyList" data-type="favorite">
+          <view class="icon-wrapper">❤️</view>
+          <text class="func-text">我的收藏</text>
+        </view>
+        <view class="func-item" bindtap="goToMyList" data-type="comment">
+          <view class="icon-wrapper">💬</view>
+          <text class="func-text">我的评论</text>
+        </view>
+        <view class="func-item" bindtap="showFeedback">
+          <view class="icon-wrapper">📝</view>
+          <text class="func-text">投诉反馈</text>
+        </view>
+      </view>
+    </view>
+
+    <view
+      class="logout-section {{wxProfileLogin ? '' : 'logout-section--muted'}}"
+      bindtap="onLogoutTap"
+    >
+      <text>退出登录</text>
+    </view>
+  </scroll-view>
+
+  <!-- 登录弹层：chooseAvatar + nickname，仅此处使用微信填写能力 -->
+  <view wx:if="{{showLoginPanel}}" class="login-mask" bindtap="closeLoginPanel" catchtouchmove="noop">
+    <view class="login-sheet" catchtap="noop">
+      <view class="login-sheet-title">用户登录</view>
+      <view class="login-sheet-sub">请选择头像并填写昵称（可选用微信昵称）</view>
+
+      <button class="login-sheet-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseWechatAvatar">
+        <image
+          wx:if="{{loginPreviewAvatar}}"
+          class="login-sheet-avatar-img"
+          src="{{loginPreviewAvatar}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="login-sheet-avatar-placeholder">
+          <text>点击选择头像</text>
+        </view>
+      </button>
+
+      <!-- type=nickname 用「微信昵称」时，bindinput 可能不同步；按官方建议用 form 提交收集 -->
+      <form bindsubmit="onLoginFormSubmit">
+        <view class="nickname-row login-nickname-row">
+          <text class="nickname-label">昵称</text>
+          <input
+            class="nickname-input"
+            name="nickname"
+            type="nickname"
+            placeholder="请输入或选用微信昵称"
+            bindinput="onNicknameInput"
+            bindblur="onNicknameBlur"
+            adjust-position="{{true}}"
+            cursor-spacing="120"
+          />
+        </view>
+        <button class="login-submit-btn" form-type="submit">登录</button>
+      </form>
+      <button class="login-cancel-btn" bindtap="closeLoginPanel">取消</button>
+    </view>
+  </view>
+</view>

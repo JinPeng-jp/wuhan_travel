@@ -1,0 +1,50 @@
+<!--index.wxml - 首页使用简短地址和简短介绍-->
+<navigation-bar title="武汉文旅" back="{{false}}" color="#fff" background="#d43c33"></navigation-bar>
+
+<scroll-view scroll-y class="scroll-view" enhanced="true" show-scrollbar="true">
+  <!-- Banner Swiper -->
+  <swiper class="banner-swiper" indicator-dots="true" autoplay="true" interval="3000" duration="500" circular="true">
+    <block wx:for="{{banners}}" wx:key="id">
+      <swiper-item>
+        <image src="{{item.imageUrl || item.image_url}}" mode="aspectFill" bindtap="onBannerTap" data-id="{{item.linkId}}" />
+      </swiper-item>
+    </block>
+  </swiper>
+
+  <view class="container">
+    <!-- Hot Section -->
+    <view class="section">
+      <view class="section-header">
+        <text class="title">🔥 热门景点</text>
+      </view>
+      
+      <!-- 横向列表布局 - 使用简短介绍 -->
+      <view class="scenic-list">
+        <block wx:for="{{hotScenics}}" wx:key="id">
+          <view class="scenic-list-item" bindtap="navigateToDetail" data-id="{{item.id}}">
+            <view class="scenic-thumb">
+              <image src="{{item.coverImage || item.cover_image}}" class="scenic-thumb-img" mode="aspectFill" />
+            </view>
+            <view class="scenic-info">
+              <view class="scenic-name">{{item.name}}</view>
+              <!-- 简短介绍 - 优先使用驼峰命名 -->
+              <view class="scenic-short-intro" wx:if="{{item.shortIntro || item.short_intro}}">
+                {{item.shortIntro || item.short_intro}}
+              </view>
+              <view class="scenic-short-intro" wx:else style="color: #ccc;">暂无简介</view>
+              
+              <view class="scenic-meta">
+                <!-- 简短地址 - 优先使用驼峰命名 -->
+                <text class="scenic-short-address" wx:if="{{item.shortAddress || item.short_address}}">
+                  📍 {{item.shortAddress || item.short_address}}
+                </text>
+                <text class="scenic-short-address" wx:else style="color: #ccc;">📍 武汉</text>
+                <text class="favorite-count">❤️ {{item.favoriteCount || 0}}</text>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+</scroll-view>
