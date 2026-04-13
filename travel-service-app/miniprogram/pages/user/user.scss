@@ -1,0 +1,336 @@
+.page-user {
+  min-height: 100vh;
+  position: relative;
+  background: #e9ecf1;
+}
+
+.user-scroll {
+  height: 100vh;
+  box-sizing: border-box;
+  padding-bottom: 40rpx;
+}
+
+/* ---------- 未登录：主按钮 ---------- */
+.login-hero {
+  margin: 48rpx 32rpx 32rpx;
+  padding: 56rpx 40rpx 48rpx;
+  background: linear-gradient(165deg, #ffffff 0%, #f7f4f4 100%);
+  border-radius: 28rpx;
+  text-align: center;
+  border: 1rpx solid #e8e4e4;
+  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.06);
+}
+
+.login-hero-mark {
+  width: 96rpx;
+  height: 96rpx;
+  margin: 0 auto 24rpx;
+  line-height: 96rpx;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #e64545 0%, #c62828 100%);
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(212, 60, 51, 0.35);
+}
+
+.login-hero-title {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 16rpx;
+}
+
+.login-hero-desc {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 40rpx;
+  padding: 0 16rpx;
+}
+
+.login-hero-btn {
+  width: 100%;
+  max-width: 480rpx;
+  margin: 0 auto;
+  padding: 22rpx 0;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, #d43c33 0%, #c62828 100%);
+  border-radius: 999rpx;
+  border: none;
+  box-shadow: 0 10rpx 28rpx rgba(212, 60, 51, 0.35);
+}
+
+.login-hero-btn::after {
+  border: none;
+}
+
+/* ---------- 已登录：顶部资料 ---------- */
+.header-bg {
+  margin: 24rpx 24rpx 20rpx;
+  padding: 40rpx 32rpx 36rpx;
+  text-align: center;
+  background: linear-gradient(180deg, #f5e8e8 0%, #faf6f6 50%, #f0f1f4 100%);
+  border-radius: 28rpx;
+  border: 1rpx solid #e0d4d4;
+  box-shadow: 0 8rpx 28rpx rgba(0, 0, 0, 0.06);
+}
+
+.header-bg--compact {
+  margin-top: 32rpx;
+}
+
+.avatar-display {
+  width: 144rpx;
+  height: 144rpx;
+  border-radius: 50%;
+  border: 4rpx solid #fff;
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.08);
+  margin-bottom: 20rpx;
+}
+
+.user-name {
+  font-size: 38rpx;
+  font-weight: 600;
+  color: #141414;
+  margin-bottom: 8rpx;
+}
+
+.user-id {
+  font-size: 26rpx;
+  color: #5a5a5a;
+  margin-bottom: 20rpx;
+}
+
+.btn-text-link {
+  margin: 0 auto;
+  padding: 8rpx 28rpx;
+  font-size: 26rpx;
+  color: #d43c33;
+  background: rgba(212, 60, 51, 0.08);
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(212, 60, 51, 0.35);
+}
+
+.btn-text-link::after {
+  border: none;
+}
+
+/* ---------- 登录弹层 ---------- */
+.login-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  /* 低于 cover-view 的 TabBar 时会被盖住，登录时改为隐藏 TabBar；此处仍设较高便于遮罩普通组件 */
+  z-index: 10050;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 100rpx 36rpx 120rpx;
+  padding-top: calc(80rpx + env(safe-area-inset-top));
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.login-sheet {
+  width: 100%;
+  max-width: 620rpx;
+  max-height: 78vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 28rpx;
+  padding: 40rpx 36rpx 48rpx;
+  box-shadow: 0 24rpx 80rpx rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.login-sheet-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  text-align: center;
+  margin-bottom: 12rpx;
+}
+
+.login-sheet-sub {
+  font-size: 24rpx;
+  color: #888;
+  text-align: center;
+  line-height: 1.5;
+  margin-bottom: 36rpx;
+}
+
+/* 微信 button 默认会拉宽，强制正方形正圆，避免椭圆形 */
+.login-sheet-avatar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 200rpx !important;
+  min-width: 200rpx !important;
+  max-width: 200rpx !important;
+  height: 200rpx !important;
+  min-height: 200rpx !important;
+  max-height: 200rpx !important;
+  margin: 0 auto 32rpx;
+  padding: 0 !important;
+  line-height: 0 !important;
+  border-radius: 50% !important;
+  overflow: hidden;
+  background: #eee;
+  border: 4rpx solid #f0f0f0;
+  box-sizing: border-box;
+}
+
+.login-sheet-avatar-btn::after {
+  border: none;
+}
+
+.login-sheet-avatar-img {
+  width: 200rpx;
+  height: 200rpx;
+  display: block;
+  border-radius: 50%;
+}
+
+.login-sheet-avatar-placeholder {
+  width: 200rpx;
+  height: 200rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx;
+  box-sizing: border-box;
+  font-size: 26rpx;
+  color: #999;
+  text-align: center;
+  line-height: 1.4;
+  border-radius: 50%;
+}
+
+.nickname-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 28rpx;
+  background: #f8f8f8;
+  border-radius: 16rpx;
+  border: 1rpx solid #e8e8e8;
+  box-sizing: border-box;
+  margin-bottom: 28rpx;
+}
+
+.login-nickname-row {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.nickname-label {
+  flex-shrink: 0;
+  width: 100rpx;
+  font-size: 30rpx;
+  color: #333;
+}
+
+.nickname-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 30rpx;
+  color: #1a1a1a;
+  height: 48rpx;
+  line-height: 48rpx;
+}
+
+.login-submit-btn {
+  width: 100%;
+  padding: 22rpx 0;
+  margin-bottom: 16rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, #d43c33 0%, #c62828 100%);
+  border-radius: 999rpx;
+  border: none;
+}
+
+.login-submit-btn::after {
+  border: none;
+}
+
+.login-cancel-btn {
+  width: 100%;
+  padding: 18rpx 0;
+  font-size: 28rpx;
+  color: #666;
+  background: #f5f5f5;
+  border-radius: 999rpx;
+  border: none;
+}
+
+.login-cancel-btn::after {
+  border: none;
+}
+
+/* ---------- 功能网格 ---------- */
+.func-card {
+  margin: 0 24rpx 24rpx;
+  background: #fafafa;
+  border-radius: 24rpx;
+  padding: 30rpx 20rpx;
+  box-shadow: 0 6rpx 22rpx rgba(0, 0, 0, 0.08);
+  border: 1rpx solid #e2e4e8;
+}
+
+.func-grid {
+  display: flex;
+}
+
+.func-item {
+  width: 25%;
+  text-align: center;
+  padding: 20rpx 0;
+}
+
+.icon-wrapper {
+  font-size: 48rpx;
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.func-text {
+  font-size: 26rpx;
+  color: #2a2a2a;
+}
+
+.logout-section {
+  margin: 30rpx 24rpx;
+  background: #f7f7f8;
+  border-radius: 20rpx;
+  padding: 32rpx 40rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.07);
+  border: 2rpx solid #e85555;
+}
+
+.logout-section text:first-child {
+  font-size: 32rpx;
+  color: #ff6b6b;
+  font-weight: 600;
+}
+
+/* 未完成微信资料登录：退出按钮置灰 */
+.logout-section--muted {
+  background: #eceef2;
+  border-color: #cfd4dc;
+  box-shadow: none;
+}
+
+.logout-section--muted text:first-child {
+  color: #9aa0a8;
+  font-weight: 500;
+}

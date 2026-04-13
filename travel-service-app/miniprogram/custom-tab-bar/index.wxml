@@ -1,0 +1,9 @@
+<!-- 自定义 TabBar（cover-view 层级高于页面：登录弹层打开时通过 hidden 隐藏，避免遮挡与重叠） -->
+<cover-view wx:if="{{!hidden}}" class="tab-bar">
+  <cover-view class="tab-bar-item {{selected === 0 ? 'active' : ''}}" bindtap="switchTab" data-index="0" data-path="/pages/index/index">
+    <cover-view class="tab-text">首页</cover-view>
+  </cover-view>
+  <cover-view class="tab-bar-item {{selected === 1 ? 'active' : ''}}" bindtap="switchTab" data-index="1" data-path="/pages/user/user">
+    <cover-view class="tab-text">我的</cover-view>
+  </cover-view>
+</cover-view>
