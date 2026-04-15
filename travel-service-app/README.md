@@ -1,10 +1,10 @@
 # 武汉文旅小程序 - 前端
 
 ## 项目结构
-- `miniprogram/` : 小程序源码 (TS + SCSS)
-- 使用了现有 navigation-bar 组件
-- 新增页面: `scenic-detail`, `user`
-- API 工具: `utils/api.ts` (封装请求, 自动带 X-User-Id)
+- 小程序根目录: `app.*`、`pages/`、`components/`、`custom-tab-bar/`、`sitemap.json`（TS + SCSS）
+- `services/api.ts`: 封装请求, 自动带 `X-User-Id`
+- `utils/`: 通用工具（时间、媒体 URL 等）
+- `assets/images/`: 静态图片资源
 
 ## 快速启动
 
