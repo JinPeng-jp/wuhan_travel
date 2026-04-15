@@ -12,6 +12,9 @@ export function feedbackPage(params: {
   return unwrap(http.get<ApiResult<PageResult<Feedback>>>('/admin/feedback/page', { params }))
 }
 
-export function feedbackPatch(id: number, body: { status: number; handleRemark?: string }) {
+export function feedbackPatch(
+  id: number,
+  body: { status?: number; handleRemark?: string; adminReply?: string },
+) {
   return unwrap(http.patch<ApiResult<string>>(`/admin/feedback/${id}`, body))
 }

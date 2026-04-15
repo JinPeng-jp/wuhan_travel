@@ -9,7 +9,10 @@
 
     <select id="findById" resultType="com.travel.service.entity.Feedback">
         SELECT id, user_id AS userId, content, status, handler_admin_id AS handlerAdminId,
-               handle_remark AS handleRemark, handled_at AS handledAt, create_time AS createTime
+               handle_remark AS handleRemark, admin_reply AS adminReply, admin_replied_at AS adminRepliedAt,
+               user_satisfied AS userSatisfied, user_satisfied_at AS userSatisfiedAt,
+               user_unsatisfied_at AS userUnsatisfiedAt, user_unsatisfied_note AS userUnsatisfiedNote,
+               handled_at AS handledAt, create_time AS createTime
         FROM feedback WHERE id = #{id}
     </select>
 
@@ -36,7 +39,10 @@
 
     <select id="selectAdminPage" resultType="com.travel.service.entity.Feedback">
         SELECT f.id, f.user_id AS userId, f.content, f.status, f.handler_admin_id AS handlerAdminId,
-               f.handle_remark AS handleRemark, f.handled_at AS handledAt, f.create_time AS createTime,
+               f.handle_remark AS handleRemark, f.admin_reply AS adminReply, f.admin_replied_at AS adminRepliedAt,
+               f.user_satisfied AS userSatisfied, f.user_satisfied_at AS userSatisfiedAt,
+               f.user_unsatisfied_at AS userUnsatisfiedAt, f.user_unsatisfied_note AS userUnsatisfiedNote,
+               f.handled_at AS handledAt, f.create_time AS createTime,
                u.nickname AS userNickname
         FROM feedback f
         LEFT JOIN user u ON f.user_id = u.id
@@ -50,6 +56,12 @@
         SET status = #{status},
             handler_admin_id = #{handlerAdminId},
             handle_remark = #{handleRemark},
+            admin_reply = #{adminReply},
+            admin_replied_at = #{adminRepliedAt},
+            user_satisfied = #{userSatisfied},
+            user_satisfied_at = #{userSatisfiedAt},
+            user_unsatisfied_at = #{userUnsatisfiedAt},
+            user_unsatisfied_note = #{userUnsatisfiedNote},
             handled_at = #{handledAt}
         WHERE id = #{id}
     </update>
@@ -60,10 +72,35 @@
 
     <select id="selectPageByUserId" resultType="com.travel.service.entity.Feedback">
         SELECT id, user_id AS userId, content, status, handler_admin_id AS handlerAdminId,
-               handle_remark AS handleRemark, handled_at AS handledAt, create_time AS createTime
+               handle_remark AS handleRemark, admin_reply AS adminReply, admin_replied_at AS adminRepliedAt,
+               user_satisfied AS userSatisfied, user_satisfied_at AS userSatisfiedAt,
+               user_unsatisfied_at AS userUnsatisfiedAt, user_unsatisfied_note AS userUnsatisfiedNote,
+               handled_at AS handledAt, create_time AS createTime
         FROM feedback
         WHERE user_id = #{userId}
         ORDER BY create_time DESC
         LIMIT #{size} OFFSET #{offset}
     </select>
+
+    <update id="userConfirmSatisfied">
+        UPDATE feedback
+        SET status = 2,
+            user_satisfied = 1,
+            user_satisfied_at = NOW(),
+            user_unsatisfied_at = NULL,
+            user_unsatisfied_note = NULL,
+            handled_at = NOW()
+        WHERE id = #{id} AND user_id = #{userId} AND status = 1
+    </update>
+
+    <update id="userMarkUnsatisfied">
+        UPDATE feedback
+        SET status = 0,
+            user_unsatisfied_at = NOW(),
+            user_unsatisfied_note = #{note},
+            user_satisfied = 0,
+            user_satisfied_at = NULL,
+            handled_at = NOW()
+        WHERE id = #{id} AND user_id = #{userId} AND status = 1
+    </update>
 </mapper>

@@ -52,7 +52,8 @@ export interface PageResult<T> {
 
 export interface Banner {
   id?: number
-  imageUrl: string
+  /** 公网完整地址；上传 OSS 后为 figure/banner_{id}.{jpg|png|webp} */
+  imageUrl?: string
   linkType?: number | null
   linkId?: number | null
   createTime?: string | null
@@ -72,13 +73,34 @@ export interface Comment {
   officialReplyTime?: string | null
 }
 
+export interface FeedbackMessage {
+  id?: number
+  feedbackId?: number
+  sender: 'USER' | 'ADMIN'
+  kind: 'COMPLAINT' | 'ADMIN_REPLY' | 'USER_UNSATISFIED'
+  body: string
+  createTime?: string | null
+}
+
+export interface UserFeedbackDetail {
+  feedback: Feedback
+  messages: FeedbackMessage[]
+}
+
 export interface Feedback {
   id?: number
   userId?: number
   content?: string
+  /** 0 待处理 1 已回复待用户确认 2 已结束 */
   status?: number | null
   handlerAdminId?: number | null
   handleRemark?: string | null
+  adminReply?: string | null
+  adminRepliedAt?: string | null
+  userSatisfied?: number | null
+  userSatisfiedAt?: string | null
+  userUnsatisfiedAt?: string | null
+  userUnsatisfiedNote?: string | null
   handledAt?: string | null
   createTime?: string | null
   userNickname?: string | null
@@ -135,6 +157,10 @@ export interface AdminUserDetail {
 export interface AdminAuditLog {
   id: number
   adminUserId: number
+  /** 列表接口联表返回，对应 admin_user.display_name */
+  adminDisplayName?: string | null
+  /** 若全局序列化为 snake_case 时的字段名（兼容） */
+  admin_display_name?: string | null
   action: string
   resourceType?: string | null
   resourceId?: number | null

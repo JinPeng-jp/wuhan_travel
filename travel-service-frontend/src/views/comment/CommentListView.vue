@@ -1,63 +1,108 @@
 <template>
-  <el-card shadow="never">
-    <template #header><span>评论管理</span></template>
-    <el-form :inline="true" class="filters">
-      <el-form-item label="景点ID"><el-input-number v-model="filters.scenicId" :min="1" clearable /></el-form-item>
-      <el-form-item label="用户ID"><el-input-number v-model="filters.userId" :min="1" clearable /></el-form-item>
-      <el-form-item label="关键词"><el-input v-model="filters.keyword" clearable style="width:160px" /></el-form-item>
-      <el-form-item label="状态">
-        <el-select v-model="filters.status" clearable placeholder="全部" style="width:120px">
-          <el-option label="正常" :value="1" /><el-option label="屏蔽" :value="2" /><el-option label="已删" :value="3" />
-        </el-select>
-      </el-form-item>
-      <el-form-item><el-button type="primary" @click="reload">查询</el-button></el-form-item>
-    </el-form>
-    <el-table v-loading="loading" :data="rows" border stripe>
-      <el-table-column prop="id" label="ID" width="72" />
-      <el-table-column prop="scenicName" label="景点" width="120" show-overflow-tooltip />
-      <el-table-column prop="nickname" label="用户" width="100" />
-      <el-table-column prop="content" label="内容" min-width="160" show-overflow-tooltip />
-      <el-table-column label="状态" width="72">
-        <template #default="{ row }">{{ row.status }}</template>
-      </el-table-column>
-      <el-table-column prop="officialReply" label="官方回复" width="120" show-overflow-tooltip />
-      <el-table-column label="评论时间" width="220">
-        <template #default="{ row }">{{ formatCnDateTime(row.createTime) }}</template>
-      </el-table-column>
-      <el-table-column label="回复时间" width="220">
-        <template #default="{ row }">{{ formatCnDateTime(row.officialReplyTime) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" width="280" fixed="right">
-        <template #default="{ row }">
-          <el-button type="primary" link @click="openReply(row)">回复</el-button>
-          <el-button type="warning" link @click="patchSt(row, 2)">屏蔽</el-button>
-          <el-button type="success" link @click="patchSt(row, 1)">恢复</el-button>
-          <el-button type="danger" link @click="softDel(row)">软删</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <div class="pager">
-      <el-pagination
-        v-model:current-page="page"
-        v-model:page-size="size"
-        :total="total"
-        layout="total, prev, pager, next"
-        @current-change="load"
-      />
-    </div>
-    <el-dialog v-model="replyDlg" title="官方回复" width="480px">
-      <el-input v-model="replyText" type="textarea" :rows="4" />
+  <div class="comment-page">
+    <el-card class="main-card" shadow="hover">
+      <template #header>
+        <div class="card-head">
+          <div class="head-text">
+            <h2 class="title">评论管理</h2>
+            <p class="subtitle">审核用户评论：正常展示、屏蔽违规、软删后小程序端不可见。</p>
+          </div>
+        </div>
+      </template>
+
+      <div class="filter-panel">
+        <el-form :inline="true" class="filters" @submit.prevent>
+          <el-form-item label="景点ID">
+            <el-input-number v-model="filters.scenicId" :min="1" controls-position="right" class="filter-num" />
+          </el-form-item>
+          <el-form-item label="用户ID">
+            <el-input-number v-model="filters.userId" :min="1" controls-position="right" class="filter-num" />
+          </el-form-item>
+          <el-form-item label="关键词">
+            <el-input v-model="filters.keyword" clearable placeholder="评论内容" class="filter-keyword" />
+          </el-form-item>
+          <el-form-item label="状态">
+            <el-select v-model="filters.status" clearable placeholder="全部" class="filter-status">
+              <el-option label="正常" :value="1" />
+              <el-option label="屏蔽" :value="2" />
+              <el-option label="已删除" :value="3" />
+            </el-select>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" :icon="Search" @click="reload">查询</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <el-table
+        v-loading="loading"
+        :data="rows"
+        class="data-table"
+        border
+        stripe
+        empty-text="暂无评论数据"
+      >
+        <el-table-column prop="id" label="ID" width="40" align="center" />
+        <el-table-column prop="scenicName" label="景点" min-width="100" show-overflow-tooltip align="center" />
+        <el-table-column prop="nickname" label="用户" width="80" show-overflow-tooltip align="center" />
+        <el-table-column prop="content" label="内容" min-width="100" show-overflow-tooltip align="center" />
+        <el-table-column label="状态" width="80" align="center">
+          <template #default="{ row }">
+            <el-tooltip v-if="row.status === 2 && row.hiddenReason" :content="row.hiddenReason" placement="top">
+              <el-tag :type="statusTagType(row.status)" effect="light" round>
+                {{ statusLabel(row.status) }}
+              </el-tag>
+            </el-tooltip>
+            <el-tag v-else :type="statusTagType(row.status)" effect="light" round>
+              {{ statusLabel(row.status) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="officialReply" label="官方回复" min-width="100" show-overflow-tooltip align="center"/>
+        <el-table-column label="评论时间" width="150" align="center">
+          <template #default="{ row }">{{ formatCnDateTime(row.createTime) }}</template>
+        </el-table-column>
+        <el-table-column label="回复时间" width="150" align="center">
+          <template #default="{ row }">{{ formatCnDateTime(row.officialReplyTime) }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="280" align="center" fixed="right">
+          <template #default="{ row }">
+            <el-button type="primary" link :icon="ChatLineRound" @click="openReply(row)">回复</el-button>
+            <el-button type="warning" link :icon="Hide" @click="patchSt(row, 2)">屏蔽</el-button>
+            <el-button type="success" link :icon="RefreshRight" @click="patchSt(row, 1)">恢复</el-button>
+            <el-button type="danger" link :icon="Delete" @click="softDel(row)">软删</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <div class="pager">
+        <el-pagination
+          v-model:current-page="page"
+          v-model:page-size="size"
+          :total="total"
+          :page-sizes="[10, 20, 50]"
+          layout="total, sizes, prev, pager, next"
+          background
+          @current-change="load"
+          @size-change="load"
+        />
+      </div>
+    </el-card>
+
+    <el-dialog v-model="replyDlg" title="官方回复" width="520px" class="reply-dialog" destroy-on-close>
+      <el-input v-model="replyText" type="textarea" :rows="5" maxlength="1000" show-word-limit placeholder="输入对用户的公开回复" />
       <template #footer>
         <el-button @click="replyDlg = false">取消</el-button>
         <el-button type="primary" @click="submitReply">保存</el-button>
       </template>
     </el-dialog>
-  </el-card>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { reactive, ref, onMounted } from 'vue'
 import { ElMessageBox } from 'element-plus'
+import { Search, ChatLineRound, Hide, RefreshRight, Delete } from '@element-plus/icons-vue'
 import * as api from '@/api/adminComment'
 import type { Comment } from '@/api/types'
 import { formatCnDateTime } from '@/utils/datetime'
@@ -73,6 +118,21 @@ const filters = reactive<{ scenicId?: number; userId?: number; keyword: string; 
 const replyDlg = ref(false)
 const replyText = ref('')
 const replyId = ref<number>()
+
+/** 与后端一致：1 正常 2 屏蔽 3 软删 */
+function statusLabel(status: number | null | undefined) {
+  if (status === 1) return '正常'
+  if (status === 2) return '屏蔽'
+  if (status === 3) return '已删除'
+  return status != null ? `未知(${status})` : '—'
+}
+
+function statusTagType(status: number | null | undefined): 'success' | 'warning' | 'info' | 'danger' {
+  if (status === 1) return 'success'
+  if (status === 2) return 'warning'
+  if (status === 3) return 'info'
+  return 'info'
+}
 
 function params() {
   return {
@@ -115,14 +175,14 @@ async function submitReply() {
 }
 
 async function patchSt(row: Comment, st: number) {
-  const tip = st === 2 ? '确定屏蔽？' : '恢复为正常？'
+  const tip = st === 2 ? '确定屏蔽该评论？' : '确定恢复为正常展示？'
   await ElMessageBox.confirm(tip, '提示', { type: 'warning' })
   await api.commentPatchStatus(row.id!, st, st === 2 ? '管理端屏蔽' : undefined)
   await load()
 }
 
 async function softDel(row: Comment) {
-  await ElMessageBox.confirm('软删除后小程序不可见', '危险', { type: 'warning' })
+  await ElMessageBox.confirm('软删除后小程序端将不可见', '危险操作', { type: 'warning' })
   await api.commentSoftDelete(row.id!)
   await load()
 }
@@ -131,11 +191,79 @@ onMounted(() => load())
 </script>
 
 <style scoped>
-.filters {
-  margin-bottom: 12px;
+.comment-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 4px 28px;
 }
+
+.main-card {
+  border-radius: 12px;
+  border: none;
+  overflow: hidden;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #909399;
+}
+
+.filter-panel {
+  background: #fafbfc;
+  border-radius: 10px;
+  padding: 12px 16px 4px;
+  margin-bottom: 16px;
+  border: 1px solid #ebeef5;
+}
+
+.filters {
+  margin-bottom: 0;
+}
+
+.filter-num {
+  width: 130px;
+}
+
+.filter-keyword {
+  width: 200px;
+}
+
+.filter-status {
+  width: 120px;
+}
+
+.data-table {
+  --el-table-border-color: transparent;
+}
+
+.data-table :deep(.el-table__header th) {
+  background: #fafafa;
+  font-weight: 600;
+  color: #606266;
+}
+
 .pager {
-  margin-top: 16px;
+  margin-top: 20px;
   display: flex;
   justify-content: flex-end;
 }

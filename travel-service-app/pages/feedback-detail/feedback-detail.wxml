@@ -1,0 +1,40 @@
+<navigation-bar title="投诉详情" back="{{true}}" color="#fff" background="#d43c33"></navigation-bar>
+
+<scroll-view wx:if="{{row}}" scroll-y class="detail-page" enhanced show-scrollbar="{{false}}">
+  <view class="steps">
+    <view wx:for="{{steps}}" wx:key="title" class="step-row">
+      <view class="step-dot-wrap">
+        <view class="step-line" wx:if="{{index > 0}}"></view>
+        <view class="step-dot {{item.done ? 'step-dot--done' : ''}} {{item.active ? 'step-dot--active' : ''}}"></view>
+      </view>
+      <view class="step-body">
+        <view class="step-title">{{item.title}}</view>
+        <view class="step-desc">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:for="{{timeline}}" wx:key="tid" class="{{item.panelClass}}">
+    <view class="panel-label">{{item.panelLabel}}</view>
+    <view class="panel-text">{{item.body}}</view>
+    <view class="panel-meta" wx:if="{{item.displayTime}}">{{item.timeLabel}}：{{item.displayTime}}</view>
+  </view>
+
+  <view wx:if="{{!hasAdminReply && row.status !== 2}}" class="panel panel--muted">
+    <view class="panel-label">官方回复</view>
+    <view class="panel-placeholder">工作人员处理后会在此展示回复，请耐心等待。</view>
+  </view>
+
+  <view wx:if="{{canRespond}}" class="action-row">
+    <button class="btn-unsat" bindtap="onUnsatisfyTap">仍不满意</button>
+    <button class="btn-sat" bindtap="onSatisfyTap">满意，结束工单</button>
+  </view>
+  <view wx:if="{{canRespond}}" class="satisfy-hint">请任选其一：满意则结束；不满意将退回给管理员再次处理。</view>
+
+  <view wx:if="{{row.status === 2}}" class="end-banner">
+    <text wx:if="{{row.userSatisfied === 1}}">您已确认满意，本单已结束。</text>
+    <text wx:else>本投诉已结案。</text>
+  </view>
+</scroll-view>
+
+<view wx:elif="{{loading}}" class="loading">加载中…</view>

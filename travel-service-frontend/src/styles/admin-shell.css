@@ -1,0 +1,38 @@
+/* 管理端全局观感：字体、滚动条、卡片与表格轻量统一 */
+
+:root {
+  --admin-bg: #eef2f6;
+  --admin-text: #303133;
+  --admin-muted: #909399;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  color: var(--admin-text);
+}
+
+#app {
+  height: 100%;
+}
+
+/* 主内容区内表格卡片略统一圆角（不覆盖各页 scoped 细节） */
+.el-main .el-card {
+  border-radius: 12px;
+}
+
+.el-main .el-card__header {
+  border-bottom-color: #f0f2f5;
+}

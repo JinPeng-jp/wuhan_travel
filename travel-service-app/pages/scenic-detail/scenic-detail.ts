@@ -2,6 +2,7 @@
 import api from '../../services/api';
 import { formatDisplayTime } from '../../utils/datetime';
 import { resolveMediaUrl } from '../../utils/media';
+import { buildScenicDetailImageUrls } from '../../utils/scenicMedia';
 
 Page({
   data: {
@@ -31,9 +32,13 @@ Page({
         displayCreateTime: formatDisplayTime(c.createTime),
         displayOfficialReplyTime: formatDisplayTime(c.officialReplyTime),
       }));
+      const scenic = scenicData || {};
       this.setData({
-        scenic: scenicData || {},
-        comments
+        scenic: {
+          ...scenic,
+          images: buildScenicDetailImageUrls(scenic),
+        },
+        comments,
       });
     } catch (err) {
       console.error(err);
@@ -47,7 +52,12 @@ Page({
     try {
       await api.toggleFavorite(this.data.id);
       const updated = await api.getScenicDetail(this.data.id);
-      this.setData({ scenic: updated });
+      this.setData({
+        scenic: {
+          ...updated,
+          images: buildScenicDetailImageUrls(updated),
+        },
+      });
       wx.showToast({
         title: updated.isFavorited ? '收藏成功' : '已取消收藏',
         icon: 'success'

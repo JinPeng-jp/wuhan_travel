@@ -1,0 +1,21 @@
+# 复制本文件为 application-local.yml 后填写真实值（application-local.yml 已被 .gitignore 忽略）
+#
+# 方式一（推荐）：本文件 + 同名键覆盖 application.yml
+# 方式二：使用环境变量 MYSQL_PASSWORD、ALIYUN_OSS_*、ADMIN_JWT_SECRET 等
+
+spring:
+  datasource:
+    password: CHANGEME
+
+aliyun:
+  oss:
+    bucket: your-bucket
+    public-base-url: https://your-bucket.oss-cn-xxx.aliyuncs.com
+    access-key-id: CHANGEME
+    access-key-secret: CHANGEME
+
+admin:
+  jwt:
+    secret: "至少32字符的随机串"
+  bootstrap:
+    password: CHANGEME

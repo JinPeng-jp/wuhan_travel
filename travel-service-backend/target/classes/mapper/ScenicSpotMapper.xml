@@ -61,7 +61,7 @@
                (SELECT COUNT(*) FROM favorite fv WHERE fv.scenic_id = s.id) AS favoriteCount
         FROM scenic_spot s
         <include refid="AdminPageWhere"/>
-        ORDER BY s.sort_weight DESC, s.id DESC
+        ORDER BY s.sort_weight DESC, s.id ASC
         LIMIT #{size} OFFSET #{offset}
     </select>
     

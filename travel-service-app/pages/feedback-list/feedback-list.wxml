@@ -1,0 +1,40 @@
+<navigation-bar title="投诉与进度" back="{{true}}" color="#fff" background="#d43c33"></navigation-bar>
+
+<scroll-view scroll-y class="fb-page" enhanced show-scrollbar="{{false}}">
+  <view class="hero">
+    <view class="hero-title">投诉与进度</view>
+    <view class="hero-desc">提交后可在详情中查看管理员回复；处理完成后请点击「满意」结束工单。</view>
+    <button class="hero-btn" bindtap="goSubmit">＋ 新建投诉</button>
+  </view>
+
+  <view wx:if="{{loading && list.length === 0}}" class="state">加载中…</view>
+  <view wx:elif="{{list.length === 0}}" class="state empty">
+    <text class="empty-title">暂无投诉记录</text>
+    <text class="empty-sub">遇到问题可随时向我们反馈</text>
+    <button class="empty-btn" bindtap="goSubmit">去提交</button>
+  </view>
+
+  <view wx:else class="card-list">
+    <view
+      wx:for="{{list}}"
+      wx:key="id"
+      class="fb-card"
+      bindtap="openDetail"
+      data-id="{{item.id}}"
+    >
+      <view class="fb-card-top">
+        <text class="fb-chip {{item.statusClass}}">{{item.statusText}}</text>
+        <text class="fb-time">{{item.displayTime}}</text>
+      </view>
+      <view class="fb-content">{{item.content}}</view>
+      <view wx:if="{{item.adminReply}}" class="fb-preview">
+        <text class="fb-preview-label">官方回复</text>
+        <text class="fb-preview-text">{{item.adminReply}}</text>
+      </view>
+      <view class="fb-foot">
+        <text>查看详情</text>
+        <text class="fb-arrow">›</text>
+      </view>
+    </view>
+  </view>
+</scroll-view>

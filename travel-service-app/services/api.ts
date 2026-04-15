@@ -63,7 +63,23 @@ export const api = {
 
   submitFeedback: (content: string) => {
     return request('/api/user/feedback', 'POST', { content });
-  }
+  },
+
+  getFeedbackPage: (page: number, size: number) => {
+    return request(`/api/user/feedback/page?page=${page}&size=${size}`, 'GET');
+  },
+
+  getFeedbackDetail: (id: number) => {
+    return request(`/api/user/feedback/${id}`, 'GET');
+  },
+
+  submitFeedbackSatisfy: (id: number) => {
+    return request(`/api/user/feedback/${id}/satisfy`, 'POST');
+  },
+
+  submitFeedbackUnsatisfied: (id: number, note?: string) => {
+    return request(`/api/user/feedback/${id}/unsatisfied`, 'POST', note ? { note } : {});
+  },
 };
 
 // Global request wrapper with auth

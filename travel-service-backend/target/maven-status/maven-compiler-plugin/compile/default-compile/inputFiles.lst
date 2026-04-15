@@ -20,6 +20,7 @@ D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\se
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\controller\admin\AdminAuditController.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\mapper\FavoriteMapper.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\admin\AdminJwtInterceptor.java
+D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\storage\AliyunOssStorageService.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\admin\AdminBannerService.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\controller\admin\AdminAuthController.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\UserBanService.java
@@ -28,6 +29,7 @@ D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\se
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\admin\impl\AdminScenicServiceImpl.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\controller\admin\AdminAccountController.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\controller\ScenicController.java
+D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\mapper\FeedbackMessageMapper.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\vo\admin\AdminUserDetailVO.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\entity\Banner.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\controller\BannerController.java
@@ -36,8 +38,10 @@ D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\se
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\ScenicService.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\mapper\CheckinMapper.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\admin\impl\AdminUserServiceImpl.java
+D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\config\AliyunOssConfig.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\vo\admin\ScenicUserActionJoinRow.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\bootstrap\AdminBootstrapRunner.java
+D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\entity\FeedbackMessage.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\config\AdminWebMvcConfig.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\vo\admin\AdminUserRowVO.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\admin\AdminCommentService.java
@@ -52,6 +56,7 @@ D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\se
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\mapper\UserMapper.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\entity\ScenicSpot.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\vo\Result.java
+D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\config\AliyunOssProperties.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\vo\ScenicVO.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\admin\AdminUserService.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\admin\impl\AdminFeedbackServiceImpl.java
@@ -64,6 +69,8 @@ D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\se
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\entity\AdminUser.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\mapper\ScenicSpotMapper.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\vo\admin\AdminProfileVO.java
+D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\util\MultipartImageFormat.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\vo\admin\AdminLoginResponseVO.java
+D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\vo\user\UserFeedbackDetailVo.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\util\OpenidMaskUtil.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\admin\AdminScenicService.java

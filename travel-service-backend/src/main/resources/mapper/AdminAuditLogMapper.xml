@@ -9,25 +9,46 @@
 
     <sql id="AuditWhere">
         <where>
-            <if test="adminUserId != null">AND admin_user_id = #{adminUserId}</if>
-            <if test="resourceType != null and resourceType != ''">AND resource_type = #{resourceType}</if>
-            <if test="action != null and action != ''">AND action LIKE CONCAT('%', #{action}, '%')</if>
-            <if test="startTime != null and startTime != ''">AND create_time &gt;= #{startTime}</if>
-            <if test="endTime != null and endTime != ''">AND create_time &lt;= #{endTime}</if>
+            <if test="adminUserId != null">AND a.admin_user_id = #{adminUserId}</if>
+            <if test="resourceType != null and resourceType != ''">AND a.resource_type = #{resourceType}</if>
+            <if test="action != null and action != ''">AND a.action LIKE CONCAT('%', #{action}, '%')</if>
+            <if test="startTime != null and startTime != ''">AND a.create_time &gt;= #{startTime}</if>
+            <if test="endTime != null and endTime != ''">AND a.create_time &lt;= #{endTime}</if>
         </where>
     </sql>
 
     <select id="countPage" resultType="long">
-        SELECT COUNT(*) FROM admin_audit_log
+        SELECT COUNT(*) FROM admin_audit_log a
         <include refid="AuditWhere"/>
     </select>
 
-    <select id="selectPage" resultType="com.travel.service.entity.AdminAuditLog">
-        SELECT id, admin_user_id AS adminUserId, action, resource_type AS resourceType,
-               resource_id AS resourceId, detail_json AS detailJson, ip, create_time AS createTime
-        FROM admin_audit_log
+    <!-- 显式 resultMap：避免列别名在 JDBC/下划线映射下未绑定到 adminDisplayName -->
+    <resultMap id="AuditLogPageMap" type="com.travel.service.entity.AdminAuditLog">
+        <id column="id" property="id"/>
+        <result column="admin_user_id" property="adminUserId"/>
+        <result column="admin_display_name" property="adminDisplayName"/>
+        <result column="action" property="action"/>
+        <result column="resource_type" property="resourceType"/>
+        <result column="resource_id" property="resourceId"/>
+        <result column="detail_json" property="detailJson"/>
+        <result column="ip" property="ip"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectPage" resultMap="AuditLogPageMap">
+        SELECT a.id,
+               a.admin_user_id,
+               COALESCE(NULLIF(TRIM(u.display_name), ''), u.username) AS admin_display_name,
+               a.action,
+               a.resource_type,
+               a.resource_id,
+               a.detail_json,
+               a.ip,
+               a.create_time
+        FROM admin_audit_log a
+        LEFT JOIN admin_user u ON u.id = a.admin_user_id
         <include refid="AuditWhere"/>
-        ORDER BY id DESC
+        ORDER BY a.id DESC
         LIMIT #{size} OFFSET #{offset}
     </select>
 </mapper>

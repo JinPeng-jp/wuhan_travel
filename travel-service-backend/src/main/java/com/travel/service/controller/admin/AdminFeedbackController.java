@@ -33,10 +33,8 @@ public class AdminFeedbackController {
                                 @RequestAttribute(AdminConstants.ADMIN_USER_ID) Long adminUserId,
                                 HttpServletRequest request) {
         try {
-            if (body.getStatus() == null) {
-                return Result.error(400, "status 必填");
-            }
-            adminFeedbackService.patch(id, body.getStatus(), body.getHandleRemark(), adminUserId, request.getRemoteAddr());
+            adminFeedbackService.patch(id, body.getStatus(), body.getHandleRemark(), body.getAdminReply(),
+                    adminUserId, request.getRemoteAddr());
             return Result.success("ok");
         } catch (IllegalArgumentException e) {
             return Result.error(400, e.getMessage());
@@ -46,6 +44,7 @@ public class AdminFeedbackController {
     public static class PatchBody {
         private Integer status;
         private String handleRemark;
+        private String adminReply;
 
         public Integer getStatus() {
             return status;
@@ -61,6 +60,14 @@ public class AdminFeedbackController {
 
         public void setHandleRemark(String handleRemark) {
             this.handleRemark = handleRemark;
+        }
+
+        public String getAdminReply() {
+            return adminReply;
+        }
+
+        public void setAdminReply(String adminReply) {
+            this.adminReply = adminReply;
         }
     }
 }

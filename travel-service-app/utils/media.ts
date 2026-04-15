@@ -1,7 +1,8 @@
 import { API_BASE_URL } from '../services/api';
 
 /**
- * Banner/景点图建议在库里直接存完整 OSS https，此处一般留空。
+ * Banner/景点图在库里存完整 OSS https（如 figure/banner_*、figure/scenic_{id}_1|2.*），
+ * 小程序不写死 OSS 路径，随接口返回即可。
  * 仅当仍有「相对路径 /uploads/...」且需拼到非 API 域名时填写（头像本地上传仍走 API 域名即可）。
  */
 export const MEDIA_BASE_URL = '';

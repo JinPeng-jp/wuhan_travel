@@ -45,7 +45,7 @@ async function onSubmit() {
   loading.value = true
   try {
     await auth.login(form.username, form.password)
-    const redirect = (route.query.redirect as string) || '/scenic'
+    const redirect = (route.query.redirect as string) || '/home'
     await router.replace(redirect)
   } finally {
     loading.value = false
@@ -63,11 +63,17 @@ async function onSubmit() {
 }
 .login-card {
   width: 400px;
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
 }
 .login-card h2 {
   text-align: center;
   margin: 0 0 24px;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: #1e293b;
 }
 .hint {
   font-size: 12px;

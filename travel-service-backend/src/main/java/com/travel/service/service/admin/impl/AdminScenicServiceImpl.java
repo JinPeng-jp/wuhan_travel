@@ -8,6 +8,8 @@ import com.travel.service.mapper.CommentMapper;
 import com.travel.service.mapper.FavoriteMapper;
 import com.travel.service.mapper.ScenicSpotMapper;
 import com.travel.service.service.admin.AdminScenicService;
+import com.travel.service.service.storage.AliyunOssStorageService;
+import com.travel.service.util.MultipartImageFormat;
 import com.travel.service.util.OpenidMaskUtil;
 import com.travel.service.vo.admin.PageResult;
 import com.travel.service.vo.admin.ScenicActionUserVO;
@@ -15,6 +17,7 @@ import com.travel.service.vo.admin.ScenicUserActionJoinRow;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -38,6 +41,9 @@ public class AdminScenicServiceImpl implements AdminScenicService {
 
     @Autowired
     private AdminAuditLogMapper adminAuditLogMapper;
+
+    @Autowired
+    private AliyunOssStorageService ossStorageService;
 
     @Override
     public PageResult<ScenicSpot> page(int page, int size, String keyword, Integer isHot, Integer status) {
@@ -186,6 +192,77 @@ public class AdminScenicServiceImpl implements AdminScenicService {
         existing.setUpdatedBy(adminUserId);
         scenicSpotMapper.updateById(existing);
         audit(adminUserId, "SCENIC_HOT", "scenic", id, "{\"isHot\":" + isHot + "}");
+    }
+
+    @Override
+    @Transactional
+    public ScenicSpot uploadScenicImage(long id, int slot, MultipartFile file, long adminUserId) {
+        if (slot != 1 && slot != 2) {
+            throw new IllegalArgumentException("图片序号只能为 1 或 2");
+        }
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("请选择图片文件");
+        }
+        if (file.getSize() > 10L * 1024 * 1024) {
+            throw new IllegalArgumentException("图片大小不能超过 10MB");
+        }
+        ScenicSpot existing = scenicSpotMapper.findByIdForAdmin(id);
+        if (existing == null) {
+            throw new IllegalArgumentException("景点不存在");
+        }
+        String ext = MultipartImageFormat.resolveExtension(file);
+        String contentType = MultipartImageFormat.contentTypeFor(ext);
+        byte[] body;
+        try {
+            body = file.getBytes();
+        } catch (Exception e) {
+            throw new IllegalArgumentException("读取上传文件失败：" + e.getMessage());
+        }
+        ossStorageService.uploadScenicImage(id, slot, body, ext, contentType);
+        String url = ossStorageService.scenicImagePublicUrl(id, slot, ext);
+        String merged = mergeCoverImageSlot(existing.getCoverImages(), slot, url);
+        existing.setCoverImages(merged);
+        existing.setUpdatedAt(LocalDateTime.now());
+        existing.setUpdatedBy(adminUserId);
+        scenicSpotMapper.updateById(existing);
+        audit(adminUserId, "SCENIC_IMAGE_UPLOAD", "scenic", id, "{\"slot\":" + slot + "}");
+        return scenicSpotMapper.findByIdForAdmin(id);
+    }
+
+    private static String mergeCoverImageSlot(String coverImages, int slot, String newUrl) {
+        String[] slots = parseTwoImageSlots(coverImages);
+        slots[slot - 1] = newUrl;
+        return joinTwoImageSlots(slots[0], slots[1]);
+    }
+
+    private static String[] parseTwoImageSlots(String coverImages) {
+        String[] out = {"", ""};
+        if (coverImages == null || coverImages.isBlank()) {
+            return out;
+        }
+        String[] parts = coverImages.split(",", -1);
+        if (parts.length >= 1) {
+            out[0] = parts[0].trim();
+        }
+        if (parts.length >= 2) {
+            out[1] = parts[1].trim();
+        }
+        return out;
+    }
+
+    private static String joinTwoImageSlots(String first, String second) {
+        String s0 = first == null ? "" : first.trim();
+        String s1 = second == null ? "" : second.trim();
+        if (s0.isEmpty() && s1.isEmpty()) {
+            return "";
+        }
+        if (s0.isEmpty()) {
+            return s1;
+        }
+        if (s1.isEmpty()) {
+            return s0;
+        }
+        return s0 + "," + s1;
     }
 
     @Override

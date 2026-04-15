@@ -1,5 +1,6 @@
 // index.ts - Home page logic for Wuhan Travel Mini Program
 import api from '../../services/api';
+import { normalizeHotScenicCover } from '../../utils/scenicMedia';
 
 Page({
   data: {
@@ -28,8 +29,12 @@ Page({
   /** 仅刷新热门列表（轻量），用于保持与详情页收藏操作一致 */
   async refreshHotScenicsOnly() {
     try {
-      const hotScenics = await api.getHotScenics();
-      this.setData({ hotScenics: hotScenics || [] });
+      const raw = await api.getHotScenics();
+      const hot = (raw || []).map((s: any) => ({
+        ...s,
+        coverImage: normalizeHotScenicCover(s),
+      }));
+      this.setData({ hotScenics: hot });
     } catch (e) {
       console.error('refresh hot scenics failed', e);
     }
@@ -56,9 +61,13 @@ Page({
         });
       }
       
+      const hot = (hotScenics || []).map((s: any) => ({
+        ...s,
+        coverImage: normalizeHotScenicCover(s),
+      }));
       this.setData({
         banners: banners || [],
-        hotScenics: hotScenics || [],
+        hotScenics: hot,
         homeReady: true
       });
     } catch (error) {
@@ -77,11 +86,18 @@ Page({
   },
 
   onBannerTap(e: any) {
-    const id = e.currentTarget.dataset.id;
-    if (id) {
-      wx.navigateTo({
-        url: `/pages/scenic-detail/scenic-detail?id=${id}`
-      });
+    const ds = e.currentTarget?.dataset || {};
+    // data-link-id → dataset.linkId；部分基础库为全小写 linkid
+    const raw = ds.linkId ?? ds.linkid;
+    if (raw === undefined || raw === null || raw === '') {
+      return;
     }
+    const scenicId = typeof raw === 'number' ? raw : Number(raw);
+    if (!Number.isFinite(scenicId) || scenicId <= 0) {
+      return;
+    }
+    wx.navigateTo({
+      url: `/pages/scenic-detail/scenic-detail?id=${scenicId}`
+    });
   }
 });

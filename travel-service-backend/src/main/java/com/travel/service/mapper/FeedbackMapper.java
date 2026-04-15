@@ -31,4 +31,10 @@ public interface FeedbackMapper {
     List<Feedback> selectPageByUserId(@Param("userId") long userId,
                                       @Param("offset") int offset,
                                       @Param("size") int size);
+
+    /** 用户确认满意：仅 status=1 可更新 */
+    int userConfirmSatisfied(@Param("id") long id, @Param("userId") long userId);
+
+    /** 用户不满意退回待处理：仅 status=1 */
+    int userMarkUnsatisfied(@Param("id") long id, @Param("userId") long userId, @Param("note") String note);
 }

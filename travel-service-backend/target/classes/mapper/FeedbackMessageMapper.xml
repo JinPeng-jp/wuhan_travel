@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.FeedbackMessageMapper">
+
+    <insert id="insert" parameterType="com.travel.service.entity.FeedbackMessage" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO feedback_message (feedback_id, sender, kind, body)
+        VALUES (#{feedbackId}, #{sender}, #{kind}, #{body})
+    </insert>
+
+    <select id="listByFeedbackId" resultType="com.travel.service.entity.FeedbackMessage">
+        SELECT id, feedback_id AS feedbackId, sender, kind, body, create_time AS createTime
+        FROM feedback_message
+        WHERE feedback_id = #{feedbackId}
+        ORDER BY id ASC
+    </select>
+</mapper>

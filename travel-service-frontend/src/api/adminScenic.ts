@@ -39,6 +39,18 @@ export function scenicUpdate(id: number, body: ScenicSpot) {
   return unwrap(http.put<ApiResult<ScenicSpot>>(`/admin/scenic/${id}`, body))
 }
 
+/** slot: 1 列表封面，2 第二张图；OSS 路径 figure/scenic_{id}_{slot}.* */
+export function scenicUploadImage(id: number, slot: 1 | 2, file: File) {
+  const fd = new FormData()
+  fd.append('file', file)
+  return unwrap(
+    http.post<ApiResult<ScenicSpot>>(`/admin/scenic/${id}/image`, fd, {
+      params: { slot },
+      timeout: 120000,
+    }),
+  )
+}
+
 export function scenicPatchStatus(id: number, status: number) {
   return unwrap(http.patch<ApiResult<string>>(`/admin/scenic/${id}/status`, { status }))
 }

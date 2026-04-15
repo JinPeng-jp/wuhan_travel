@@ -7,7 +7,9 @@ import com.travel.service.vo.Result;
 import com.travel.service.vo.admin.PageResult;
 import com.travel.service.vo.admin.ScenicActionUserVO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/admin/scenic")
@@ -76,6 +78,18 @@ public class AdminScenicController {
                                      @RequestAttribute(AdminConstants.ADMIN_USER_ID) Long adminUserId) {
         try {
             return Result.success(adminScenicService.update(id, body, adminUserId));
+        } catch (IllegalArgumentException e) {
+            return Result.error(400, e.getMessage());
+        }
+    }
+
+    @PostMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Result<ScenicSpot> uploadImage(@PathVariable Long id,
+                                          @RequestParam("slot") int slot,
+                                          @RequestParam("file") MultipartFile file,
+                                          @RequestAttribute(AdminConstants.ADMIN_USER_ID) Long adminUserId) {
+        try {
+            return Result.success(adminScenicService.uploadScenicImage(id, slot, file, adminUserId));
         } catch (IllegalArgumentException e) {
             return Result.error(400, e.getMessage());
         }

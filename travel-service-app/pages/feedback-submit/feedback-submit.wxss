@@ -1,0 +1,62 @@
+.submit-page {
+  min-height: calc(100vh - 88rpx);
+  padding: 28rpx 28rpx 48rpx;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #fff5f5 0%, #f7f8fa 40%, #f7f8fa 100%);
+}
+
+.intro {
+  margin-bottom: 28rpx;
+}
+
+.intro-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #303133;
+  margin-bottom: 12rpx;
+}
+
+.intro-desc {
+  font-size: 26rpx;
+  color: #909399;
+  line-height: 1.55;
+}
+
+.field-wrap {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 8rpx 28rpx rgba(0, 0, 0, 0.06);
+  border: 1rpx solid #f0f0f0;
+}
+
+.field {
+  width: 100%;
+  min-height: 280rpx;
+  font-size: 28rpx;
+  line-height: 1.55;
+  color: #303133;
+}
+
+.ph {
+  color: #c0c4cc;
+}
+
+.counter {
+  text-align: right;
+  font-size: 22rpx;
+  color: #c0c4cc;
+  margin-top: 12rpx;
+}
+
+.submit-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #d43c33 0%, #e85d55 100%) !important;
+  color: #fff !important;
+  font-size: 30rpx;
+  font-weight: 600;
+  border-radius: 16rpx !important;
+  line-height: 96rpx;
+  border: none;
+}

@@ -6,7 +6,14 @@
   <swiper class="banner-swiper" indicator-dots="true" autoplay="true" interval="3000" duration="500" circular="true">
     <block wx:for="{{banners}}" wx:key="id">
       <swiper-item>
-        <image src="{{item.imageUrl || item.image_url}}" mode="aspectFill" bindtap="onBannerTap" data-id="{{item.linkId}}" />
+        <!-- swiper 会抢占触摸，用外层 view + catchtap 才能稳定收到点击；兼容驼峰/下划线字段 -->
+        <view
+          class="banner-slide"
+          catchtap="onBannerTap"
+          data-link-id="{{item.linkId || item.link_id}}"
+        >
+          <image class="banner-img" src="{{item.imageUrl || item.image_url}}" mode="aspectFill" />
+        </view>
       </swiper-item>
     </block>
   </swiper>

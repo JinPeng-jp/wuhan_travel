@@ -3,6 +3,9 @@
     "pages/index/index",
     "pages/scenic-detail/scenic-detail",
     "pages/user/user",
+    "pages/feedback-list/feedback-list",
+    "pages/feedback-detail/feedback-detail",
+    "pages/feedback-submit/feedback-submit",
     "pages/my-list/my-list",
     "pages/logs/logs"
   ],

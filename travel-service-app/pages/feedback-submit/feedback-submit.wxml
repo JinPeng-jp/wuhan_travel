@@ -1,0 +1,23 @@
+<navigation-bar title="提交投诉" back="{{true}}" color="#fff" background="#d43c33"></navigation-bar>
+
+<view class="submit-page">
+  <view class="intro">
+    <view class="intro-title">告诉我们您遇到的问题</view>
+    <view class="intro-desc">提交后可在「投诉与进度」中查看处理进展与官方回复。</view>
+  </view>
+
+  <view class="field-wrap">
+    <textarea
+      class="field"
+      placeholder="请尽量描述时间、地点或相关景点，便于我们核实与改进…"
+      placeholder-class="ph"
+      maxlength="2000"
+      value="{{content}}"
+      bindinput="onInput"
+      show-confirm-bar="{{false}}"
+    />
+    <view class="counter">{{content.length}}/2000</view>
+  </view>
+
+  <button class="submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">提交</button>
+</view>

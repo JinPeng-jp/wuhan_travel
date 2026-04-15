@@ -265,26 +265,11 @@ Page({
     });
   },
 
-  showFeedback() {
+  goFeedbackCenter() {
     if (!this.requireWxLogin()) {
       return;
     }
-    wx.showModal({
-      title: '投诉反馈',
-      content: '',
-      placeholderText: '请输入您的投诉或建议...',
-      editable: true,
-      success: async (res) => {
-        if (res.confirm && res.content && res.content.trim()) {
-          try {
-            await api.submitFeedback(res.content.trim());
-            wx.showToast({ title: '感谢反馈', icon: 'success' });
-          } catch (err) {
-            wx.showToast({ title: '提交失败', icon: 'none' });
-          }
-        }
-      },
-    });
+    wx.navigateTo({ url: '/pages/feedback-list/feedback-list' });
   },
 
   onLogoutTap() {

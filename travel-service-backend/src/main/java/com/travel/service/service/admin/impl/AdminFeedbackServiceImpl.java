@@ -1,7 +1,9 @@
 package com.travel.service.service.admin.impl;
 
 import com.travel.service.entity.Feedback;
+import com.travel.service.entity.FeedbackMessage;
 import com.travel.service.mapper.FeedbackMapper;
+import com.travel.service.mapper.FeedbackMessageMapper;
 import com.travel.service.service.admin.AdminAuditService;
 import com.travel.service.service.admin.AdminFeedbackService;
 import com.travel.service.vo.admin.PageResult;
@@ -18,6 +20,9 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
 
     @Autowired
     private FeedbackMapper feedbackMapper;
+
+    @Autowired
+    private FeedbackMessageMapper feedbackMessageMapper;
 
     @Autowired
     private AdminAuditService adminAuditService;
@@ -40,16 +45,44 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
 
     @Override
     @Transactional
-    public void patch(long id, int status, String handleRemark, long adminUserId, String clientIp) {
-        if (status < 0 || status > 2) {
-            throw new IllegalArgumentException("status 非法");
+    public void patch(long id, Integer status, String handleRemark, String adminReply, long adminUserId, String clientIp) {
+        boolean hasReply = adminReply != null && !adminReply.isBlank();
+        boolean hasRemark = handleRemark != null;
+        if (status == null && !hasReply && !hasRemark) {
+            throw new IllegalArgumentException("请至少填写公开答复、内部备注或状态其中一项");
         }
+
         Feedback f = feedbackMapper.findById(id);
         if (f == null) {
             throw new IllegalArgumentException("反馈不存在");
         }
-        f.setStatus(status);
-        f.setHandleRemark(handleRemark);
+        if (f.getUserSatisfied() == null) {
+            f.setUserSatisfied(0);
+        }
+
+        if (hasRemark) {
+            String t = handleRemark.trim();
+            f.setHandleRemark(t.isEmpty() ? null : t);
+        }
+        if (hasReply) {
+            f.setAdminReply(adminReply.trim());
+            f.setAdminRepliedAt(LocalDateTime.now());
+            FeedbackMessage reply = new FeedbackMessage();
+            reply.setFeedbackId(id);
+            reply.setSender("ADMIN");
+            reply.setKind("ADMIN_REPLY");
+            reply.setBody(adminReply.trim());
+            feedbackMessageMapper.insert(reply);
+        }
+        if (status != null) {
+            if (status < 0 || status > 2) {
+                throw new IllegalArgumentException("status 非法");
+            }
+            f.setStatus(status);
+        } else if (hasReply) {
+            f.setStatus(1);
+        }
+
         f.setHandlerAdminId(adminUserId);
         f.setHandledAt(LocalDateTime.now());
         feedbackMapper.updateById(f);

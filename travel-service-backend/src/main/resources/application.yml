@@ -1,10 +1,13 @@
 spring:
   application:
     name: travel-service
+  # 若存在 application-local.yml 则合并，且后者覆盖同名项；文件不存在也不报错
+  config:
+    import: optional:classpath:application-local.yml
   datasource:
     url: jdbc:mysql://localhost:3306/travel_db?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
-    username: root
-    password: jp181198
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
   servlet:
     multipart:
@@ -24,18 +27,26 @@ server:
 upload:
   path: uploads/avatars
 
-# 首页 Banner、景点封面等图片：在 MySQL 中直接存 OSS 的完整 https 地址即可（见 oss-url-migration-example.sql）
+# OSS：密钥请放在 application-local.yml 或环境变量中，勿在此文件写明文
+aliyun:
+  oss:
+    enabled: ${ALIYUN_OSS_ENABLED:true}
+    endpoint: ${ALIYUN_OSS_ENDPOINT:oss-cn-beijing.aliyuncs.com}
+    bucket: ${ALIYUN_OSS_BUCKET:}
+    public-base-url: ${ALIYUN_OSS_PUBLIC_BASE_URL:}
+    access-key-id: ${ALIYUN_OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${ALIYUN_OSS_ACCESS_KEY_SECRET:}
 
 api:
   base-url: http://localhost:8080/api
 
-# 管理端 JWT（生产务必更换 secret）
+# 管理端 JWT / 初始化账号：敏感值请用 application-local.yml 或环境变量覆盖
 admin:
   jwt:
-    secret: "dev-travel-admin-jwt-secret-key-min-32-chars!!"
+    secret: ${ADMIN_JWT_SECRET:}
     expire-minutes: 720
   bootstrap:
     enabled: true
-    username: admin
-    password: admin123
-    display-name: 系统管理员
+    username: ${ADMIN_BOOTSTRAP_USERNAME:admin}
+    password: ${ADMIN_BOOTSTRAP_PASSWORD:}
+    display-name: ${ADMIN_BOOTSTRAP_DISPLAY_NAME:系统管理员}

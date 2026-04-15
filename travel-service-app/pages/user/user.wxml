@@ -36,7 +36,7 @@
           <view class="icon-wrapper">💬</view>
           <text class="func-text">我的评论</text>
         </view>
-        <view class="func-item" bindtap="showFeedback">
+        <view class="func-item" bindtap="goFeedbackCenter">
           <view class="icon-wrapper">📝</view>
           <text class="func-text">投诉反馈</text>
         </view>

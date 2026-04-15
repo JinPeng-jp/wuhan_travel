@@ -13,7 +13,13 @@ page {
   height: 400rpx;
 }
 
-.banner-swiper image {
+.banner-slide {
+  width: 100%;
+  height: 100%;
+}
+
+.banner-img {
+  display: block;
   width: 100%;
   height: 100%;
 }

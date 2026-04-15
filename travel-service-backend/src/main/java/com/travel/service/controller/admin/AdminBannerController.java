@@ -6,7 +6,9 @@ import com.travel.service.service.admin.AdminBannerService;
 import com.travel.service.vo.Result;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -61,6 +63,18 @@ public class AdminBannerController {
         try {
             adminBannerService.delete(id, adminUserId, request.getRemoteAddr());
             return Result.success("ok");
+        } catch (IllegalArgumentException e) {
+            return Result.error(400, e.getMessage());
+        }
+    }
+
+    @PostMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Result<Banner> uploadImage(@PathVariable Long id,
+                                      @RequestParam("file") MultipartFile file,
+                                      @RequestAttribute(AdminConstants.ADMIN_USER_ID) Long adminUserId,
+                                      HttpServletRequest request) {
+        try {
+            return Result.success(adminBannerService.uploadBannerImage(id, file, adminUserId, request.getRemoteAddr()));
         } catch (IllegalArgumentException e) {
             return Result.error(400, e.getMessage());
         }
