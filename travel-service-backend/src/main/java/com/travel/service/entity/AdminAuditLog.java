@@ -1,0 +1,17 @@
+package com.travel.service.entity;
+
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+@Data
+public class AdminAuditLog {
+    private Long id;
+    private Long adminUserId;
+    private String action;
+    private String resourceType;
+    private Long resourceId;
+    private String detailJson;
+    private String ip;
+    private LocalDateTime createTime;
+}

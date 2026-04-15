@@ -1,0 +1,29 @@
+<!-- my-list.wxml - 美观列表页面 -->
+<navigation-bar title="{{title}}" back="{{true}}" color="#333" background="#fff"></navigation-bar>
+
+<scroll-view scroll-y class="list-page">
+  <view class="list-container">
+    <view wx:if="{{list.length === 0}}" class="empty">
+      暂无数据
+    </view>
+    
+    <view wx:for="{{list}}" wx:key="id" class="list-item">
+      <view class="item-header">
+        <image wx:if="{{item.avatar}}" class="small-avatar" src="{{item.avatar}}" mode="aspectFill" />
+        <text class="item-title">{{item.scenicName || item.name || item.content}}</text>
+      </view>
+      <view class="item-meta">
+        <text wx:if="{{item.displayCreateTime}}" class="time">{{item.displayCreateTime}}</text>
+        <text wx:if="{{item.location}}" class="location">📍 {{item.location}}</text>
+      </view>
+      <view wx:if="{{item.content}}" class="item-content">{{item.content}}</view>
+      <view wx:if="{{item.officialReply}}" class="official-reply">
+        <view class="official-reply-head">
+          <text class="official-badge">官方回复</text>
+          <text wx:if="{{item.displayOfficialReplyTime}}" class="official-time">{{item.displayOfficialReplyTime}}</text>
+        </view>
+        <view class="official-reply-text">{{item.officialReply}}</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>

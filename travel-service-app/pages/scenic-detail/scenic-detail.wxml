@@ -1,0 +1,79 @@
+<!-- scenic-detail.wxml - 详情页使用详细地址和详细介绍 -->
+<navigation-bar title="{{scenic.name || '景点详情'}}" back="{{true}}" color="#333" background="#fff"></navigation-bar>
+
+<scroll-view scroll-y class="detail-scroll" style="padding-bottom: 200rpx;">
+  <view class="detail-container">
+    <!-- 图片轮播 -->
+    <swiper class="detail-swiper" indicator-dots="{{true}}" autoplay="{{true}}" interval="4000" circular="{{true}}">
+      <block wx:for="{{scenic.images || scenic.coverImages || []}}" wx:key="*this">
+        <swiper-item>
+          <image src="{{item}}" mode="aspectFill" class="detail-image" />
+        </swiper-item>
+      </block>
+    </swiper>
+
+    <!-- 景点信息 - 使用详细内容 -->
+    <view class="info-card">
+      <view class="title">{{scenic.name}}</view>
+      <!-- 使用详细地址（具体到路号） -->
+      <view class="location">📍 {{scenic.location}}</view>
+      <view class="play-time">🕒 建议游玩 {{scenic.playTime || scenic.play_time || '2-3小时'}}</view>
+      
+      <view class="stats">
+        <text class="stat-item">{{scenic.favoriteCount || 0}} 人收藏</text>
+        <text wx:if="{{scenic.isFavorited}}" class="favorited-tag">你已收藏</text>
+      </view>
+
+      <!-- 使用详细介绍（约100字） -->
+      <view class="description-title">景点介绍</view>
+      <view class="description">{{scenic.description}}</view>
+    </view>
+
+    <!-- 评论列表 -->
+    <view class="comments-section">
+      <view class="section-title">用户评价 ({{comments.length}})</view>
+      <view wx:for="{{comments}}" wx:key="id" class="comment-item">
+        <image class="comment-avatar" src="{{item.avatar || 'https://picsum.photos/id/64/60/60'}}" mode="aspectFill" />
+        <view class="comment-body">
+          <view class="comment-header">
+            <text class="nickname">{{item.nickname || '游客'}}</text>
+            <text class="time">{{item.displayCreateTime || '刚刚'}}</text>
+          </view>
+          <view class="comment-content">{{item.content}}</view>
+          <view wx:if="{{item.officialReply}}" class="official-reply">
+            <view class="official-reply-head">
+              <text class="official-badge">官方</text>
+              <text wx:if="{{item.displayOfficialReplyTime}}" class="official-time">{{item.displayOfficialReplyTime}}</text>
+            </view>
+            <view class="official-reply-text">{{item.officialReply}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<!-- 底部操作栏：打卡 / 收藏 未操作与已操作样式区分（文案：x人收藏） -->
+<view class="bottom-action-bar">
+  <view class="bar-action checkin-action {{scenic.checkedInToday ? 'is-active' : ''}}" bindtap="handleCheckin">
+    <text class="action-icon flag-ico">🚩</text>
+    <text class="action-label">{{scenic.checkedInToday ? '已打卡' : '打卡'}}</text>
+  </view>
+  <view class="bar-action fav-action {{scenic.isFavorited ? 'is-active' : ''}}" bindtap="handleFavorite">
+    <text class="action-icon heart-ico {{scenic.isFavorited ? 'heart-filled' : 'heart-outline'}}">{{scenic.isFavorited ? '♥' : '♡'}}</text>
+    <text class="action-label fav-count">{{scenic.favoriteCount || 0}}人收藏</text>
+  </view>
+  <view class="comment-input-wrapper">
+    <view class="comment-input-inner">
+      <text class="input-leading">💬</text>
+      <input
+        type="text"
+        class="comment-input"
+        placeholder="说点什么..."
+        bindinput="onCommentInput"
+        value="{{commentInput}}"
+        confirm-type="send"
+        bindconfirm="submitComment" />
+    </view>
+  </view>
+</view>
