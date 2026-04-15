@@ -23,5 +23,32 @@
             AND DATE(create_time) = CURDATE()
         )
     </select>
+
+    <select id="countByScenicId" resultType="int">
+        SELECT COUNT(*) FROM checkin WHERE scenic_id = #{scenicId}
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM checkin WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectCheckinUsersPageByScenicId" resultType="com.travel.service.vo.admin.ScenicUserActionJoinRow">
+        SELECT u.id AS userId, u.nickname AS nickname, u.openid AS openid, c.create_time AS createTime
+        FROM checkin c
+        INNER JOIN user u ON c.user_id = u.id
+        WHERE c.scenic_id = #{scenicId}
+        ORDER BY c.create_time DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="selectPageByUserId" resultType="com.travel.service.entity.Checkin">
+        SELECT c.id, c.user_id AS userId, c.scenic_id AS scenicId, c.create_time AS createTime,
+               s.name AS scenicName, s.location AS location
+        FROM checkin c
+        LEFT JOIN scenic_spot s ON c.scenic_id = s.id
+        WHERE c.user_id = #{userId}
+        ORDER BY c.create_time DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
     
 </mapper>

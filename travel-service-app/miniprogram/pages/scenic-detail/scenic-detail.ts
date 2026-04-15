@@ -1,5 +1,6 @@
 // scenic-detail.ts - 优化版，底部固定输入框 + 美化评论
 import api from '../../utils/api';
+import { formatDisplayTime } from '../../utils/datetime';
 import { resolveMediaUrl } from '../../utils/media';
 
 Page({
@@ -26,7 +27,9 @@ Page({
       
       const comments = (commentsData || []).map((c: any) => ({
         ...c,
-        avatar: resolveMediaUrl(c.avatar)
+        avatar: resolveMediaUrl(c.avatar),
+        displayCreateTime: formatDisplayTime(c.createTime),
+        displayOfficialReplyTime: formatDisplayTime(c.officialReplyTime),
       }));
       this.setData({
         scenic: scenicData || {},
@@ -81,7 +84,9 @@ Page({
       const raw = await api.getComments(this.data.id);
       const comments = (raw || []).map((c: any) => ({
         ...c,
-        avatar: resolveMediaUrl(c.avatar)
+        avatar: resolveMediaUrl(c.avatar),
+        displayCreateTime: formatDisplayTime(c.createTime),
+        displayOfficialReplyTime: formatDisplayTime(c.officialReplyTime),
       }));
       this.setData({ comments });
     } catch (e) {

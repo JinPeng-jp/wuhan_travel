@@ -37,9 +37,16 @@
         <view class="comment-body">
           <view class="comment-header">
             <text class="nickname">{{item.nickname || '游客'}}</text>
-            <text class="time">{{item.createTime || '刚刚'}}</text>
+            <text class="time">{{item.displayCreateTime || '刚刚'}}</text>
           </view>
           <view class="comment-content">{{item.content}}</view>
+          <view wx:if="{{item.officialReply}}" class="official-reply">
+            <view class="official-reply-head">
+              <text class="official-badge">官方</text>
+              <text wx:if="{{item.displayOfficialReplyTime}}" class="official-time">{{item.displayOfficialReplyTime}}</text>
+            </view>
+            <view class="official-reply-text">{{item.officialReply}}</view>
+          </view>
         </view>
       </view>
     </view>

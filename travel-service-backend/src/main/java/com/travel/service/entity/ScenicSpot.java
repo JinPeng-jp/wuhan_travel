@@ -15,10 +15,19 @@ public class ScenicSpot {
     private String shortIntro;        // 简短介绍（约10字，文雅）
     private String coverImages; // JSON string
     private Integer isHot;
+    /** 1 上架 0 下架，用户端仅展示上架 */
+    private Integer status;
+    /** 列表排序权重，越大越靠前 */
+    private Integer sortWeight;
+    private LocalDateTime updatedAt;
+    private Long updatedBy;
     private LocalDateTime createTime;
     
     // For VO expansion
     private transient List<String> images;
+    /** 收藏人数（用户端详情 / 管理端列表） */
     private transient Integer favoriteCount;
     private transient Boolean isFavorited;
+    /** 打卡记录条数（管理端列表） */
+    private transient Integer checkinCount;
 }

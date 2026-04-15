@@ -1,5 +1,6 @@
 // my-list.ts - 美观列表页面（调用真实后端接口）
 import api from '../../utils/api';
+import { formatDisplayTime } from '../../utils/datetime';
 import { resolveMediaUrl } from '../../utils/media';
 
 const STORAGE_WX_LOGIN = 'wxProfileLogin';
@@ -55,9 +56,14 @@ Page({
         list = await api.getUserComments() || [];
       }
 
-      list = (list || []).map((item: any) =>
-        item.avatar ? { ...item, avatar: resolveMediaUrl(item.avatar) } : item
-      );
+      list = (list || []).map((item: any) => {
+        const base: any = item.avatar ? { ...item, avatar: resolveMediaUrl(item.avatar) } : { ...item }
+        base.displayCreateTime = formatDisplayTime(item.createTime)
+        if (type === 'comment' && item.officialReplyTime) {
+          base.displayOfficialReplyTime = formatDisplayTime(item.officialReplyTime)
+        }
+        return base
+      })
       
       this.setData({ list });
     } catch (err: any) {

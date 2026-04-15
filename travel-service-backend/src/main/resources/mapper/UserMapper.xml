@@ -20,5 +20,42 @@
         SET nickname = #{nickname}, avatar = #{avatar}
         WHERE id = #{id}
     </update>
+
+    <sql id="AdminUserWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (nickname LIKE CONCAT('%', #{keyword}, '%') OR openid LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="openid != null and openid != ''">
+                AND openid = #{openid}
+            </if>
+            <if test="createTimeFrom != null and createTimeFrom != ''">
+                AND create_time &gt;= #{createTimeFrom}
+            </if>
+            <if test="createTimeTo != null and createTimeTo != ''">
+                AND create_time &lt;= #{createTimeTo}
+            </if>
+        </where>
+    </sql>
+
+    <select id="countAdminPage" resultType="long">
+        SELECT COUNT(*) FROM user
+        <include refid="AdminUserWhere"/>
+    </select>
+
+    <select id="selectAdminPage" resultType="com.travel.service.entity.User">
+        SELECT * FROM user
+        <include refid="AdminUserWhere"/>
+        ORDER BY id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <update id="updateStatus" parameterType="com.travel.service.entity.User">
+        UPDATE user
+        SET status = #{status},
+            ban_reason = #{banReason},
+            ban_until = #{banUntil}
+        WHERE id = #{id}
+    </update>
     
 </mapper>

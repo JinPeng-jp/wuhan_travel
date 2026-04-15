@@ -1,8 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.travel.service.mapper.FeedbackMapper">
+
     <insert id="insert" parameterType="com.travel.service.entity.Feedback" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO feedback (user_id, content)
         VALUES (#{userId}, #{content})
     </insert>
+
+    <select id="findById" resultType="com.travel.service.entity.Feedback">
+        SELECT id, user_id AS userId, content, status, handler_admin_id AS handlerAdminId,
+               handle_remark AS handleRemark, handled_at AS handledAt, create_time AS createTime
+        FROM feedback WHERE id = #{id}
+    </select>
+
+    <sql id="AdminFeedbackWhere">
+        <where>
+            <if test="status != null">AND f.status = #{status}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (f.content LIKE CONCAT('%', #{keyword}, '%') OR u.nickname LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND f.create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND f.create_time &lt;= #{endTime}
+            </if>
+        </where>
+    </sql>
+
+    <select id="countAdminPage" resultType="long">
+        SELECT COUNT(*) FROM feedback f
+        LEFT JOIN user u ON f.user_id = u.id
+        <include refid="AdminFeedbackWhere"/>
+    </select>
+
+    <select id="selectAdminPage" resultType="com.travel.service.entity.Feedback">
+        SELECT f.id, f.user_id AS userId, f.content, f.status, f.handler_admin_id AS handlerAdminId,
+               f.handle_remark AS handleRemark, f.handled_at AS handledAt, f.create_time AS createTime,
+               u.nickname AS userNickname
+        FROM feedback f
+        LEFT JOIN user u ON f.user_id = u.id
+        <include refid="AdminFeedbackWhere"/>
+        ORDER BY f.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <update id="updateById" parameterType="com.travel.service.entity.Feedback">
+        UPDATE feedback
+        SET status = #{status},
+            handler_admin_id = #{handlerAdminId},
+            handle_remark = #{handleRemark},
+            handled_at = #{handledAt}
+        WHERE id = #{id}
+    </update>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM feedback WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectPageByUserId" resultType="com.travel.service.entity.Feedback">
+        SELECT id, user_id AS userId, content, status, handler_admin_id AS handlerAdminId,
+               handle_remark AS handleRemark, handled_at AS handledAt, create_time AS createTime
+        FROM feedback
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
 </mapper>

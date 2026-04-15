@@ -239,3 +239,39 @@
   font-size: 30rpx;
   line-height: 42rpx;
 }
+
+/* 官方回复：嵌套在用户评论下方 */
+.official-reply {
+  margin-top: 16rpx;
+  padding: 16rpx 18rpx;
+  background: linear-gradient(135deg, #f0f7ff 0%, #e8f4ff 100%);
+  border-radius: 12rpx;
+  border-left: 6rpx solid #1989fa;
+}
+
+.official-reply-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.official-badge {
+  font-size: 22rpx;
+  color: #fff;
+  background: #1989fa;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-weight: 600;
+}
+
+.official-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.official-reply-text {
+  font-size: 28rpx;
+  line-height: 40rpx;
+  color: #333;
+}

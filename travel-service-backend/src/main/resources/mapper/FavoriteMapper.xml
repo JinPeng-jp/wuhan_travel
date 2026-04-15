@@ -25,6 +25,10 @@
     <select id="countByScenicId" resultType="int">
         SELECT COUNT(*) FROM favorite WHERE scenic_id = #{scenicId}
     </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM favorite WHERE user_id = #{userId}
+    </select>
     
     <select id="findListByUserId" resultType="com.travel.service.entity.Favorite">
         SELECT f.id, f.user_id AS userId, f.scenic_id AS scenicId, f.create_time AS createTime,
@@ -33,6 +37,25 @@
         LEFT JOIN scenic_spot s ON f.scenic_id = s.id
         WHERE f.user_id = #{userId}
         ORDER BY f.create_time DESC
+    </select>
+
+    <select id="selectFavoriteUsersPageByScenicId" resultType="com.travel.service.vo.admin.ScenicUserActionJoinRow">
+        SELECT u.id AS userId, u.nickname AS nickname, u.openid AS openid, f.create_time AS createTime
+        FROM favorite f
+        INNER JOIN user u ON f.user_id = u.id
+        WHERE f.scenic_id = #{scenicId}
+        ORDER BY f.create_time DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="selectPageByUserId" resultType="com.travel.service.entity.Favorite">
+        SELECT f.id, f.user_id AS userId, f.scenic_id AS scenicId, f.create_time AS createTime,
+               s.name AS scenicName, s.location AS location
+        FROM favorite f
+        LEFT JOIN scenic_spot s ON f.scenic_id = s.id
+        WHERE f.user_id = #{userId}
+        ORDER BY f.create_time DESC
+        LIMIT #{size} OFFSET #{offset}
     </select>
     
 </mapper>

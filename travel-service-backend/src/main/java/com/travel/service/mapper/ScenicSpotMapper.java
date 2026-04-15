@@ -14,4 +14,20 @@ public interface ScenicSpotMapper {
     int insert(ScenicSpot scenicSpot);
     
     List<ScenicSpot> findByIds(@Param("ids") List<Long> ids);
+
+    ScenicSpot findByIdForAdmin(@Param("id") Long id);
+
+    long countPageAdmin(@Param("keyword") String keyword,
+                        @Param("isHot") Integer isHot,
+                        @Param("status") Integer status);
+
+    List<ScenicSpot> selectPageAdmin(@Param("keyword") String keyword,
+                                     @Param("isHot") Integer isHot,
+                                     @Param("status") Integer status,
+                                     @Param("offset") int offset,
+                                     @Param("size") int size);
+
+    int updateById(ScenicSpot scenicSpot);
+
+    int deleteById(@Param("id") Long id);
 }

@@ -40,10 +40,32 @@
 
 前端使用 `http://localhost:8080` 作为 base URL (可在小程序开发工具中配置不校验合法域名)。
 
+---
+
+## 管理端 API（`/api/admin`，JWT）
+
+与小程序鉴权独立：请求头 `Authorization: Bearer <accessToken>`（登录接口除外）。
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/admin/auth/login` | body: `username`, `password` |
+| GET | `/api/admin/me` | 当前管理员信息 |
+| GET | `/api/admin/scenic/page` | 分页：`page`,`size`,`keyword`,`isHot`,`status` |
+| GET | `/api/admin/scenic/{id}` | 详情（含下架） |
+| POST | `/api/admin/scenic` | 新建 |
+| PUT | `/api/admin/scenic/{id}` | 更新 |
+| PATCH | `/api/admin/scenic/{id}/status` | body: `{ "status": 0\|1 }` |
+| PATCH | `/api/admin/scenic/{id}/hot` | body: `{ "isHot": 0\|1 }` |
+| DELETE | `/api/admin/scenic/{id}` | 无用户数据时物理删除，否则报错 |
+
+**默认管理员**（仅当 `admin_user` 表为空且 `admin.bootstrap.enabled=true` 时自动创建，密码见 `application.yml` 中 `admin.bootstrap.password`，默认 `admin` / `admin123`）。生产环境请关闭 bootstrap 并修改 `admin.jwt.secret`。
+
+管理端前端仓库目录：`../travel-service-frontend`，开发时 `npm run dev`（默认 `http://localhost:5173`，已配置代理到本后端）。
+
 ## 技术栈
 - Spring Boot 3.2 + MyBatis
 - MySQL
 - Lombok
 - 统一 Result 包装器
 
-种子数据包含5个武汉热门景点和3个banner。
+种子数据包含多个武汉景点示例和 3 个 banner。

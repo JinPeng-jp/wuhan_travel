@@ -2,34 +2,100 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.travel.service.mapper.ScenicSpotMapper">
     
+    <sql id="ScenicColumns">
+        id, name, location, short_address AS shortAddress, play_time AS playTime,
+        description, short_intro AS shortIntro, cover_images AS coverImages,
+        is_hot AS isHot, status, sort_weight AS sortWeight,
+        updated_at AS updatedAt, updated_by AS updatedBy, create_time AS createTime
+    </sql>
+
+    <sql id="AdminPageWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (s.name LIKE CONCAT('%', #{keyword}, '%')
+                OR s.location LIKE CONCAT('%', #{keyword}, '%')
+                OR s.short_address LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="isHot != null">
+                AND s.is_hot = #{isHot}
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+    </sql>
+    
     <select id="findHotList" resultType="com.travel.service.entity.ScenicSpot">
-        SELECT id, name, location, short_address as shortAddress, play_time as playTime, 
-               description, short_intro as shortIntro, cover_images as coverImages, 
-               is_hot as isHot, create_time as createTime 
-        FROM scenic_spot 
-        WHERE is_hot = 1 
-        ORDER BY create_time DESC 
+        SELECT <include refid="ScenicColumns"/>
+        FROM scenic_spot
+        WHERE is_hot = 1 AND status = 1
+        ORDER BY sort_weight DESC, create_time DESC
         LIMIT 10
     </select>
     
+    <!-- 用户端详情/校验：仅上架 -->
     <select id="findById" resultType="com.travel.service.entity.ScenicSpot">
-        SELECT id, name, location, short_address as shortAddress, play_time as playTime, 
-               description, short_intro as shortIntro, cover_images as coverImages, 
-               is_hot as isHot, create_time as createTime 
-        FROM scenic_spot 
+        SELECT <include refid="ScenicColumns"/>
+        FROM scenic_spot
+        WHERE id = #{id} AND status = 1
+    </select>
+
+    <!-- 管理端：含下架 -->
+    <select id="findByIdForAdmin" resultType="com.travel.service.entity.ScenicSpot">
+        SELECT <include refid="ScenicColumns"/>
+        FROM scenic_spot
         WHERE id = #{id}
+    </select>
+
+    <select id="countPageAdmin" resultType="long">
+        SELECT COUNT(*) FROM scenic_spot s
+        <include refid="AdminPageWhere"/>
+    </select>
+
+    <select id="selectPageAdmin" resultType="com.travel.service.entity.ScenicSpot">
+        SELECT s.id, s.name, s.location, s.short_address AS shortAddress, s.play_time AS playTime,
+               s.description, s.short_intro AS shortIntro, s.cover_images AS coverImages,
+               s.is_hot AS isHot, s.status, s.sort_weight AS sortWeight,
+               s.updated_at AS updatedAt, s.updated_by AS updatedBy, s.create_time AS createTime,
+               (SELECT COUNT(*) FROM checkin ck WHERE ck.scenic_id = s.id) AS checkinCount,
+               (SELECT COUNT(*) FROM favorite fv WHERE fv.scenic_id = s.id) AS favoriteCount
+        FROM scenic_spot s
+        <include refid="AdminPageWhere"/>
+        ORDER BY s.sort_weight DESC, s.id DESC
+        LIMIT #{size} OFFSET #{offset}
     </select>
     
     <insert id="insert" parameterType="com.travel.service.entity.ScenicSpot" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO scenic_spot (name, location, short_address, play_time, description, short_intro, cover_images, is_hot)
-        VALUES (#{name}, #{location}, #{shortAddress}, #{playTime}, #{description}, #{shortIntro}, #{coverImages}, #{isHot})
+        INSERT INTO scenic_spot (name, location, short_address, play_time, description, short_intro, cover_images, is_hot, status, sort_weight)
+        VALUES (#{name}, #{location}, #{shortAddress}, #{playTime}, #{description}, #{shortIntro}, #{coverImages},
+                #{isHot}, #{status}, #{sortWeight})
     </insert>
+
+    <update id="updateById" parameterType="com.travel.service.entity.ScenicSpot">
+        UPDATE scenic_spot
+        SET name = #{name},
+            location = #{location},
+            short_address = #{shortAddress},
+            play_time = #{playTime},
+            description = #{description},
+            short_intro = #{shortIntro},
+            cover_images = #{coverImages},
+            is_hot = #{isHot},
+            status = #{status},
+            sort_weight = #{sortWeight},
+            updated_at = #{updatedAt},
+            updated_by = #{updatedBy}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM scenic_spot WHERE id = #{id}
+    </delete>
     
     <select id="findByIds" resultType="com.travel.service.entity.ScenicSpot">
-        SELECT id, name, location, short_address as shortAddress, play_time as playTime, 
-               description, short_intro as shortIntro, cover_images as coverImages 
-        FROM scenic_spot 
-        WHERE id IN 
+        SELECT <include refid="ScenicColumns"/>
+        FROM scenic_spot
+        WHERE status = 1 AND id IN
         <foreach collection="ids" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>

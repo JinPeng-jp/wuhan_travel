@@ -1,11 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.travel.service.mapper.BannerMapper">
-    
+
     <select id="findAll" resultType="com.travel.service.entity.Banner">
-        SELECT id, image_url as imageUrl, link_type as linkType, link_id as linkId 
-        FROM banner 
+        SELECT id, image_url AS imageUrl, link_type AS linkType, link_id AS linkId, create_time AS createTime
+        FROM banner
         ORDER BY id ASC
     </select>
-    
+
+    <select id="findById" resultType="com.travel.service.entity.Banner">
+        SELECT id, image_url AS imageUrl, link_type AS linkType, link_id AS linkId, create_time AS createTime
+        FROM banner WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.travel.service.entity.Banner" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO banner (image_url, link_type, link_id)
+        VALUES (#{imageUrl}, #{linkType}, #{linkId})
+    </insert>
+
+    <update id="updateById" parameterType="com.travel.service.entity.Banner">
+        UPDATE banner
+        SET image_url = #{imageUrl},
+            link_type = #{linkType},
+            link_id = #{linkId}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM banner WHERE id = #{id}
+    </delete>
 </mapper>

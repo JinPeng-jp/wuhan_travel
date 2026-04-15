@@ -1,6 +1,8 @@
 package com.travel.service.controller;
 
 import com.travel.service.service.ScenicService;
+import com.travel.service.service.UserBanService;
+import com.travel.service.service.UserBanService.WriteBlock;
 import com.travel.service.vo.Result;
 import com.travel.service.vo.ScenicVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,9 @@ public class ScenicController {
 
     @Autowired
     private ScenicService scenicService;
+
+    @Autowired
+    private UserBanService userBanService;
 
     @GetMapping("/hot")
     public Result<List<ScenicVO>> getHot(@RequestHeader(value = "X-User-Id", required = false) Long userId) {
@@ -36,6 +41,13 @@ public class ScenicController {
         if (userId == null) {
             return Result.error(401, "User not logged in");
         }
+        WriteBlock ban = userBanService.checkWriteAllowed(userId);
+        if (ban != null) {
+            return Result.error(ban.code(), ban.message());
+        }
+        if (req.getScenicId() == null || scenicService.getDetail(req.getScenicId(), userId) == null) {
+            return Result.error(404, "景点不存在或已下架");
+        }
         boolean isFavorited = scenicService.toggleFavorite(userId, req.getScenicId());
         return Result.success(isFavorited);
     }
@@ -44,6 +56,13 @@ public class ScenicController {
     public Result<String> checkin(@RequestBody CheckinRequest req, @RequestHeader(value = "X-User-Id", required = false) Long userId) {
         if (userId == null) {
             return Result.error(401, "User not logged in");
+        }
+        WriteBlock ban = userBanService.checkWriteAllowed(userId);
+        if (ban != null) {
+            return Result.error(ban.code(), ban.message());
+        }
+        if (req.getScenicId() == null || scenicService.getDetail(req.getScenicId(), userId) == null) {
+            return Result.error(404, "景点不存在或已下架");
         }
         boolean success = scenicService.checkin(userId, req.getScenicId());
         return Result.success(success ? "打卡成功" : "今天已打卡");

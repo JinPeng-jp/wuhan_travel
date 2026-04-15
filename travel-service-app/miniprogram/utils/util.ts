@@ -1,19 +1,4 @@
-export const formatTime = (date: Date) => {
-  const year = date.getFullYear()
-  const month = date.getMonth() + 1
-  const day = date.getDate()
-  const hour = date.getHours()
-  const minute = date.getMinutes()
-  const second = date.getSeconds()
+import { formatDisplayTime } from './datetime'
 
-  return (
-    [year, month, day].map(formatNumber).join('/') +
-    ' ' +
-    [hour, minute, second].map(formatNumber).join(':')
-  )
-}
-
-const formatNumber = (n: number) => {
-  const s = n.toString()
-  return s[1] ? s : '0' + s
-}
+/** 与小程序统一：YYYY-MM-DD  HH:mm（保留给 logs 等页面） */
+export const formatTime = (date: Date) => formatDisplayTime(date) || ''

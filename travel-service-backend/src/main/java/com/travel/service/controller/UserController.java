@@ -10,6 +10,8 @@ import com.travel.service.mapper.FavoriteMapper;
 import com.travel.service.mapper.CommentMapper;
 import com.travel.service.mapper.FeedbackMapper;
 import com.travel.service.entity.Feedback;
+import com.travel.service.service.UserBanService;
+import com.travel.service.service.UserBanService.WriteBlock;
 import com.travel.service.vo.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -35,6 +37,9 @@ public class UserController {
 
     @Autowired
     private FeedbackMapper feedbackMapper;
+
+    @Autowired
+    private UserBanService userBanService;
 
     /** 用于确认当前运行的是本项目的最新后端（小程序可先请求此地址） */
     @GetMapping("/ping")
@@ -89,6 +94,10 @@ public class UserController {
     public Result<String> feedback(@RequestBody FeedbackRequest req, @RequestHeader(value = "X-User-Id", required = false) Long userId) {
         if (userId == null) {
             return Result.error(401, "未登录");
+        }
+        WriteBlock ban = userBanService.checkWriteAllowed(userId);
+        if (ban != null) {
+            return Result.error(ban.code(), ban.message());
         }
         if (req.getContent() == null || req.getContent().isBlank()) {
             return Result.error(400, "内容不能为空");

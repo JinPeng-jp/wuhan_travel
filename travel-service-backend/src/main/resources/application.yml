@@ -28,3 +28,14 @@ upload:
 
 api:
   base-url: http://localhost:8080/api
+
+# 管理端 JWT（生产务必更换 secret）
+admin:
+  jwt:
+    secret: "dev-travel-admin-jwt-secret-key-min-32-chars!!"
+    expire-minutes: 720
+  bootstrap:
+    enabled: true
+    username: admin
+    password: admin123
+    display-name: 系统管理员
