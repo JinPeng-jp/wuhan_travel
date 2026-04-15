@@ -1,5 +1,5 @@
 import http, { unwrap } from './http'
-import type { ApiResult, PageResult, ScenicActionUser, ScenicSpot } from './types'
+import type { ApiResult, PageResult, ScenicActionUser, ScenicSpot } from '@/types/admin'
 
 export function scenicPage(params: {
   page: number

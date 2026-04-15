@@ -1,5 +1,5 @@
 import http, { unwrap } from './http'
-import type { ApiResult, Comment, PageResult } from './types'
+import type { ApiResult, Comment, PageResult } from '@/types/admin'
 
 export function commentPage(params: {
   page: number

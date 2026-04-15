@@ -9,12 +9,12 @@ const router = createRouter({
     {
       path: '/login',
       name: 'login',
-      component: () => import('@/views/LoginView.vue'),
+      component: () => import('@/views/login/LoginView.vue'),
       meta: { public: true },
     },
     {
       path: '/',
-      component: () => import('@/views/LayoutView.vue'),
+      component: () => import('@/layouts/AdminLayout.vue'),
       meta: { requiresAuth: true },
       children: [
         { path: '', redirect: '/home' },

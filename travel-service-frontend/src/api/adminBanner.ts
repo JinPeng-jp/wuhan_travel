@@ -1,5 +1,5 @@
 import http, { unwrap } from './http'
-import type { ApiResult, Banner } from './types'
+import type { ApiResult, Banner } from '@/types/admin'
 
 export function bannerList() {
   return unwrap(http.get<ApiResult<Banner[]>>('/admin/banner/list'))

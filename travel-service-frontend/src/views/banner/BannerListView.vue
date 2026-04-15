@@ -120,7 +120,7 @@ import type { UploadFile, UploadInstance } from 'element-plus'
 import { Plus, Edit, Delete, UploadFilled } from '@element-plus/icons-vue'
 import * as api from '@/api/adminBanner'
 import * as scenicApi from '@/api/adminScenic'
-import type { Banner } from '@/api/types'
+import type { Banner } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
 
 const loading = ref(false)

@@ -1,5 +1,5 @@
 import http, { unwrap } from './http'
-import type { ApiResult, Feedback, PageResult } from './types'
+import type { ApiResult, Feedback, PageResult } from '@/types/admin'
 
 export function feedbackPage(params: {
   page: number

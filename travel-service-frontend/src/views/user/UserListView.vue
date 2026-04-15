@@ -62,7 +62,7 @@
 import { ref, onMounted } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import * as api from '@/api/adminUser'
-import type { AdminUserRow } from '@/api/types'
+import type { AdminUserRow } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
 
 const loading = ref(false)

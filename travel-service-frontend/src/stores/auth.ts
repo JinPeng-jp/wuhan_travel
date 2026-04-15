@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import * as adminAuth from '@/api/adminAuth'
 import { getToken, setToken } from '@/api/http'
-import type { AdminProfile } from '@/api/types'
+import type { AdminProfile } from '@/types/admin'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(getToken())

@@ -126,7 +126,7 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules, UploadFile, UploadInstance } from 'element-plus'
 import { UploadFilled } from '@element-plus/icons-vue'
 import * as scenicApi from '@/api/adminScenic'
-import type { ScenicSpot } from '@/api/types'
+import type { ScenicSpot } from '@/types/admin'
 
 type SlotNum = 1 | 2
 

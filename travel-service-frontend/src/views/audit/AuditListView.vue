@@ -128,7 +128,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import * as api from '@/api/adminAudit'
-import type { AdminAuditLog } from '@/api/types'
+import type { AdminAuditLog } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
 import {
   AUDIT_ACTION_LABELS,

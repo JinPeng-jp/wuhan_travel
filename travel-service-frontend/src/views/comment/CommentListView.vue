@@ -5,7 +5,9 @@
         <div class="card-head">
           <div class="head-text">
             <h2 class="title">评论管理</h2>
-            <p class="subtitle">审核用户评论：正常展示、屏蔽违规、软删后小程序端不可见。</p>
+            <p class="subtitle">
+              审核用户评论：正常展示、屏蔽违规、软删后小程序端不可见。软删与屏蔽<strong>不会删除</strong>库里的官方回复；「解除屏蔽 / 恢复展示」恢复为正常后，小程序会重新看到评论与回复。
+            </p>
           </div>
         </div>
       </template>
@@ -65,12 +67,14 @@
         <el-table-column label="回复时间" width="150" align="center">
           <template #default="{ row }">{{ formatCnDateTime(row.officialReplyTime) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="280" align="center" fixed="right">
+        <el-table-column label="操作" width="260" align="center" fixed="right">
           <template #default="{ row }">
-            <el-button type="primary" link :icon="ChatLineRound" @click="openReply(row)">回复</el-button>
-            <el-button type="warning" link :icon="Hide" @click="patchSt(row, 2)">屏蔽</el-button>
-            <el-button type="success" link :icon="RefreshRight" @click="patchSt(row, 1)">恢复</el-button>
-            <el-button type="danger" link :icon="Delete" @click="softDel(row)">软删</el-button>
+            <el-button v-if="row.status === 1" type="primary" link :icon="ChatLineRound" @click="openReply(row)">回复</el-button>
+            <el-button v-if="row.status === 1" type="warning" link :icon="Hide" @click="patchSt(row, 2)">屏蔽</el-button>
+            <el-button v-if="row.status === 2 || row.status === 3" type="success" link :icon="RefreshRight" @click="patchSt(row, 1)">
+              {{ row.status === 2 ? '解除屏蔽' : '恢复展示' }}
+            </el-button>
+            <el-button v-if="row.status === 1 || row.status === 2" type="danger" link :icon="Delete" @click="softDel(row)">软删</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -104,7 +108,7 @@ import { reactive, ref, onMounted } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import { Search, ChatLineRound, Hide, RefreshRight, Delete } from '@element-plus/icons-vue'
 import * as api from '@/api/adminComment'
-import type { Comment } from '@/api/types'
+import type { Comment } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
 
 const loading = ref(false)
@@ -175,7 +179,16 @@ async function submitReply() {
 }
 
 async function patchSt(row: Comment, st: number) {
-  const tip = st === 2 ? '确定屏蔽该评论？' : '确定恢复为正常展示？'
+  let tip: string
+  if (st === 2) {
+    tip = '确定屏蔽该评论？小程序端将不可见。'
+  } else if (row.status === 2) {
+    tip = '确定解除屏蔽？评论与官方回复将按正常状态对用户展示。'
+  } else if (row.status === 3) {
+    tip = '确定恢复展示？评论与官方回复将重新对用户可见。'
+  } else {
+    tip = '确定恢复为正常展示？'
+  }
   await ElMessageBox.confirm(tip, '提示', { type: 'warning' })
   await api.commentPatchStatus(row.id!, st, st === 2 ? '管理端屏蔽' : undefined)
   await load()

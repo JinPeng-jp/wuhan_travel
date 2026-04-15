@@ -143,7 +143,7 @@ import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { Plus, Search } from '@element-plus/icons-vue'
 import * as scenicApi from '@/api/adminScenic'
-import type { ScenicActionUser, ScenicSpot } from '@/api/types'
+import type { ScenicActionUser, ScenicSpot } from '@/types/admin'
 
 const router = useRouter()
 const loading = ref(false)

@@ -108,7 +108,7 @@ public class AdminCommentServiceImpl implements AdminCommentService {
         c.setDeletedAt(null);
         c.setDeletedByAdminId(null);
         if (status == STATUS_DELETED) {
-            commentOfficialReplyMapper.deleteByCommentId(commentId);
+            // 不删除 comment_official_reply：小程序端仅按 comment.status 过滤；恢复为正常时回复仍在库中可展示
             c.setDeletedAt(LocalDateTime.now());
             c.setDeletedByAdminId(adminUserId);
         }
@@ -124,7 +124,7 @@ public class AdminCommentServiceImpl implements AdminCommentService {
         if (c == null) {
             throw new IllegalArgumentException("评论不存在");
         }
-        commentOfficialReplyMapper.deleteByCommentId(commentId);
+        // 保留官方回复记录，与 patchStatus(DELETED) 一致，便于恢复为正常后小程序端仍能看到回复
         c.setStatus(STATUS_DELETED);
         c.setDeletedAt(LocalDateTime.now());
         c.setDeletedByAdminId(adminUserId);

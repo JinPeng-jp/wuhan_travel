@@ -33,13 +33,13 @@
       <el-table v-loading="loading" :data="rows" class="data-table" border stripe empty-text="暂无投诉反馈">
         <el-table-column prop="id" label="ID" width="50" align="center" />
         <el-table-column prop="userNickname" label="用户" width="80" show-overflow-tooltip align="center"/>
-        <el-table-column prop="content" label="投诉内容" min-width="140" show-overflow-tooltip align="center"/>
-        <el-table-column label="进度" width="128" align="center">
+        <el-table-column prop="content" label="投诉内容" min-width="130" show-overflow-tooltip align="center"/>
+        <el-table-column label="进度" width="135" align="center">
           <template #default="{ row }">
             <el-tag :type="flowTagType(row)" effect="light" round>{{ flowLabel(row) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="公开答复" min-width="160" show-overflow-tooltip align="center">
+        <el-table-column label="公开答复" min-width="150" show-overflow-tooltip align="center">
           <template #default="{ row }">{{ row.adminReply || '—' }}</template>
         </el-table-column>
         <el-table-column label="用户满意" width="80" align="center">
@@ -127,7 +127,7 @@ import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 import * as api from '@/api/adminFeedback'
-import type { Feedback } from '@/api/types'
+import type { Feedback } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
 
 const loading = ref(false)
@@ -250,7 +250,8 @@ function openHandle(row: Feedback) {
   dlgContent.value = row.content || ''
   patch.adminReply = row.adminReply || ''
   patch.handleRemark = row.handleRemark || ''
-  patch.status = row.status ?? 0
+  // 不预填工单状态：未选择时请求体不带 status，后端才会在「有公开答复」时自动设为 1（待用户确认）
+  patch.status = undefined
   dlg.value = true
 }
 

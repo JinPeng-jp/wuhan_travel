@@ -223,7 +223,7 @@ import { useRoute } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { ArrowLeft, Star, ChatDotRound, Location, ChatLineRound } from '@element-plus/icons-vue'
 import * as api from '@/api/adminUser'
-import type { AdminUserDetail, Checkin, Comment, Favorite, Feedback } from '@/api/types'
+import type { AdminUserDetail, Checkin, Comment, Favorite, Feedback } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
 
 const route = useRoute()

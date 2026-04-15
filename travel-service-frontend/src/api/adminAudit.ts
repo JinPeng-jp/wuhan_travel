@@ -1,5 +1,5 @@
 import http, { unwrap } from './http'
-import type { AdminAuditLog, ApiResult, PageResult } from './types'
+import type { AdminAuditLog, ApiResult, PageResult } from '@/types/admin'
 
 export function auditPage(params: {
   page: number

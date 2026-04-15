@@ -1,9 +1,9 @@
 import http, { unwrap } from './http'
-import type { AdminLoginData, AdminProfile } from './types'
+import type { AdminLoginData, AdminProfile, ApiResult } from '@/types/admin'
 
 export function login(username: string, password: string) {
   return unwrap(
-    http.post<import('./types').ApiResult<AdminLoginData>>('/admin/auth/login', {
+    http.post<ApiResult<AdminLoginData>>('/admin/auth/login', {
       username,
       password,
     }),
@@ -11,5 +11,5 @@ export function login(username: string, password: string) {
 }
 
 export function fetchMe() {
-  return unwrap(http.get<import('./types').ApiResult<AdminProfile>>('/admin/me'))
+  return unwrap(http.get<ApiResult<AdminProfile>>('/admin/me'))
 }

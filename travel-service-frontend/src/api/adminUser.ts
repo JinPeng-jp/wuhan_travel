@@ -18,7 +18,7 @@ import type {
 
   PageResult,
 
-} from './types'
+} from '@/types/admin'
 
 
 

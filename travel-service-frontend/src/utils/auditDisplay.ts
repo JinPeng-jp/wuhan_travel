@@ -1,4 +1,4 @@
-import type { AdminAuditLog } from '@/api/types'
+import type { AdminAuditLog } from '@/types/admin'
 
 /** 管理员展示名：优先 adminDisplayName，兼容 snake_case；空串视为未设置 */
 export function auditAdminDisplayName(row: AdminAuditLog): string {
