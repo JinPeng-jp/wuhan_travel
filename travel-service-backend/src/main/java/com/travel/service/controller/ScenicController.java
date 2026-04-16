@@ -48,8 +48,12 @@ public class ScenicController {
         if (req.getScenicId() == null || scenicService.getDetail(req.getScenicId(), userId) == null) {
             return Result.error(404, "景点不存在或已下架");
         }
-        boolean isFavorited = scenicService.toggleFavorite(userId, req.getScenicId());
-        return Result.success(isFavorited);
+        try {
+            boolean isFavorited = scenicService.toggleFavorite(userId, req.getScenicId());
+            return Result.success(isFavorited);
+        } catch (IllegalStateException e) {
+            return Result.error(500, e.getMessage());
+        }
     }
 
     @PostMapping("/checkin")

@@ -17,6 +17,31 @@ export const api = {
     return request(`/api/scenic/detail/${id}`, 'GET');
   },
 
+  getPoiList: (categoryCode: string) => {
+    const c = encodeURIComponent(categoryCode);
+    return request(`/api/poi/list?categoryCode=${c}`, 'GET');
+  },
+
+  getPoiDetail: (id: number) => {
+    return request(`/api/poi/detail/${id}`, 'GET');
+  },
+
+  togglePoiFavorite: (poiId: number) => {
+    return request('/api/poi/favorite', 'POST', { poiId });
+  },
+
+  poiCheckin: (poiId: number) => {
+    return request('/api/poi/checkin', 'POST', { poiId });
+  },
+
+  getCommentsByPoiId: (poiId: number) => {
+    return request(`/api/comment/list?poiId=${poiId}`, 'GET');
+  },
+
+  addCommentPoi: (poiId: number, content: string) => {
+    return request('/api/comment/add', 'POST', { poiId, content });
+  },
+
   toggleFavorite: (scenicId: number) => {
     return request('/api/scenic/favorite', 'POST', { scenicId });
   },

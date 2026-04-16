@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <!-- 阴影 -->
+  <ellipse cx="30" cy="58" rx="8" ry="2" fill="rgba(0,0,0,0.15)"/>
+  <!-- 主圆形 -->
+  <circle cx="30" cy="30" r="26" fill="#07c160"/>
+  <!-- 内圈高光 -->
+  <circle cx="30" cy="28" r="16" fill="rgba(255,255,255,0.15)"/>
+  <!-- 书本图标（城市书房） -->
+  <path d="M16 20C16 20 21 18 30 18C39 18 44 20 44 20V34C44 34 39 32 30 32C21 32 16 34 16 34Z" fill="white"/>
+  <line x1="30" y1="18" x2="30" y2="32" stroke="#07c160" stroke-width="2"/>
+  <path d="M19 22L25 21L19 27" stroke="#07c160" stroke-width="1.5" fill="none" opacity="0.7"/>
+  <path d="M41 22L35 21L41 27" stroke="#07c160" stroke-width="1.5" fill="none" opacity="0.7"/>
+</svg>

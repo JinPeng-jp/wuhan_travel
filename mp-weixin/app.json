@@ -1,0 +1,51 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/about/about",
+    "pages/auth/login",
+    "pages/auth/register",
+    "pages/calendar/index",
+    "pages/category/detail",
+    "pages/map/index",
+    "pages/me/me",
+    "pages/spot/detail",
+    "pages/strategy/detail"
+  ],
+  "subPackages": [],
+  "window": {
+    "navigationStyle": "default",
+    "navigationBarTitleText": "unibest",
+    "navigationBarBackgroundColor": "#f8f8f8",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFFFFF"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#999999",
+    "selectedColor": "#018d71",
+    "backgroundColor": "#F8F8F8",
+    "borderStyle": "black",
+    "list": [
+      {
+        "text": "首页",
+        "pagePath": "pages/index/index"
+      },
+      {
+        "text": "地图",
+        "pagePath": "pages/map/index"
+      },
+      {
+        "text": "关于",
+        "pagePath": "pages/about/about"
+      },
+      {
+        "text": "我的",
+        "pagePath": "pages/me/me"
+      }
+    ]
+  },
+  "usingComponents": {
+    "global-ku-root": "/App.ku",
+    "layout-default-uni": "/layouts/default"
+  }
+}

@@ -1,0 +1,221 @@
+
+.detail-page.data-v-0007bdbf {
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+}
+
+/* 主内容滚动区 */
+.main-scroll.data-v-0007bdbf {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* 封面图区域 */
+.cover-section.data-v-0007bdbf {
+  position: relative;
+  height: 400rpx;
+}
+.cover-image.data-v-0007bdbf {
+  width: 100%;
+  height: 100%;
+}
+
+/* 分享按钮 */
+.nav-share.data-v-0007bdbf {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  backdrop-filter: blur(10px);
+  color: #333;
+}
+
+/* 文章信息区域 */
+.article-section.data-v-0007bdbf {
+  margin: 0 32rpx;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+/* 文章标题 */
+.article-title.data-v-0007bdbf {
+  display: block;
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.4;
+  margin-bottom: 12rpx;
+}
+
+/* 文章时间 */
+.article-time.data-v-0007bdbf {
+  display: block;
+  font-size: 24rpx;
+  color: #9ca3af;
+}
+
+/* 内容区域 */
+.content-section.data-v-0007bdbf {
+  padding: 32rpx;
+  background: white;
+}
+.rich-content.data-v-0007bdbf {
+  font-size: 30rpx;
+  line-height: 1.8;
+  color: #374151;
+}
+.rich-content.data-v-0007bdbf p {
+  margin-bottom: 24rpx;
+}
+.rich-content.data-v-0007bdbf strong {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+/* 分隔区域 */
+.spacing-section.data-v-0007bdbf {
+  height: 20rpx;
+  background: #f5f7fa;
+}
+
+/* 评论区域 */
+.comment-section.data-v-0007bdbf {
+  padding: 32rpx;
+  background: white;
+}
+.comment-header.data-v-0007bdbf {
+  margin-bottom: 28rpx;
+}
+.comment-title.data-v-0007bdbf {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+/* 评论列表 */
+.comment-list.data-v-0007bdbf {
+  display: flex;
+  flex-direction: column;
+  gap: 32rpx;
+}
+.comment-item.data-v-0007bdbf {
+  display: flex;
+  gap: 16rpx;
+}
+.comment-avatar.data-v-0007bdbf {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.comment-content.data-v-0007bdbf {
+  flex: 1;
+}
+.comment-user.data-v-0007bdbf {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+.comment-username.data-v-0007bdbf {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1f2937;
+}
+.comment-time.data-v-0007bdbf {
+  font-size: 22rpx;
+  color: #b0b0b0;
+}
+.comment-text.data-v-0007bdbf {
+  display: block;
+  font-size: 28rpx;
+  color: #374151;
+  line-height: 1.6;
+  margin-bottom: 12rpx;
+}
+.comment-actions.data-v-0007bdbf {
+  display: flex;
+  gap: 32rpx;
+}
+.action-item.data-v-0007bdbf {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  color: #9ca3af;
+  font-size: 24rpx;
+}
+
+/* 底部操作栏 */
+.action-bar.data-v-0007bdbf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 32rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  background: white;
+  border-top: 1rpx solid #f0f0f0;
+  z-index: 100;
+}
+.action-left.data-v-0007bdbf {
+  display: flex;
+  align-items: center;
+  gap: 40rpx;
+}
+.action-btn.data-v-0007bdbf {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 28rpx;
+  color: var(--jk-text-tertiary);
+}
+.action-right.data-v-0007bdbf {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 24rpx;
+  background: #f5f5f5;
+  border-radius: 40rpx;
+}
+.input-placeholder.data-v-0007bdbf {
+  font-size: 26rpx;
+  color: var(--jk-text-tertiary);
+}
+
+/* 评论弹框 */
+.comment-popup.data-v-0007bdbf {
+  padding: 32rpx;
+}
+.comment-popup-header.data-v-0007bdbf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+.comment-popup-cancel.data-v-0007bdbf {
+  color: #666;
+  font-size: 28rpx;
+}
+.comment-popup-title.data-v-0007bdbf {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1f2937;
+}
+.comment-popup-submit.data-v-0007bdbf {
+  padding: 8rpx 24rpx;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  border-radius: 30rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+}
+.comment-popup-content.data-v-0007bdbf {
+  background: #f5f5f5;
+  border-radius: 16rpx;
+  padding: 16rpx 24rpx;
+}

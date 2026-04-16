@@ -33,7 +33,7 @@ Page({
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       const tab = this.getTabBar();
-      tab.setData({ selected: 1 });
+      tab.setData({ selected: 2 });
       if (!this.data.showLoginPanel) {
         tab.setData({ hidden: false });
       }

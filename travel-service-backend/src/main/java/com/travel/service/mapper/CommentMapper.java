@@ -9,6 +9,8 @@ import java.util.List;
 @Mapper
 public interface CommentMapper {
     List<Comment> findByScenicId(@Param("scenicId") Long scenicId);
+
+    List<Comment> findByPoiId(@Param("poiId") Long poiId);
     
     int insert(Comment comment);
     

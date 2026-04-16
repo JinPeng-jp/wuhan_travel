@@ -1,0 +1,42 @@
+<navigation-bar title="{{navTitle}}" back="{{true}}" color="#fff" background="#0f172a"></navigation-bar>
+
+<view class="hero" wx:if="{{heroImages.length}}">
+  <swiper class="hero-swiper" circular="{{heroSwiperMulti}}" autoplay="{{heroSwiperMulti}}" interval="4200" indicator-dots="{{heroSwiperMulti}}" indicator-color="rgba(255,255,255,0.45)" indicator-active-color="#fff">
+    <swiper-item wx:for="{{heroImages}}" wx:key="*this">
+      <image class="hero-bg" src="{{item}}" mode="aspectFill" />
+    </swiper-item>
+  </swiper>
+  <view class="hero-mask"></view>
+  <view class="hero-text">
+    <text class="hero-subline">{{navSubtitle}}</text>
+  </view>
+</view>
+<view class="hero hero-fallback" wx:else>
+  <view class="hero-fallback-inner">
+    <text class="hero-title-fb">{{navTitle}}</text>
+    <text class="hero-subline">{{navSubtitle}}</text>
+  </view>
+</view>
+
+<scroll-view scroll-y class="list-scroll" enhanced="true">
+  <view class="list-inner">
+    <view class="row" wx:for="{{items}}" wx:key="id" bindtap="onItemTap" data-id="{{item.id}}">
+      <image class="row-thumb" src="{{item.thumbImage}}" mode="aspectFill" />
+      <view class="row-main">
+        <text class="row-title">{{item.name}}</text>
+        <text class="row-desc">{{item.descText}}</text>
+        <text class="row-address" wx:if="{{item.location}}">{{item.location}}</text>
+        <text class="row-meta" wx:if="{{item.metaLine}}">{{item.metaLine}}</text>
+        <view class="row-foot">
+          <view class="row-loc">
+            <text class="pin">📍</text>
+            <text class="row-loc-main">{{item.shortAddress || '武汉'}}</text>
+            <text class="row-dist" wx:if="{{item.distText}}">距您 {{item.distText}}</text>
+          </view>
+          <text class="row-price" wx:if="{{item.priceText}}">{{item.priceText}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{loaded && items.length === 0}}">暂无数据</view>
+  </view>
+</scroll-view>

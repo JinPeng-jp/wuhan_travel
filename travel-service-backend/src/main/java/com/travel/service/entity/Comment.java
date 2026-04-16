@@ -8,6 +8,7 @@ public class Comment {
     private Long id;
     private Long userId;
     private Long scenicId;
+    private Long poiId;
     private String content;
     /** 1 正常 2 屏蔽 3 软删，用户端仅展示 1 */
     private Integer status;

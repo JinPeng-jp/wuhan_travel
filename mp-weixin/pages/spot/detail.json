@@ -1,0 +1,10 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "景点详情",
+  "usingComponents": {
+    "wd-navbar": "../../node-modules/wot-design-uni/components/wd-navbar/wd-navbar",
+    "wd-swiper": "../../node-modules/wot-design-uni/components/wd-swiper/wd-swiper",
+    "wd-input": "../../node-modules/wot-design-uni/components/wd-input/wd-input",
+    "wd-popup": "../../node-modules/wot-design-uni/components/wd-popup/wd-popup"
+  }
+}

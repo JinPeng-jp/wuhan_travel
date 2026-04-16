@@ -1,0 +1,80 @@
+<navigation-bar title="{{detail.name || '点位详情'}}" back="{{true}}" color="#333" background="#fff"></navigation-bar>
+
+<scroll-view scroll-y class="detail-scroll" style="padding-bottom: 200rpx;">
+  <view class="detail-container">
+    <swiper wx:if="{{images.length}}" class="detail-swiper" indicator-dots="{{detailSwiperMulti}}" autoplay="{{detailSwiperMulti}}" interval="4000" circular="{{detailSwiperMulti}}">
+      <block wx:for="{{images}}" wx:key="*this">
+        <swiper-item>
+          <image src="{{item}}" mode="aspectFill" class="detail-image" />
+        </swiper-item>
+      </block>
+    </swiper>
+    <swiper wx:else class="detail-swiper" indicator-dots="{{false}}" autoplay="{{false}}">
+      <swiper-item>
+        <view class="detail-image" style="background:#e5e7eb;"></view>
+      </swiper-item>
+    </swiper>
+
+    <view class="info-card">
+      <view class="title">{{detail.name}}</view>
+      <view class="price-row" wx:if="{{priceText || detail.shortIntro || detail.short_intro}}">
+        <text class="price" wx:if="{{priceText}}">{{priceText}}</text>
+        <text class="sub">{{detail.shortIntro || detail.short_intro}}</text>
+      </view>
+      <view class="location" wx:if="{{addressLine}}">📍 {{addressLine}}</view>
+      <view class="location muted" wx:else>📍 地址信息整理中，距离依据地图坐标计算</view>
+      <view class="play-time" wx:if="{{visitLine}}">🕒 {{visitLine}}</view>
+      <view class="stats">
+        <text class="stat-item">{{detail.favoriteCount || 0}} 人收藏</text>
+        <text wx:if="{{detail.isFavorited}}" class="favorited-tag">你已收藏</text>
+      </view>
+      <view class="description-title">{{introTitle}}</view>
+      <view class="description">{{detail.description || '暂无详细介绍。'}}</view>
+    </view>
+
+    <view class="comments-section">
+      <view class="section-title">用户评价 ({{comments.length}})</view>
+      <view wx:for="{{comments}}" wx:key="id" class="comment-item">
+        <image class="comment-avatar" src="{{item.avatar || 'https://picsum.photos/id/64/60/60'}}" mode="aspectFill" />
+        <view class="comment-body">
+          <view class="comment-header">
+            <text class="nickname">{{item.nickname || '游客'}}</text>
+            <text class="time">{{item.displayCreateTime || '刚刚'}}</text>
+          </view>
+          <view class="comment-content">{{item.content}}</view>
+          <view wx:if="{{item.officialReply}}" class="official-reply">
+            <view class="official-reply-head">
+              <text class="official-badge">官方</text>
+              <text wx:if="{{item.displayOfficialReplyTime}}" class="official-time">{{item.displayOfficialReplyTime}}</text>
+            </view>
+            <view class="official-reply-text">{{item.officialReply}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<view class="bottom-action-bar">
+  <view class="bar-action checkin-action {{detail.checkedInToday ? 'is-active' : ''}}" bindtap="handleCheckin">
+    <text class="action-icon flag-ico">🚩</text>
+    <text class="action-label">{{detail.checkedInToday ? '已打卡' : '打卡'}}</text>
+  </view>
+  <view class="bar-action fav-action {{detail.isFavorited ? 'is-active' : ''}}" bindtap="handleFavorite">
+    <text class="action-icon heart-ico {{detail.isFavorited ? 'heart-filled' : 'heart-outline'}}">{{detail.isFavorited ? '♥' : '♡'}}</text>
+    <text class="action-label fav-count">{{detail.favoriteCount || 0}}人收藏</text>
+  </view>
+  <view class="comment-input-wrapper">
+    <view class="comment-input-inner">
+      <text class="input-leading">💬</text>
+      <input
+        type="text"
+        class="comment-input"
+        placeholder="说点什么..."
+        bindinput="onCommentInput"
+        value="{{commentInput}}"
+        confirm-type="send"
+        bindconfirm="submitComment" />
+    </view>
+  </view>
+</view>

@@ -1,6 +1,7 @@
 package com.travel.service.entity;
 
 import lombok.Data;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -14,6 +15,12 @@ public class ScenicSpot {
     private String description;       // 详细介绍（约100字）
     private String shortIntro;        // 简短介绍（约10字，文雅）
     private String coverImages; // JSON string
+    /** GCJ-02，地图/算距；可为空 */
+    private BigDecimal latitude;
+    private BigDecimal longitude;
+    /** 门票等数值参考价；列表优先展示 priceLabel */
+    private BigDecimal priceAmount;
+    private String priceLabel;
     private Integer isHot;
     /** 1 上架 0 下架，用户端仅展示上架 */
     private Integer status;

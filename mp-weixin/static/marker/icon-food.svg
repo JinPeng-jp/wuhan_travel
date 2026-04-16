@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <!-- 阴影 -->
+  <ellipse cx="30" cy="58" rx="8" ry="2" fill="rgba(0,0,0,0.15)"/>
+  <!-- 主圆形 -->
+  <circle cx="30" cy="30" r="26" fill="#07c160"/>
+  <!-- 内圈高光 -->
+  <circle cx="30" cy="28" r="16" fill="rgba(255,255,255,0.15)"/>
+  <!-- 餐盘图标（特色美食） -->
+  <ellipse cx="30" cy="30" rx="12" ry="5" fill="white"/>
+  <ellipse cx="30" cy="30" rx="7" ry="3" fill="#07c160" opacity="0.5"/>
+  <circle cx="30" cy="28" r="3" fill="white" opacity="0.8"/>
+  <!-- 筷子 -->
+  <line x1="20" y1="20" x2="40" y2="38" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  <line x1="23" y1="18" x2="43" y2="36" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+</svg>

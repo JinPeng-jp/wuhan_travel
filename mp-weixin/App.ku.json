@@ -1,0 +1,7 @@
+{
+  "component": true,
+  "usingComponents": {
+    "wd-config-provider": "./node-modules/wot-design-uni/components/wd-config-provider/wd-config-provider",
+    "fg-tabbar": "./tabbar/index"
+  }
+}

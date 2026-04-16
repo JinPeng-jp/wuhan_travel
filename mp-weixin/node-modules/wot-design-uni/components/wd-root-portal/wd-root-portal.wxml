@@ -1,0 +1,1 @@
+<root-portal class="{{[virtualHostClass]}}" style="{{virtualHostStyle}}" hidden="{{virtualHostHidden || false}}" id="{{b}}"><view style="{{a}}"><slot/></view></root-portal>

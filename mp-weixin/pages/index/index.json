@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "武汉经开区文旅",
+  "usingComponents": {
+    "wd-swiper": "../../node-modules/wot-design-uni/components/wd-swiper/wd-swiper"
+  }
+}

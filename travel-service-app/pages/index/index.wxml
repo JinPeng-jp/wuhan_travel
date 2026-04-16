@@ -1,57 +1,114 @@
-<!--index.wxml - 首页使用简短地址和简短介绍-->
-<navigation-bar title="武汉文旅" back="{{false}}" color="#fff" background="#d43c33"></navigation-bar>
+<navigation-bar title="武汉文旅" back="{{false}}" color="#fff" background="#10b981"></navigation-bar>
 
 <scroll-view scroll-y class="scroll-view" enhanced="true" show-scrollbar="true">
-  <!-- Banner Swiper -->
-  <swiper class="banner-swiper" indicator-dots="true" autoplay="true" interval="3000" duration="500" circular="true">
+  <swiper class="banner-swiper" indicator-dots="true" autoplay="true" interval="4000" duration="500" circular="true" indicator-color="rgba(255,255,255,0.45)" indicator-active-color="#fff">
     <block wx:for="{{banners}}" wx:key="id">
       <swiper-item>
-        <!-- swiper 会抢占触摸，用外层 view + catchtap 才能稳定收到点击；兼容驼峰/下划线字段 -->
-        <view
-          class="banner-slide"
-          catchtap="onBannerTap"
-          data-link-id="{{item.linkId || item.link_id}}"
-        >
+        <view class="banner-slide" catchtap="onBannerTap" data-link-id="{{item.linkId || item.link_id}}">
           <image class="banner-img" src="{{item.imageUrl || item.image_url}}" mode="aspectFill" />
         </view>
       </swiper-item>
     </block>
   </swiper>
 
-  <view class="container">
-    <!-- Hot Section -->
-    <view class="section">
-      <view class="section-header">
-        <text class="title">🔥 热门景点</text>
+  <view class="page-inner">
+    <!-- 玩转武汉 -->
+    <view class="block">
+      <view class="block-head">
+        <view class="block-title-wrap">
+          <view class="block-title-bar"></view>
+          <text class="block-title">玩转武汉</text>
+        </view>
+        <text class="block-more" bindtap="onDiscoverMore">发现更多精彩</text>
       </view>
-      
-      <!-- 横向列表布局 - 使用简短介绍 -->
-      <view class="scenic-list">
-        <block wx:for="{{hotScenics}}" wx:key="id">
-          <view class="scenic-list-item" bindtap="navigateToDetail" data-id="{{item.id}}">
-            <view class="scenic-thumb">
-              <image src="{{item.coverImage || item.cover_image}}" class="scenic-thumb-img" mode="aspectFill" />
+      <scroll-view scroll-x class="cat-scroll" enhanced="true" show-scrollbar="{{false}}">
+        <view class="cat-row">
+          <view class="cat-item" wx:for="{{categories}}" wx:key="id" bindtap="onCategoryTap" data-code="{{item.code}}">
+            <view class="cat-icon-wrap" style="background: {{item.bg}};">
+              <text class="cat-icon">{{item.emoji}}</text>
             </view>
-            <view class="scenic-info">
-              <view class="scenic-name">{{item.name}}</view>
-              <!-- 简短介绍 - 优先使用驼峰命名 -->
-              <view class="scenic-short-intro" wx:if="{{item.shortIntro || item.short_intro}}">
-                {{item.shortIntro || item.short_intro}}
-              </view>
-              <view class="scenic-short-intro" wx:else style="color: #ccc;">暂无简介</view>
-              
-              <view class="scenic-meta">
-                <!-- 简短地址 - 优先使用驼峰命名 -->
-                <text class="scenic-short-address" wx:if="{{item.shortAddress || item.short_address}}">
-                  📍 {{item.shortAddress || item.short_address}}
-                </text>
-                <text class="scenic-short-address" wx:else style="color: #ccc;">📍 武汉</text>
-                <text class="favorite-count">❤️ {{item.favoriteCount || 0}}</text>
-              </view>
+            <text class="cat-label">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 活动日历 -->
+    <view class="block">
+      <view class="block-head">
+        <view class="block-title-wrap">
+          <view class="block-title-bar"></view>
+          <text class="block-title">活动日历</text>
+        </view>
+        <view class="block-more-link" bindtap="onActivityMore">
+          <text>查看全部</text>
+          <text class="arrow">›</text>
+        </view>
+      </view>
+      <view class="activity-card">
+        <view class="activity-row" wx:for="{{activities}}" wx:key="id" bindtap="onActivityTap" data-id="{{item.id}}">
+          <view class="activity-date">
+            <text class="activity-day">{{item.day}}</text>
+            <text class="activity-mon">{{item.month}}</text>
+          </view>
+          <view class="activity-body">
+            <text class="activity-title">{{item.title}}</text>
+            <view class="activity-loc">
+              <text class="pin">📍</text>
+              <text>{{item.location}}</text>
+              <text class="arrow-sm">›</text>
             </view>
           </view>
-        </block>
+        </view>
       </view>
+    </view>
+
+    <!-- 热门推荐（数据与「特色景点」同源：热门景点接口） -->
+    <view class="block">
+      <view class="block-head">
+        <view class="block-title-wrap">
+          <view class="block-title-bar"></view>
+          <text class="block-title">热门推荐</text>
+        </view>
+        <view class="block-more-link" bindtap="onHotMore">
+          <text>更多</text>
+          <text class="arrow">›</text>
+        </view>
+      </view>
+      <scroll-view scroll-x class="hot-scroll" enhanced="true" show-scrollbar="{{false}}">
+        <view class="hot-row">
+          <view class="hot-card" wx:for="{{hotRecommend}}" wx:key="id" bindtap="navigateToDetail" data-id="{{item.id}}">
+            <view class="hot-img-wrap">
+              <image class="hot-img" src="{{item.hotCoverImage}}" mode="aspectFill" />
+              <text class="hot-tag" wx:if="{{item.tag}}">{{item.tag}}</text>
+              <view class="hot-rating">
+                <text class="star">★</text>
+                <text>{{item.ratingText}}</text>
+              </view>
+            </view>
+            <text class="hot-name">{{item.name}}</text>
+            <view class="hot-dist" wx:if="{{item.distanceText}}">
+              <text class="pin-sm">📍</text>
+              <text>{{item.distanceText}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 精选攻略 -->
+    <view class="block block-last">
+      <view class="block-head">
+        <view class="block-title-wrap">
+          <view class="block-title-bar"></view>
+          <text class="block-title">精选攻略</text>
+        </view>
+        <view class="block-more-link" bindtap="onStrategyMore">
+          <text>更多</text>
+          <text class="arrow">›</text>
+        </view>
+      </view>
+      <view class="strategy-placeholder">攻略内容接入中，敬请期待</view>
     </view>
   </view>
 </scroll-view>

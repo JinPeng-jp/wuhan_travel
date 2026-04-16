@@ -1,0 +1,16 @@
+<navigation-bar title="地图导览" back="{{false}}" color="#fff" background="#10b981"></navigation-bar>
+
+<view class="map-page">
+  <map
+    id="mainMap"
+    class="map"
+    latitude="{{latitude}}"
+    longitude="{{longitude}}"
+    scale="{{scale}}"
+    show-location
+    markers="{{markers}}"
+    bindmarkertap="onMarkerTap"
+  />
+  <view class="map-tip" wx:if="{{locationHint}}">{{locationHint}}</view>
+  <view class="map-tip" wx:elif="{{!markers.length}}">暂无带坐标的景点数据</view>
+</view>

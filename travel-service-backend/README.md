@@ -15,7 +15,8 @@
 
 1. **数据库**:
    - 创建数据库 `travel_db`
-   - 运行 `src/main/resources/data.sql` 创建表和种子数据 (黄鹤楼、东湖等)
+   - **全新库**：运行 `src/main/resources/data.sql` 创建表和种子数据（景点 + 多品类 POI 等）。
+   - **已有旧库**：按顺序执行 `src/main/resources/db/poi-phase1-incremental.sql` → `poi-phase2-category-seed.sql` → `poi-phase3-social-schema.sql`（phase3 前需保证 `favorite.poi_id` 均已回填，见 `docs/10-POI多品类与数据字典.md`）。若库内主表仍为旧名 **`poi`**，再执行 **`poi-phase4-rename-poi-to-poi-spot.sql`** 与代码中的 `poi_spot` 对齐。
 
 2. **启动后端**:
    ```bash
@@ -25,14 +26,19 @@
    - 服务运行在 http://localhost:8080
    - API 前缀 `/api`
 
-3. **主要接口** (符合开发文档):
+3. **接口与数据模型文档**（分册）：仓库 [`docs/README.md`](../docs/README.md)；已实现用户侧接口见 [`docs/04-接口设计-用户侧已实现.md`](../docs/04-接口设计-用户侧已实现.md)；规划中的 POI/首页/地图等见 [`docs/09-接口设计-新功能-详细.md`](../docs/09-接口设计-新功能-详细.md)。
+
+4. **主要接口** (符合当前代码与存量文档):
    - `GET /api/banner/list` - 轮播图
    - `GET /api/scenic/hot` - 热门景点
    - `GET /api/scenic/detail/{id}` - 景点详情
    - `POST /api/scenic/favorite` - 切换收藏 (toggle)
    - `POST /api/scenic/checkin` - 打卡
-   - `GET /api/comment/list?scenicId=1` - 评论列表
-   - `POST /api/comment/add` - 发表评论
+   - `GET /api/poi/list?categoryCode=HOTEL` - 多品类 POI 列表（`FOOD`、`LIBRARY`、`SHOP`、`MUSEUM`、`PARK`、`SHOW` 等）
+   - `GET /api/poi/detail/{id}` - POI 详情（轮播图、收藏数、介绍等）
+   - `POST /api/poi/favorite`、`POST /api/poi/checkin` - POI 收藏/打卡
+   - `GET /api/comment/list?scenicId=` 或 `?poiId=` - 评论列表
+   - `POST /api/comment/add` - 发表评论（body 可含 `scenicId` 或 `poiId`）
    - `GET /api/user/info` - 用户信息
    - `POST /api/user/login` - 登录 (openid)
 

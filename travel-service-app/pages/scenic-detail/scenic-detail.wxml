@@ -4,8 +4,8 @@
 <scroll-view scroll-y class="detail-scroll" style="padding-bottom: 200rpx;">
   <view class="detail-container">
     <!-- 图片轮播 -->
-    <swiper class="detail-swiper" indicator-dots="{{true}}" autoplay="{{true}}" interval="4000" circular="{{true}}">
-      <block wx:for="{{scenic.images || []}}" wx:key="*this">
+    <swiper class="detail-swiper" indicator-dots="{{scenic.scenicSwiperMulti}}" autoplay="{{scenic.scenicSwiperMulti}}" interval="4000" circular="{{scenic.scenicSwiperMulti}}">
+      <block wx:for="{{scenic.images}}" wx:key="*this">
         <swiper-item>
           <image src="{{item}}" mode="aspectFill" class="detail-image" />
         </swiper-item>

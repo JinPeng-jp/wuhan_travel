@@ -1,6 +1,10 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/map/map",
+    "pages/category-scenic/category-scenic",
+    "pages/category-poi/category-poi",
+    "pages/poi-detail/poi-detail",
     "pages/scenic-detail/scenic-detail",
     "pages/user/user",
     "pages/feedback-list/feedback-list",
@@ -17,13 +21,17 @@
   "tabBar": {
     "custom": true,
     "color": "#666666",
-    "selectedColor": "#ff6b9d",
+    "selectedColor": "#10b981",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [
       {
         "pagePath": "pages/index/index",
         "text": "首页"
+      },
+      {
+        "pagePath": "pages/map/map",
+        "text": "地图"
       },
       {
         "pagePath": "pages/user/user",
@@ -44,5 +52,11 @@
   },
   "componentFramework": "glass-easel",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "requiredPrivateInfos": ["getLocation"],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置将用于地图中心、与景点/门店的距离展示"
+    }
+  }
 }

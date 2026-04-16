@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.PoiMapper">
+
+    <sql id="PoiCardSelect">
+        SELECT p.id,
+               p.name,
+               p.short_intro       AS shortIntro,
+               p.location          AS location,
+               p.short_address     AS shortAddress,
+               p.description,
+               p.cover_images      AS coverImages,
+               p.latitude,
+               p.longitude,
+               p.price_label       AS priceLabel,
+               p.price_amount      AS priceAmount,
+               c.code              AS categoryCode,
+               h.star_rating       AS hotelStarRating,
+               h.chain_brand       AS hotelChainBrand,
+               f.cuisine_tags      AS foodCuisineTags,
+               f.per_capita_hint   AS foodPerCapitaHint,
+               l.library_level     AS libraryLevel,
+               l.open_hours_summary AS libraryOpenHoursSummary,
+               ps.mall_format      AS shopMallFormat,
+               ps.recommended_visit AS shopRecommendedVisit,
+               pm.museum_level     AS museumLevel,
+               pm.collection_theme AS museumCollectionTheme,
+               pm.recommended_visit AS museumRecommendedVisit,
+               pp.park_kind        AS parkKind,
+               pp.recommended_visit AS parkRecommendedVisit,
+               pv.venue_kind       AS showVenueKind,
+               pv.recommended_visit AS showRecommendedVisit,
+               p.play_time         AS playTime
+        FROM poi_spot p
+                 INNER JOIN poi_category c ON c.id = p.category_id AND c.status = 1
+                 LEFT JOIN poi_profile_hotel h ON h.poi_id = p.id
+                 LEFT JOIN poi_profile_food f ON f.poi_id = p.id
+                 LEFT JOIN poi_profile_library l ON l.poi_id = p.id
+                 LEFT JOIN poi_profile_shop ps ON ps.poi_id = p.id
+                 LEFT JOIN poi_profile_museum pm ON pm.poi_id = p.id
+                 LEFT JOIN poi_profile_park pp ON pp.poi_id = p.id
+                 LEFT JOIN poi_profile_show pv ON pv.poi_id = p.id
+    </sql>
+
+    <select id="findCardListByCategoryCode" resultType="com.travel.service.vo.PoiCardVO">
+        <include refid="PoiCardSelect"/>
+        WHERE c.code = #{code}
+          AND p.status = 1
+        ORDER BY p.sort_weight DESC, p.id ASC
+    </select>
+
+    <select id="findCardById" resultType="com.travel.service.vo.PoiCardVO">
+        <include refid="PoiCardSelect"/>
+        WHERE p.id = #{id}
+          AND p.status = 1
+    </select>
+
+    <select id="findIdByLegacyScenicId" resultType="java.lang.Long">
+        SELECT p.id FROM poi_spot p WHERE p.legacy_scenic_id = #{legacyScenicId} LIMIT 1
+    </select>
+</mapper>

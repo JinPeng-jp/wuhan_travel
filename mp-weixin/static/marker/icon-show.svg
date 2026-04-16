@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <!-- 阴影 -->
+  <ellipse cx="30" cy="58" rx="8" ry="2" fill="rgba(0,0,0,0.15)"/>
+  <!-- 主圆形 -->
+  <circle cx="30" cy="30" r="26" fill="#07c160"/>
+  <!-- 内圈高光 -->
+  <circle cx="30" cy="28" r="16" fill="rgba(255,255,255,0.15)"/>
+  <!-- 音符图标（文艺演出） -->
+  <circle cx="24" cy="28" r="4" fill="white"/>
+  <line x1="28" y1="28" x2="28" y2="18" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <path d="M28 18C28 18 32 20 32 24C32 27 28 28 28 28" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="34" cy="24" r="3" fill="white" opacity="0.8"/>
+  <line x1="37" y1="24" x2="37" y2="16" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+</svg>

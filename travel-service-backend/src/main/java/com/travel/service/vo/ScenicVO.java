@@ -1,6 +1,7 @@
 package com.travel.service.vo;
 
 import lombok.Data;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -18,4 +19,9 @@ public class ScenicVO {
     private List<String> images;
     private String playTime;
     private String description;       // 详细介绍
+    /** GCJ-02，地图 markers；可为空 */
+    private BigDecimal latitude;
+    private BigDecimal longitude;
+    private BigDecimal priceAmount;
+    private String priceLabel;
 }

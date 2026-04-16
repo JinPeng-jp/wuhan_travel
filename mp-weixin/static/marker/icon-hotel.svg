@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <!-- 阴影 -->
+  <ellipse cx="30" cy="58" rx="8" ry="2" fill="rgba(0,0,0,0.15)"/>
+  <!-- 主圆形 -->
+  <circle cx="30" cy="30" r="26" fill="#07c160"/>
+  <!-- 内圈高光 -->
+  <circle cx="30" cy="28" r="16" fill="rgba(255,255,255,0.15)"/>
+  <!-- 建筑图标（酒店民宿） -->
+  <rect x="18" y="22" width="24" height="16" rx="1" fill="white"/>
+  <rect x="20" y="24" width="4" height="4" fill="#07c160" opacity="0.7"/>
+  <rect x="28" y="24" width="4" height="4" fill="#07c160" opacity="0.7"/>
+  <rect x="36" y="24" width="4" height="4" fill="#07c160" opacity="0.7"/>
+  <rect x="23" y="32" width="5" height="6" fill="#07c160" opacity="0.5"/>
+  <rect x="32" y="32" width="5" height="6" fill="#07c160" opacity="0.5"/>
+  <path d="M15 23L30 14L45 23Z" fill="white" opacity="0.85"/>
+</svg>

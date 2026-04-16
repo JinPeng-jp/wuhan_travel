@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <!-- IUH� -->
+  <circle cx="30" cy="30" r="26" fill="rgba(5, 150, 105, 0.15)" />
+  <!-- ;b -->
+  <circle cx="30" cy="30" r="20" fill="#07c160" />
+  <!-- ��I -->
+  <circle cx="30" cy="26" r="12" fill="rgba(255, 255, 255, 0.2)" />
+  <!-- -ù -->
+  <circle cx="30" cy="30" r="6" fill="white" />
+</svg>

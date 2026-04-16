@@ -9,14 +9,20 @@ import java.util.List;
 @Mapper
 public interface FavoriteMapper {
     Favorite findByUserAndScenic(@Param("userId") Long userId, @Param("scenicId") Long scenicId);
+
+    Favorite findByUserAndPoi(@Param("userId") Long userId, @Param("poiId") Long poiId);
     
     int insert(Favorite favorite);
     
     int deleteByUserAndScenic(@Param("userId") Long userId, @Param("scenicId") Long scenicId);
+
+    int deleteByUserAndPoi(@Param("userId") Long userId, @Param("poiId") Long poiId);
     
     List<Long> findScenicIdsByUser(@Param("userId") Long userId);
     
     int countByScenicId(@Param("scenicId") Long scenicId);
+
+    int countByPoiId(@Param("poiId") Long poiId);
 
     int countByUserId(@Param("userId") Long userId);
     

@@ -5,6 +5,8 @@
     <sql id="ScenicColumns">
         id, name, location, short_address AS shortAddress, play_time AS playTime,
         description, short_intro AS shortIntro, cover_images AS coverImages,
+        latitude, longitude,
+        price_amount AS priceAmount, price_label AS priceLabel,
         is_hot AS isHot, status, sort_weight AS sortWeight,
         updated_at AS updatedAt, updated_by AS updatedBy, create_time AS createTime
     </sql>
@@ -55,6 +57,8 @@
     <select id="selectPageAdmin" resultType="com.travel.service.entity.ScenicSpot">
         SELECT s.id, s.name, s.location, s.short_address AS shortAddress, s.play_time AS playTime,
                s.description, s.short_intro AS shortIntro, s.cover_images AS coverImages,
+               s.latitude, s.longitude,
+               s.price_amount AS priceAmount, s.price_label AS priceLabel,
                s.is_hot AS isHot, s.status, s.sort_weight AS sortWeight,
                s.updated_at AS updatedAt, s.updated_by AS updatedBy, s.create_time AS createTime,
                (SELECT COUNT(*) FROM checkin ck WHERE ck.scenic_id = s.id) AS checkinCount,
@@ -66,8 +70,9 @@
     </select>
     
     <insert id="insert" parameterType="com.travel.service.entity.ScenicSpot" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO scenic_spot (name, location, short_address, play_time, description, short_intro, cover_images, is_hot, status, sort_weight)
+        INSERT INTO scenic_spot (name, location, short_address, play_time, description, short_intro, cover_images, latitude, longitude, price_amount, price_label, is_hot, status, sort_weight)
         VALUES (#{name}, #{location}, #{shortAddress}, #{playTime}, #{description}, #{shortIntro}, #{coverImages},
+                #{latitude}, #{longitude}, #{priceAmount}, #{priceLabel},
                 #{isHot}, #{status}, #{sortWeight})
     </insert>
 
@@ -80,6 +85,10 @@
             description = #{description},
             short_intro = #{shortIntro},
             cover_images = #{coverImages},
+            latitude = #{latitude},
+            longitude = #{longitude},
+            price_amount = #{priceAmount},
+            price_label = #{priceLabel},
             is_hot = #{isHot},
             status = #{status},
             sort_weight = #{sortWeight},

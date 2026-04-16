@@ -8,6 +8,7 @@ public class Favorite {
     private Long id;
     private Long userId;
     private Long scenicId;
+    private Long poiId;
     private LocalDateTime createTime;
     private String scenicName;
     private String location;

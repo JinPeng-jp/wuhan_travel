@@ -3,8 +3,8 @@
 <mapper namespace="com.travel.service.mapper.CheckinMapper">
     
     <insert id="insert" parameterType="com.travel.service.entity.Checkin" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO checkin (user_id, scenic_id)
-        VALUES (#{userId}, #{scenicId})
+        INSERT INTO checkin (user_id, scenic_id, poi_id)
+        VALUES (#{userId}, #{scenicId}, #{poiId})
     </insert>
     
     <select id="findByUserId" resultType="com.travel.service.entity.Checkin">
@@ -21,6 +21,14 @@
             SELECT 1 FROM checkin 
             WHERE user_id = #{userId} AND scenic_id = #{scenicId} 
             AND DATE(create_time) = CURDATE()
+        )
+    </select>
+
+    <select id="existsTodayByPoiId" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM checkin
+            WHERE user_id = #{userId} AND poi_id = #{poiId}
+              AND DATE(create_time) = CURDATE()
         )
     </select>
 

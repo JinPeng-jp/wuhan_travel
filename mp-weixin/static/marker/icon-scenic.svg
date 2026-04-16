@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <!-- 阴影 -->
+  <ellipse cx="30" cy="58" rx="8" ry="2" fill="rgba(0,0,0,0.15)"/>
+  <!-- 主圆形 -->
+  <circle cx="30" cy="30" r="26" fill="#07c160"/>
+  <!-- 内圈高光 -->
+  <circle cx="30" cy="28" r="16" fill="rgba(255,255,255,0.15)"/>
+  <!-- 山峰图标（特色景点/全部） -->
+  <path d="M16 32L24 22L28 27L34 18L44 32Z" fill="white"/>
+  <path d="M19 32L25 25L30 31" stroke="white" stroke-width="1.5" fill="none" opacity="0.6"/>
+</svg>

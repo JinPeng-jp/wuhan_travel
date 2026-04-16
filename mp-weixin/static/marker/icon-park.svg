@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <!-- 阴影 -->
+  <ellipse cx="30" cy="58" rx="8" ry="2" fill="rgba(0,0,0,0.15)"/>
+  <!-- 主圆形 -->
+  <circle cx="30" cy="30" r="26" fill="#07c160"/>
+  <!-- 内圈高光 -->
+  <circle cx="30" cy="28" r="16" fill="rgba(255,255,255,0.15)"/>
+  <!-- 树木图标（公园绿地） -->
+  <rect x="28" y="32" width="4" height="8" rx="1" fill="white"/>
+  <path d="M30 18L38 28H22Z" fill="white"/>
+  <path d="M30 24L39 34H21Z" fill="white" opacity="0.85"/>
+  <rect x="28" y="28" width="4" height="5" rx="0.5" fill="white" opacity="0.8"/>
+</svg>

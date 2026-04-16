@@ -1,0 +1,8 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "活动日历",
+  "usingComponents": {
+    "wd-navbar": "../../node-modules/wot-design-uni/components/wd-navbar/wd-navbar",
+    "wd-calendar-view": "../../node-modules/wot-design-uni/components/wd-calendar-view/wd-calendar-view"
+  }
+}

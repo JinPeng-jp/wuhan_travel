@@ -33,10 +33,13 @@ Page({
         displayOfficialReplyTime: formatDisplayTime(c.officialReplyTime),
       }));
       const scenic = scenicData || {};
+      const images = buildScenicDetailImageUrls(scenic);
+      const scenicSwiperMulti = images.length > 1;
       this.setData({
         scenic: {
           ...scenic,
-          images: buildScenicDetailImageUrls(scenic),
+          images,
+          scenicSwiperMulti,
         },
         comments,
       });
@@ -52,10 +55,12 @@ Page({
     try {
       await api.toggleFavorite(this.data.id);
       const updated = await api.getScenicDetail(this.data.id);
+      const images = buildScenicDetailImageUrls(updated);
       this.setData({
         scenic: {
           ...updated,
-          images: buildScenicDetailImageUrls(updated),
+          images,
+          scenicSwiperMulti: images.length > 1,
         },
       });
       wx.showToast({

@@ -14,6 +14,8 @@ public interface CheckinMapper {
     
     boolean existsToday(@Param("userId") Long userId, @Param("scenicId") Long scenicId);
 
+    boolean existsTodayByPoiId(@Param("userId") Long userId, @Param("poiId") Long poiId);
+
     int countByScenicId(@Param("scenicId") Long scenicId);
 
     int countByUserId(@Param("userId") Long userId);
