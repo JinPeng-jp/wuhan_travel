@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.HomeHotPoiMapper">
+
+    <select id="selectAllOrdered" resultType="com.travel.service.entity.HomeHotPoi">
+        SELECT h.id,
+               h.poi_id AS poiId,
+               h.slot_tag AS slotTag,
+               h.slot_order AS slotOrder,
+               h.effective_from AS effectiveFrom,
+               h.effective_to AS effectiveTo,
+               h.status,
+               h.create_time AS createTime,
+               p.name AS poiName,
+               SUBSTRING_INDEX(p.cover_images, ',', 1) AS coverImage
+        FROM home_hot_poi h
+        INNER JOIN poi_spot p ON p.id = h.poi_id
+        ORDER BY h.slot_order ASC, h.id ASC
+    </select>
+
+    <select id="findById" resultType="com.travel.service.entity.HomeHotPoi">
+        SELECT h.id,
+               h.poi_id AS poiId,
+               h.slot_tag AS slotTag,
+               h.slot_order AS slotOrder,
+               h.effective_from AS effectiveFrom,
+               h.effective_to AS effectiveTo,
+               h.status,
+               h.create_time AS createTime,
+               p.name AS poiName,
+               SUBSTRING_INDEX(p.cover_images, ',', 1) AS coverImage
+        FROM home_hot_poi h
+        INNER JOIN poi_spot p ON p.id = h.poi_id
+        WHERE h.id = #{id}
+    </select>
+
+    <select id="countByPoiId" resultType="int">
+        SELECT COUNT(1) FROM home_hot_poi WHERE poi_id = #{poiId}
+    </select>
+
+    <select id="countByPoiIdExcept" resultType="int">
+        SELECT COUNT(1) FROM home_hot_poi WHERE poi_id = #{poiId} AND id != #{excludeId}
+    </select>
+
+    <insert id="insert" parameterType="com.travel.service.entity.HomeHotPoi" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO home_hot_poi (poi_id, slot_tag, slot_order, effective_from, effective_to, status)
+        VALUES (#{poiId}, #{slotTag}, #{slotOrder}, #{effectiveFrom}, #{effectiveTo}, #{status})
+    </insert>
+
+    <update id="updateById" parameterType="com.travel.service.entity.HomeHotPoi">
+        UPDATE home_hot_poi
+        SET poi_id = #{poiId},
+            slot_tag = #{slotTag},
+            slot_order = #{slotOrder},
+            effective_from = #{effectiveFrom},
+            effective_to = #{effectiveTo},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM home_hot_poi WHERE id = #{id}
+    </delete>
+
+    <update id="updateSlotOrder">
+        UPDATE home_hot_poi SET slot_order = #{slotOrder} WHERE id = #{id}
+    </update>
+</mapper>

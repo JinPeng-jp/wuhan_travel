@@ -72,6 +72,7 @@ CREATE TABLE IF NOT EXISTS `comment` (
   `user_id` bigint(20) NOT NULL,
   `scenic_id` bigint(20) DEFAULT NULL COMMENT '景点评论时填；POI 评论时为空',
   `poi_id` bigint(20) DEFAULT NULL COMMENT '酒店/美食等评论时填；与 scenic 二选一',
+  `strategy_id` bigint(20) DEFAULT NULL COMMENT '攻略评论时填；与 scenic/poi 互斥',
   `content` text NOT NULL,
   `status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1正常 2屏蔽 3软删',
   `hidden_reason` varchar(500) DEFAULT NULL,
@@ -80,7 +81,8 @@ CREATE TABLE IF NOT EXISTS `comment` (
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_comment_scenic_status` (`scenic_id`,`status`),
-  KEY `idx_comment_poi_status` (`poi_id`,`status`)
+  KEY `idx_comment_poi_status` (`poi_id`,`status`),
+  KEY `idx_comment_strategy_status` (`strategy_id`,`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `checkin` (
@@ -325,6 +327,9 @@ CREATE TABLE IF NOT EXISTS `activity` (
   `start_at` datetime DEFAULT NULL,
   `end_at` datetime DEFAULT NULL,
   `description` text,
+  `fee_hint` varchar(64) DEFAULT NULL COMMENT '费用：免费、¥80、需预约等',
+  `organizer` varchar(128) DEFAULT NULL COMMENT '主办/承办（示例数据）',
+  `traffic_tip` varchar(255) DEFAULT NULL COMMENT '交通与入场提示',
   `status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1上架',
   `sort_weight` int(11) NOT NULL DEFAULT 0,
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
@@ -347,6 +352,18 @@ CREATE TABLE IF NOT EXISTS `strategy` (
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_strategy_pub` (`status`,`published_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `strategy_user_like` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) NOT NULL,
+  `strategy_id` bigint(20) NOT NULL,
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_strategy_user_like` (`user_id`,`strategy_id`),
+  KEY `idx_strategy_user_like_sid` (`strategy_id`),
+  CONSTRAINT `fk_sul_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_sul_strategy` FOREIGN KEY (`strategy_id`) REFERENCES `strategy` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `home_hot_poi` (
@@ -504,14 +521,84 @@ WHERE p.`legacy_scenic_id` IS NOT NULL;
 INSERT IGNORE INTO `map_config` (`singleton`, `city_name`, `center_latitude`, `center_longitude`, `default_scale`) VALUES
 (1, '武汉', 30.5928000, 114.3055000, 11);
 
-INSERT INTO `activity` (`title`, `tag`, `venue_name`, `event_date`, `status`, `sort_weight`) VALUES
-('武汉春季赏花季', '热门', '东湖风景区', '2026-04-15', 1, 10),
-('非遗文化市集', '文化', '汉口江滩', '2026-04-20', 1, 9),
-('亲子研学体验日', '亲子', '湖北省博物馆', '2026-04-25', 1, 8);
+INSERT INTO `strategy` (`title`, `summary`, `cover_image`, `author_name`, `tag`, `content`, `like_count`, `status`, `published_at`) VALUES
+('武汉经典一日游路线', '黄鹤楼—省博—江滩，适合首次来汉游客', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_1_1.jpg', '旅行达人小王', '经典必玩',
+'上午从黄鹤楼登高望远，感受「天下江山第一楼」的城市天际线；中午前往湖北省博物馆，建议提前预约编钟演出场次。\n\n下午到东湖听涛或省博周边休息，傍晚前往汉口江滩观赏日落与灯光秀。行程节奏适中，适合第一次来武汉的朋友。',
+328, 1, NOW()),
+('东湖骑行与赏花攻略', '绿道租车、樱园与磨山一线玩法', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_2_1.jpg', '本地向导', '休闲',
+'春季推荐从梨园广场进入绿道租车，沿湖骑行至磨山；樱园花期人流较大，建议工作日早到。\n\n夏季可改走听涛景区林荫路段，注意补水与防晒。具体开放区域以景区当日公告为准。',
+256, 1, NOW()),
+('江汉路·老租界午后漫步', '历史建筑、步行街与小巷咖啡', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_7_1.jpg', '文艺青年', '文艺打卡',
+'从江汉关博物馆出发，沿沿江大道欣赏租界时期建筑立面，转入鄱阳街、洞庭街一带发现小型咖啡馆与独立书店。\n\n傍晚江汉路步行街亮灯后氛围感更强，注意保管随身物品。',
+412, 1, NOW()),
+('粮道街过早美食地图', '热干面、豆皮、油饼包烧麦打卡顺序', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_4_1.jpg', '吃货阿杰', '美食攻略',
+'建议 7:00 前抵达热门店铺可减少排队；热干面与蛋酒组合经典，油饼包烧麦热量较高可两人分享。\n\n周末人流大，可改道胭脂路、候补街一带同样有不少老字号。口味与辣度请按需调整。',
+583, 1, NOW()),
+('周末遛娃：省博+江滩半日攻略', '预约、动线与休息点一篇说清', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_8_1.jpg', '宝妈日记', '亲子游',
+'省博需提前在官方渠道预约，带娃建议预留休息区与饮水点；下午转汉口江滩开阔区域放风筝、滑板车更友好。\n\n馆内请勿奔跑喧哗，展陈以当日公示为准。',
+512, 1, NOW()),
+('两江夜游与江滩灯光全指南', '游船班次、观景点与拍照机位', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_3_1.jpg', '夜猫子K', '夜生活',
+'经典夜景包含长江大桥与两岸天际线；游船产品种类较多，购票前核对码头与开船时间。\n\n江滩夜间风大，注意保暖与安全。票价与航线以运营方当日公示为准。',
+367, 1, NOW()),
+('光谷文艺书店与咖啡一日打卡', '步行街欧式街区+阅读空间', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_6_1.jpg', '独立阅读者', '文艺打卡',
+'上午光线适合拍摄步行街建筑立面，午后可选择书店点单久坐阅读；周末演艺与市集活动不定期举办，出行前可检索官方活动排期。',
+289, 1, NOW()),
+('武昌古城·昙华林慢行手记', '老街区、文创小店与城景步道', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_5_1.jpg', '武汉文旅', '经典必玩',
+'昙华林适合慢走细逛，与螃蟹岬、得胜桥一带串联可感受新旧交融的街巷肌理；部分小巷坡度较大，建议穿舒适步行鞋。\n\n商铺营业时间以现场为准。',
+445, 1, NOW());
 
-INSERT INTO `strategy` (`title`, `summary`, `author_name`, `tag`, `like_count`, `status`, `published_at`) VALUES
-('武汉经典一日游路线', '黄鹤楼—省博—江滩，适合首次来汉游客', '武汉文旅', '经典必玩', 328, 1, NOW()),
-('东湖骑行与赏花攻略', '春季东湖绿道与樱园', '本地向导', '休闲', 256, 1, NOW());
+-- 攻略正文：小程序端识别「## 」为分节标题；以下为更贴近真实出行的详版（可按运营节奏继续迭代）
+UPDATE `strategy` SET `summary`='昙华林历史片区与得胜桥老城巷弄的一线慢逛手记：交通、动线、拍照、饮食、避坑一次说清。信息仅供出行参考，以现场公示为准。', `content`='武昌老城近年经历修缮更新，昙华林片区集中了文创小店、轻餐饮与石板小巷，是半日城市漫步的高性价比选择。本篇按「半日轻量」「一日深度」给出两套动线，你可按体力与时间裁剪。\n\n## 行前一览\n\n建议用时：半日约 3～4 小时；一日可合并沙湖或粮道街。适合人群：喜欢拍照、城市徒步、咖啡馆阅读的人；带娃家庭建议两人陪同以便应付台阶与窄巷。\n\n必带：舒适步行鞋、轻便水壶；雨天石板略滑，老人与儿童建议扶行。夏季注意防晒与补水，冬季江边风大备薄外套。\n\n## 片区速描\n\n昙华林主街商铺集中、人流最大；得胜桥一侧更生活化，能看到远处现代楼体与低矮瓦片同框的「时间褶皱」。若你反感过度商业化，优先早晨或工作日到达，光线更柔、街巷更安静。\n\n## 交通与抵达\n\n地铁：2 号线螃蟹岬站 E 出口出站后，按指示牌步行约 8～12 分钟可达昙华林主入口。\n\n公交：多条线路到「螃蟹岬」或「中山路螃蟹岬」，高峰可能拥堵，预留 15 分钟浮动。\n\n自驾：老城停车位有限，周末更难；建议停在周边商场车库后步行接驳，收费以车场当日标价为准。\n\n## 推荐半日动线（轻松拍照）\n\n09:30 抵达螃蟹岬，步行至昙华林主街入口。\n\n10:00～11:30 主街北段：灰砖院墙、梧桐林荫与咖啡馆外摆更适合自然光人像。\n\n11:45 转入支巷，避开中段人声峰值。\n\n12:30 简餐后往得胜桥方向：尊重居民通道，低声慢行，勿擅闯私人院落。\n\n14:00 结束返程或衔接地铁。\n\n## 一日深度扩展\n\n午后可加访湖北美术学院周边，或改道沙湖公园北岸草地与湖面散步。步行距离可能因施工临时调整，出发前建议用地图软件复核绕行方案。\n\n## 吃喝与歇脚\n\n粮道街一带热干面、蛋酒、豆皮选择更多；昙华林本街以轻食与咖啡为主，人均波动大，点餐前建议核对价目。饮食忌口与过敏请自备常用药。\n\n## 拍照与礼仪\n\n拍摄居民门窗前请征得同意；勿外放音响、勿用大型灯架阻碍通道。无人机在城市核心区受管，勿违规飞行。\n\n## 避坑提示\n\n节假日主街中段拥挤属常态；对「免费拍照」拉客项目保持警惕；购纪念品请索取小票便于售后。\n\n## 常见问题\n\nQ：雨天还能走吗？\n\nA：可以，但石板防滑一般，建议穿防滑鞋并放慢坡段速度。\n\nQ：轮椅与婴儿车方便吗？\n\nA：主街相对平整，狭窄巷段与台阶仍多，轮椅与婴儿车建议两人同行协助。\n\n祝你在武昌古城放慢脚步，遇见意料之外的城市细节。' WHERE `title`='武昌古城·昙华林慢行手记';
+
+UPDATE `strategy` SET `summary`='黄鹤楼、省博、汉口江滩一线串联：预约节奏、转场方式、用餐与夜景时段一次排清，适合首次抵汉。信息仅供出行参考，以现场公示为准。', `content`='第一次来武汉，「地标登高 + 省博看展 + 江滩吹风」是最经典的城市名片组合。本篇按真实出行节奏写成可执行路书：你可以按体力删减黄鹤楼登楼、或把省博压缩为半日精华。\n\n## 行前一览\n\n建议总时长 8～11 小时（含用餐与步行转场）。必带：身份证/电子票、舒适鞋、充电宝；夏季防晒帽与驱蚊，冬季江滩风大需外套。\n\n省博、黄鹤楼是否开放及票价以官方当日公告为准；编钟演出票常紧俏，建议到馆后优先处理演出票再参观常设展。\n\n## 交通与片区衔接\n\n武昌与汉口之间可地铁过江或打车。节假日长江大桥周边车流大，打车请预留排队时间。地铁换乘留意末班车，避免夜景结束后无车返回酒店。\n\n若住汉口却从黄鹤楼出发，也可反向走：上午省博—下午黄鹤楼—傍晚江滩，逻辑同样成立，关键是把「需要预约/排队」的项目前置。\n\n## 上午：黄鹤楼与长江大桥取景\n\n清晨至上午光线柔和，适合在蛇山一侧拍摄楼体与大桥同框。登楼台阶多、平台风大，老人与儿童量力而行；若仅想打卡外观，可在周边步道取景节省体力。\n\n楼内展陈与电梯政策以景区现场为准；请勿在禁烟区吸烟，勿倚靠栏杆做出危险动作。\n\n## 中午：过江与用餐节奏\n\n建议 11:30～13:00 完成午餐并过江，避开 12:00～12:40 写字楼下白领就餐高峰。简餐、湖北菜、连锁快餐均可，关键是「近地铁口」以便下午省博准时入馆。\n\n## 下午：湖北省博物馆深度看展\n\n建议预留至少 2.5～3.5 小时。越王勾践剑、曾侯乙编钟等热门展柜前可能排队，请耐心排队勿插队。馆内请低声交流，勿触摸展柜玻璃；拍照是否允许以各展厅标识为准。\n\n若购买编钟演出，请提前 10～15 分钟到达剧场门口检票，迟到是否可入席以现场规则为准。\n\n## 傍晚：汉口江滩夜景与退场\n\n江滩开阔，适合散步、看灯光与大桥夜景。夜间气温下降快，江边风大注意保暖；台阶与亲水平台湿滑，勿翻越护栏。\n\n江滩可能因活动或维护临时调整开放区域，请服从现场指引。\n\n## 带娃与长辈适配\n\n省博推车可行区域以现场指引为准；黄鹤楼登楼对膝关节负担较大，可为长辈准备登山杖或改外观路线。儿童易疲劳，建议穿插休息与零食补给。\n\n## 避坑与文明提示\n\n警惕非官方「一日游」拉客；购票走官方渠道。江滩、桥头人流密集请看管财物。无人机在城市核心区受管，勿违规飞行。\n\n## 常见问题\n\nQ：一天会不会太累？\n\nA：可把黄鹤楼改为外观打卡，省博只看镇馆之宝 2 小时，整体更轻松。\n\nQ：周一能去吗？\n\nA：博物馆周一常闭馆或调整开放，请务必提前查官网排期。\n\n祝你用一天时间，把武汉的「江湖气」与「文脉」一起装进口袋。' WHERE `title`='武汉经典一日游路线';
+
+UPDATE `strategy` SET `summary`='东湖绿道骑行与赏花全指南：入口选择、季节差异、租车计费、补给与安全一次说清。信息仅供出行参考，以景区当日公示为准。', `content`='东湖是中国最大的城中湖之一，绿道系统长、景点分散，「从哪个门进」往往决定你一天的体验。本篇覆盖梨园、听涛、磨山等常见入口，并给新手与进阶两种骑行强度。\n\n## 行前一览\n\n建议携带：防晒、帽子、1.5L 以上饮水、简易补给；雨天备雨衣比伞更安全（双手握把）。春赏樱、夏林荫、秋桂花、冬观鸟（活动以当年园区公告为准）。\n\n节假日 9:00 后人流与车流显著上升，能早到尽量早到；部分路段与园中园另收门票，请以售票处公示为准。\n\n## 交通与入口怎么选\n\n梨园广场：地铁衔接相对方便，适合租车后向东湖深处探索。\n\n听涛景区：林荫与水岸景观均衡，适合家庭慢骑与散步。\n\n磨山/樱园方向：花季人气极高，排队与限行常见，建议工作日或清晨抵达。\n\n自驾务必提前查停车场是否开放及封顶价；若车位紧张，可改地铁 + 共享单车接驳。\n\n## 租车与计费提示\n\n绿道沿线有多种单车与电动车租赁点，押金、计费单位、还车区域各不相同，扫码前请仔细阅读说明。还车时确认已关锁并结费，避免产生额外时长费。\n\n## 新手友好路线（约 8～12km）\n\n以「少爬坡 + 少与机动车交汇」为原则：沿主绿道标识骑行，遇路口减速观察。建议每 30 分钟补水一次，避免中暑。\n\n## 进阶拉长距离（有经验者）\n\n可尝试更长的环湖组合，但需自评体力与补给携带量。长距离骑行建议两人同行，手机保持电量。\n\n## 安全与礼仪\n\n绿道与市政道路交汇处必须减速甚至下车推行；切勿竞速、逆行或并排占满车道。遇到行人优先礼让；拍照离开车道，勿阻碍通行。\n\n## 亲子与推车\n\n主绿道多数路段婴儿车可行，但部分桥段坡度与台阶需绕行或两人协助；儿童骑行需佩戴护具并在家长视线内。\n\n## 常见问题\n\nQ：樱园花期到底有多挤？\n\nA：盛花期周末中午前后最挤，建议 8:30 前入园或改走听涛侧林荫线。\n\nQ：雨天还能骑吗？\n\nA：小雨可慢骑，大雨大风建议取消骑行改室内景点；刹车距离会变长。\n\n东湖的风里带着水汽与草木香，愿你骑得慢、看得细。' WHERE `title`='东湖骑行与赏花攻略';
+
+UPDATE `strategy` SET `summary`='从江汉关到洞庭街：租界建筑立面、咖啡与书店支巷、江汉路夜景的一条城市散步线。信息仅供出行参考，以场馆当日开放为准。', `content`='汉口沿江一带保存了大量近代建筑立面，适合用「慢走 + 小坐 + 夜景」三段式打开：下午看细节，傍晚喝咖啡，入夜看步行街灯光。本篇强调礼仪与安全，避免因拍照影响交通与商户经营。\n\n## 行前一览\n\n建议用时 3～5 小时（含咖啡座休息）。穿搭：舒适步行鞋 + 薄外套（江风偏凉）。携带：充电宝、雨伞；拍照多备一张存储卡或清理手机空间。\n\n## 片区气质速描\n\n沿江大道视野开阔，建筑节奏偏「庄重」；鄱阳街、洞庭街支巷更「生活化」，小店门面尺度亲切。江汉路步行街入夜后亮度高、人流大，适合感受城市热度但不适合长时间驻足路中。\n\n## 推荐动线（可逆序）\n\n14:30 江汉关钟楼附近起步，沿沿江大道欣赏立面与梧桐林荫。\n\n15:30 转入鄱阳街/洞庭街支巷，寻找咖啡、独立书店或甜品店小坐（是否营业以店铺为准）。\n\n17:30 往江汉路方向移动，避开机动车道拍摄。\n\n19:00 起在步行街感受夜景灯光，注意保管手机与背包。\n\n## 拍照与礼仪（必读）\n\n路口拍摄勿占斑马线、勿站在车行转弯盲区；勿堵塞商户门口与消防通道。拍摄路人请尊重对方意愿；对店员与保安保持礼貌。\n\n## 吃喝与歇脚\n\n沿江与支巷都有轻餐饮选择，人均差异大，点餐前可看价目。夜间若饮酒，切勿酒后独行偏僻巷道。\n\n## 安全提示\n\n步行街扒窃与搭讪推销偶有发生，贵重物品贴身放；对「免费拍照」「低价团」保持警惕。\n\n## 常见问题\n\nQ：雨天还值得去吗？\n\nA：建筑街拍仍可，注意防滑；夜景反射地面更有氛围，但注意镜头防水。\n\nQ：带父母合适吗？\n\nA：整体平坦，但步行距离长，建议中途多次坐下休息。\n\n愿你在江岸的旧砖与新灯之间，读到武汉的另一面。' WHERE `title`='江汉路·老租界午后漫步';
+
+UPDATE `strategy` SET `summary`='粮道街及周边过早地图：排队策略、经典组合、口味调节与支路替补店，写给认真吃早餐的人。信息仅供参考，以门店当日经营为准。', `content`='武汉的「过早」不是一顿早饭，而是一套城市节奏：站着吃、走着端、辣与胡椒齐飞。粮道街人气高、排队长，本篇教你错峰、组合点餐，并给出支路替补思路，减少踩雷。\n\n## 行前一览\n\n建议 6:30～8:30 抵达核心店铺；周末 9:00 后排队指数级上升。携带：纸巾、湿巾、少量现金（部分老店更认现金）；肠胃敏感者自备常用药。\n\n## 经典组合怎么搭\n\n热干面 + 蛋酒：干香与清甜平衡，适合第一次尝试汉味的人。\n\n豆皮 + 清酒或米浆：豆皮偏油，配清爽饮品更舒服。\n\n油饼包烧麦：热量炸弹，建议两人分享一份再点别的。\n\n## 排队策略\n\n先观察队伍流动：有的店「点单」与「取餐」不在同一窗口。可一人排队一人找座（若店外允许占位）；不要堵在路口妨碍行人。\n\n## 口味与忌口\n\n胡椒、辣油、芝麻酱浓度因店而异，点餐时可说明「微辣、少油、少芝麻酱」。过敏源（花生、芝麻、虾）请主动询问店员。\n\n## 支路替补与动线\n\n主街拥挤时可改走胭脂路、候补街一带，同样能遇到老字号与社区小店，烟火气更「本地」。具体店名与营业状态以当日为准。\n\n## 卫生与礼仪\n\n餐纸入桶，竹签别乱扔；吃完尽快让座给排队的人。拍摄店员与摊主前先打招呼。\n\n## 常见问题\n\nQ：能外带吗？\n\nA：多数支持，但热干面久拌会坨，建议现场吃完再走。\n\nQ：带娃怎么吃？\n\nA：选非极端辣的品类，备温水与湿巾；避开最挤的档口口部排队。\n\n好好过早，才算真正到了武汉。' WHERE `title`='粮道街过早美食地图';
+
+UPDATE `strategy` SET `summary`='湖北省博物馆 + 汉口江滩半日亲子线：预约、馆内动线、休息点与江滩放电区，尽量让家长少踩坑。信息仅供参考，以场馆当日规则为准。', `content`='亲子出行的关键是「可控的等待 + 明确的休息 + 可控的步行量」。省博有看头但费眼费脚，江滩开阔适合放电，两者组合适合周六上午出发、下午回家午睡。\n\n## 行前一览\n\n建议总时长 4.5～6 小时。必带：推车（若馆内允许区域有限请做好抬行准备）、湿巾、零食与水壶、备用口罩。夏季防晒帽，冬季江滩风大加外套。\n\n省博需提前预约，是否允许推车、是否有母婴室以现场指引为准。\n\n## 上午：省博亲子动线\n\n到馆后先解决「厕所—饮水—寄存」三件事，再进展厅。建议先看孩子最感兴趣的展厅，把「最期待的 30 分钟」前置，避免后半程疲劳哭闹。\n\n热门展柜前可能需要排队，请家长做好情绪安抚；馆内请勿奔跑、勿触摸展柜。\n\n## 午餐与转场\n\n可在馆外就近简餐，避免孩子过饿导致情绪崩溃。转场江滩建议打车或地铁，减少步行暴晒。\n\n## 下午：江滩放电区\n\n选择开阔、远离机动车与亲水陡坡的区域放风筝、踢球或滑板车（是否允许以现场管理为准）。注意补水与轮换休息，避免中暑。\n\n## 安全清单\n\n江滩台阶与亲水平台湿滑，请看管孩子勿翻越护栏；人群密集时牵好手腕防走失。\n\n## 常见问题\n\nQ：婴儿辅食怎么办？\n\nA：建议自备；馆内餐饮以当日售卖为准。\n\nQ：半天会不会看不完省博？\n\nA：亲子线本就不追求「看完」，只追求「看得开心」；可下次再来二刷。\n\n祝你们家的小探险家玩得尽兴，大人也不透支。' WHERE `title`='周末遛娃：省博+江滩半日攻略';
+
+UPDATE `strategy` SET `summary`='长江夜景全指南：岸上免费机位、游船购票要点、江滩安全与季节穿搭，先看这篇再决定买不买船票。信息仅供参考，以航运与景区当日公示为准。', `content`='武汉夜景的美，一半在江面反光，一半在桥头与楼群的线条。你可以「一分钱不花」走完江滩与桥头经典机位，也可以选择「付费坐船」获得移动视角。本篇先把两类体验讲清楚，再谈机位与安全。\n\n## 行前一览\n\n最佳时段：日落后 30 分钟至 21:30 前后（随季节变化）。必带：充电宝、轻薄外套（江风常年偏凉）、三脚架若拍长曝光请注意勿挡行人。\n\n## 岸上免费路线（推荐新手）\n\n汉口江滩开阔，适合拍大桥与对岸楼群天际线；桥头堡附近适合拍结构线条。拍摄时请离开车行通道与斑马线中心，勿在转弯盲区停留。\n\n## 游船产品怎么选\n\n不同码头、航线、舱位、发船频次差异很大：购票前务必核对「哪个码头登船、提前多久检票、是否可退改」。旺季可能加开或限流，以窗口与电子票说明为准。\n\n若易晕船，优先选平稳航线或改走岸上观景点。\n\n## 机位与礼仪\n\n脚架展开面积大，请靠边摆放；不要用激光笔照射建筑或船只。无人机在城市核心区受管，勿违规飞行。\n\n## 季节与安全\n\n秋冬江面风大，戴帽子护耳；夏季蚊虫活跃，喷驱蚊剂但勿靠近明火。江滩亲水台阶段湿滑，勿翻越护栏。\n\n## 常见问题\n\nQ：不坐船只看夜景可以吗？\n\nA：完全可以，江滩与桥头同样出片。\n\nQ：带孩子安全吗？\n\nA：请牵好孩子远离亲水台与拥挤台阶；人群峰值别让孩子骑肩以防碰撞。\n\n夜色里的长江像一条移动的灯河，祝你拍得开心，也走得安全。' WHERE `title`='两江夜游与江滩灯光全指南';
+
+UPDATE `strategy` SET `summary`='光谷步行街：欧式立面拍摄、书店与咖啡久坐、傍晚灯光与演艺排期的一次「动静结合」城市日。信息仅供参考，以商圈当日活动为准。', `content`='光谷步行街片区尺度大、步行距离长，但优势也很明显：建筑立面风格强、咖啡与书店密度高、傍晚灯光氛围足。本篇按「上午拍照—中午歇脚—下午阅读—傍晚看灯」排布，并补上「走不累」的休息点策略。\n\n## 行前一览\n\n建议总时长 6～8 小时。穿搭：浅色衣物更衬欧式立面；鞋子务必舒适。携带：充电宝、遮阳帽、雨伞；夏季注意防晒与补水。\n\n## 上午：建筑拍摄时段\n\n顺光时段更适合拍立面细节与拱门线条。拍摄请避免站在出入口正中央；遇到商拍团队请互相礼让。\n\n## 中午：轻食与回血\n\n选择人相对少的餐饮区错峰就餐，避免 12:00～12:40 极端高峰。重油重辣后下午容易犯困，可改轻食 + 咖啡。\n\n## 下午：书店与咖啡久坐\n\n书店内请低声交谈，未拆封图书勿随意撕膜；咖啡座久占请适度让位给高峰顾客（以店铺规则为准）。\n\n## 傍晚：灯光与演艺\n\n步行街灯光通常在日落后逐步完整；周末演艺、市集与快闪活动不定期举办，出发前可检索官方排期以免扑空。\n\n## 动线省腿技巧\n\n把「最远端」放在体力最好的上午，下午尽量选离地铁口近的室内点休息；每 60～90 分钟找座位补水一次。\n\n## 常见问题\n\nQ：适合带老人吗？\n\nA：主街相对平坦，但距离长，建议中途多次坐下休息，并控制总步行量。\n\nQ：雨天怎么玩？\n\nA：转室内书店与商场连廊，立面拍摄改拍雨雾氛围与霓虹反射。\n\n在光谷的灯与书之间，愿你既拍得到好照片，也坐得住好心情。' WHERE `title`='光谷文艺书店与咖啡一日打卡';
+
+INSERT IGNORE INTO `user` (`openid`, `nickname`, `avatar`, `status`) VALUES
+('seed_strategy_c1', '江城暴走族', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_2_1.jpg', 1),
+('seed_strategy_c2', '胶片散步中', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_1_2.jpg', 1),
+('seed_strategy_c3', '带娃出门喵', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_8_1.jpg', 1),
+('seed_strategy_c4', '书店不打烊', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_6_1.jpg', 1);
+
+INSERT INTO `comment` (`user_id`, `scenic_id`, `poi_id`, `strategy_id`, `content`)
+SELECT u.id, NULL, NULL, s.id, '太实用了！昙华林和得胜桥串起来走，老武昌的氛围一下子出来了，咖啡店排队点位也写得很清楚。'
+FROM `user` u INNER JOIN `strategy` s ON s.title = '武昌古城·昙华林慢行手记'
+WHERE u.openid = 'seed_strategy_c1'
+  AND NOT EXISTS (SELECT 1 FROM `comment` c WHERE c.strategy_id = s.id AND c.user_id = u.id LIMIT 1);
+
+INSERT INTO `comment` (`user_id`, `scenic_id`, `poi_id`, `strategy_id`, `content`)
+SELECT u.id, NULL, NULL, s.id, '周末按半日动线走了一遍，拍照时间留得刚好，雨天提示也中肯。'
+FROM `user` u INNER JOIN `strategy` s ON s.title = '武昌古城·昙华林慢行手记'
+WHERE u.openid = 'seed_strategy_c2'
+  AND NOT EXISTS (SELECT 1 FROM `comment` c WHERE c.strategy_id = s.id AND c.user_id = u.id LIMIT 1);
+
+INSERT INTO `comment` (`user_id`, `scenic_id`, `poi_id`, `strategy_id`, `content`)
+SELECT u.id, NULL, NULL, s.id, '带娃家庭表示「常见问题」里婴儿车那段很真实，省了很多踩坑时间。'
+FROM `user` u INNER JOIN `strategy` s ON s.title = '武昌古城·昙华林慢行手记'
+WHERE u.openid = 'seed_strategy_c3'
+  AND NOT EXISTS (SELECT 1 FROM `comment` c WHERE c.strategy_id = s.id AND c.user_id = u.id LIMIT 1);
+
+INSERT INTO `comment` (`user_id`, `scenic_id`, `poi_id`, `strategy_id`, `content`)
+SELECT u.id, NULL, NULL, s.id, '求续更：想把昙华林和沙湖放在同一天，有没有更顺的衔接？'
+FROM `user` u INNER JOIN `strategy` s ON s.title = '武昌古城·昙华林慢行手记'
+WHERE u.openid = 'seed_strategy_c4'
+  AND NOT EXISTS (SELECT 1 FROM `comment` c WHERE c.strategy_id = s.id AND c.user_id = u.id LIMIT 1);
+
+INSERT INTO `comment` (`user_id`, `scenic_id`, `poi_id`, `strategy_id`, `content`)
+SELECT u.id, NULL, NULL, s.id, '省博编钟票真的要先抢！这篇把顺序写明白了。'
+FROM `user` u INNER JOIN `strategy` s ON s.title = '武汉经典一日游路线'
+WHERE u.openid = 'seed_strategy_c1'
+  AND NOT EXISTS (SELECT 1 FROM `comment` c WHERE c.strategy_id = s.id AND c.user_id = u.id AND c.content LIKE '省博编钟%' LIMIT 1);
 
 INSERT IGNORE INTO `home_hot_poi` (`poi_id`, `slot_tag`, `slot_order`, `status`)
 SELECT p.`id`, '必游', 100, 1 FROM `poi_spot` p WHERE p.`legacy_scenic_id` = 1 LIMIT 1;
@@ -689,6 +776,54 @@ FROM (SELECT 1 a) t WHERE NOT EXISTS (SELECT 1 FROM poi_spot WHERE name='湖北�
 INSERT INTO `poi_profile_show` (`poi_id`,`venue_kind`,`typical_show_types`,`seat_zone_hint`,`ticketing_channels`,`recommended_visit`,`data_source`)
 SELECT p.id, 'THEATER', '湖北地方戏曲,综艺晚会', '池座/楼座', '自营窗口与主流票务平台', '2-3 小时', '湖北剧院公开介绍（演示）'
 FROM poi_spot p WHERE p.name='湖北剧院' AND NOT EXISTS (SELECT 1 FROM poi_profile_show s WHERE s.poi_id=p.id);
+
+-- ---------------------------------------------------------------------------
+-- 活动日历（依赖 poi_spot 已存在，便于场地坐标与导航）
+-- ---------------------------------------------------------------------------
+INSERT INTO `activity` (`title`, `tag`, `venue_name`, `venue_poi_id`, `event_date`, `start_at`, `end_at`, `description`, `fee_hint`, `organizer`, `traffic_tip`, `cover_image`, `status`, `sort_weight`) VALUES
+('武汉春季赏花季', '热门', '东湖风景区', (SELECT p.id FROM poi_spot p WHERE p.legacy_scenic_id = 2 LIMIT 1), '2026-04-18', '2026-04-18 09:00:00', '2026-04-18 17:00:00',
+ '磨山樱园与听涛景区联动赏花路线，现场设志愿服务点与医疗点。高峰日可能限流，请提前预约东湖绿道入园（政策以景区当日公告为准）。建议穿舒适步行鞋，自备防晒与饮用水。',
+ '绿道免票，园中园门票以现场为准', '武汉市东湖生态旅游风景区（示例）', '地铁8号线「梨园」站C口出站步行约10分钟；周末车位紧张建议公共交通。',
+ 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_2_1.jpg', 1, 12),
+('东湖绿道亲子骑行营', '亲子', '东湖绿道湖山道段', (SELECT p.id FROM poi_spot p WHERE p.legacy_scenic_id = 2 LIMIT 1), '2026-04-19', '2026-04-19 08:30:00', '2026-04-19 11:30:00',
+ '4–12岁家庭专场，含头盔检查、热身与8km缓坡体验。需家长陪同签署安全告知；遇雨改期将提前24小时在官方渠道通知。',
+ '¥39/组（1大1小，示例价）', '武汉文旅社群运营（示例）', '集合点见短信通知；东湖绿道禁止机动车进入。',
+ 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_2_2.jpg', 1, 11),
+('汉口江滩非遗文化市集', '文化', '汉口江滩三期广场', (SELECT p.id FROM poi_spot p WHERE p.legacy_scenic_id = 7 LIMIT 1), '2026-04-22', '2026-04-22 10:00:00', '2026-04-22 20:00:00',
+ '汉绣、木雕、剪纸等非遗展示与手作体验，夜间沿江灯光开放。部分摊位支持集章打卡，适合拍照与伴手礼选购。',
+ '免费开放', '江岸区文化和旅游局（示例）', '沿江大道车流较大，建议地铁1/8号线「黄浦路」步行入园；看管好儿童。',
+ 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_7_1.jpg', 1, 10),
+('湖北省博物馆公众讲解日', '亲子', '湖北省博物馆', (SELECT p.id FROM poi_spot p WHERE p.legacy_scenic_id = 8 LIMIT 1), '2026-04-26', '2026-04-26 10:00:00', '2026-04-26 15:30:00',
+ '曾侯乙编钟展厅与越王勾践剑专题串讲，含互动问答。入馆需实名预约，请携带身份证件；展厅内请勿使用闪光灯。',
+ '免费预约参观', '湖北省博物馆社会教育部（示例）', '地铁8号线「省博湖北日报」站A口；馆内无餐，可自带少量干粮。',
+ 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_8_1.jpg', 1, 9),
+('琴台大剧院·周末民乐赏析', '音乐', '琴台大剧院', (SELECT p.id FROM poi_spot p WHERE p.name = '武汉琴台大剧院' LIMIT 1), '2026-05-05', '2026-05-05 19:30:00', '2026-05-05 21:30:00',
+ '民族管弦乐经典曲目赏析，适合古典乐入门观众。迟到观众需听从场务安排错峰入场；1.2米以下儿童谢绝入场（以票面说明为准）。',
+ '¥80起（示例价，以票务渠道为准）', '琴台大剧院票务中心（示例）', '公交至「鹦鹉大道琴台站」；剧院地下停车场车位有限。',
+ 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_3_2.jpg', 1, 8),
+('光谷步行街青春市集', '市集', '世界城光谷步行街', (SELECT p.id FROM poi_spot p WHERE p.legacy_scenic_id = 6 LIMIT 1), '2026-05-10', '2026-05-10 14:00:00', '2026-05-10 21:00:00',
+ '原创设计、咖啡与街头音乐，适合年轻人周末社交。遇极端天气可能暂停室外演出，请关注现场广播。',
+ '免费入场', '光谷商圈运营方（示例）', '地铁2号线「光谷广场」站客流高峰，建议错峰出站。',
+ 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_6_1.jpg', 1, 7),
+('解放公园城市露营体验课', '户外', '武汉解放公园', (SELECT p.id FROM poi_spot p WHERE p.name = '武汉解放公园' LIMIT 1), '2026-05-18', '2026-05-18 15:00:00', '2026-05-18 18:00:00',
+ '轻量帐篷搭建、无痕露营与垃圾分类小课堂，适合新手家庭。草坪承载有限，请按划定区域活动，禁止明火。',
+ '¥29/人（示例价）', '解放公园管理处合作机构（示例）', '地铁8号线「黄浦路」站附近；公园内禁止无人机。',
+ 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_5_1.jpg', 1, 6),
+('沙湖公园荷花导赏', '休闲', '沙湖公园A区', (SELECT p.id FROM poi_spot p WHERE p.name = '沙湖公园' LIMIT 1), '2026-06-08', '2026-06-08 07:00:00', '2026-06-08 09:30:00',
+ '清晨摄影与荷花生态导赏，含观鸟注意事项讲解。夏季蚊虫较多请自备驱蚊用品；请沿步道游览勿踏入水生植被区。',
+ '免费', '武汉市沙湖公园管理处（示例）', '建议自驾导航「沙湖公园停车场」；清晨气温较低可带薄外套。',
+ 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_2_1.jpg', 1, 5);
+
+INSERT INTO `activity` (`title`, `tag`, `venue_name`, `venue_poi_id`, `event_date`, `start_at`, `end_at`, `description`, `fee_hint`, `organizer`, `traffic_tip`, `cover_image`, `status`, `sort_weight`)
+SELECT '周末城市慢行日', '休闲', '武昌江滩绿道示范段', (SELECT p.id FROM poi_spot p WHERE p.legacy_scenic_id = 7 LIMIT 1),
+       DATE_ADD(CURDATE(), INTERVAL 5 DAY),
+       CONCAT(DATE_ADD(CURDATE(), INTERVAL 5 DAY), ' 08:30:00'),
+       CONCAT(DATE_ADD(CURDATE(), INTERVAL 5 DAY), ' 11:00:00'),
+       '轻量热身、8km慢行与拉伸放松，适合久坐上班族。请穿着运动鞋；现场提供饮用水补给（数量有限）。',
+       '免费报名', '武汉文旅小程序示例社群', '请提前15分钟签到；极端天气活动取消并推送消息。',
+       'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_7_2.jpg', 1, 20
+FROM (SELECT 1 a) t
+WHERE NOT EXISTS (SELECT 1 FROM activity WHERE title = '周末城市慢行日' LIMIT 1);
 
 -- ---------------------------------------------------------------------------
 -- 结构升级（在「已有旧表、CREATE IF NOT EXISTS 不会改表」时执行；重复执行报错可忽略已存在列）

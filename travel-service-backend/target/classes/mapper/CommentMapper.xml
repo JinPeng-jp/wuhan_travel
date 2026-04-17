@@ -7,6 +7,7 @@
                c.user_id AS userId,
                c.scenic_id AS scenicId,
                c.poi_id AS poiId,
+               c.strategy_id AS strategyId,
                c.content,
                c.status,
                c.hidden_reason AS hiddenReason,
@@ -29,6 +30,7 @@
                c.user_id AS userId,
                c.scenic_id AS scenicId,
                c.poi_id AS poiId,
+               c.strategy_id AS strategyId,
                c.content,
                c.status,
                c.hidden_reason AS hiddenReason,
@@ -45,23 +47,53 @@
         WHERE c.poi_id = #{poiId} AND c.status = 1
         ORDER BY c.create_time DESC
     </select>
+
+    <select id="findByStrategyId" resultType="com.travel.service.entity.Comment">
+        SELECT c.id,
+               c.user_id AS userId,
+               c.scenic_id AS scenicId,
+               c.poi_id AS poiId,
+               c.strategy_id AS strategyId,
+               c.content,
+               c.status,
+               c.hidden_reason AS hiddenReason,
+               c.deleted_at AS deletedAt,
+               c.deleted_by_admin_id AS deletedByAdminId,
+               c.create_time AS createTime,
+               u.nickname AS nickname,
+               u.avatar AS avatar,
+               cor.content AS officialReply,
+               cor.create_time AS officialReplyTime
+        FROM comment c
+        LEFT JOIN user u ON c.user_id = u.id
+        LEFT JOIN comment_official_reply cor ON cor.comment_id = c.id
+        WHERE c.strategy_id = #{strategyId} AND c.status = 1
+        ORDER BY c.create_time DESC
+    </select>
     
     <insert id="insert" parameterType="com.travel.service.entity.Comment" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO comment (user_id, scenic_id, poi_id, content)
-        VALUES (#{userId}, #{scenicId}, #{poiId}, #{content})
+        INSERT INTO comment (user_id, scenic_id, poi_id, strategy_id, content)
+        VALUES (#{userId}, #{scenicId}, #{poiId}, #{strategyId}, #{content})
     </insert>
     
     <select id="findByUserId" resultType="com.travel.service.entity.Comment">
-        SELECT c.id, c.user_id AS userId, c.scenic_id AS scenicId, c.poi_id AS poiId, c.content,
+        SELECT c.id, c.user_id AS userId, c.scenic_id AS scenicId, c.poi_id AS poiId, c.strategy_id AS strategyId, c.content,
                c.status, c.hidden_reason AS hiddenReason,
                c.deleted_at AS deletedAt, c.deleted_by_admin_id AS deletedByAdminId,
                c.create_time AS createTime,
-               u.nickname AS nickname, u.avatar AS avatar, s.name AS scenicName,
+               u.nickname AS nickname, u.avatar AS avatar,
+               COALESCE(p.name, s.name, st.title) AS scenicName,
+               COALESCE(p.location, s.location) AS location,
+               pc.code AS poiCategoryCode,
+               pc.name AS poiCategoryName,
                cor.content AS officialReply,
                cor.create_time AS officialReplyTime
         FROM comment c
         LEFT JOIN user u ON c.user_id = u.id
         LEFT JOIN scenic_spot s ON c.scenic_id = s.id
+        LEFT JOIN poi_spot p ON c.poi_id = p.id
+        LEFT JOIN poi_category pc ON p.category_id = pc.id
+        LEFT JOIN strategy st ON c.strategy_id = st.id
         LEFT JOIN comment_official_reply cor ON cor.comment_id = c.id
         WHERE c.user_id = #{userId} AND c.status = 1
         ORDER BY c.create_time DESC
@@ -71,6 +103,14 @@
         SELECT COUNT(*) FROM comment WHERE scenic_id = #{scenicId}
     </select>
 
+    <select id="countByPoiId" resultType="int">
+        SELECT COUNT(*) FROM comment WHERE poi_id = #{poiId}
+    </select>
+
+    <select id="countByStrategyId" resultType="int">
+        SELECT COUNT(*) FROM comment WHERE strategy_id = #{strategyId}
+    </select>
+
     <select id="countByUserId" resultType="int">
         SELECT COUNT(*) FROM comment WHERE user_id = #{userId}
     </select>
@@ -78,6 +118,8 @@
     <sql id="AdminCommentWhere">
         <where>
             <if test="scenicId != null">AND c.scenic_id = #{scenicId}</if>
+            <if test="poiId != null">AND c.poi_id = #{poiId}</if>
+            <if test="strategyId != null">AND c.strategy_id = #{strategyId}</if>
             <if test="userId != null">AND c.user_id = #{userId}</if>
             <if test="keyword != null and keyword != ''">
                 AND c.content LIKE CONCAT('%', #{keyword}, '%')
@@ -98,15 +140,17 @@
     </select>
 
     <select id="selectAdminPage" resultType="com.travel.service.entity.Comment">
-        SELECT c.id, c.user_id AS userId, c.scenic_id AS scenicId, c.content,
+        SELECT c.id, c.user_id AS userId, c.scenic_id AS scenicId, c.poi_id AS poiId, c.strategy_id AS strategyId, c.content,
                c.status, c.hidden_reason AS hiddenReason,
                c.deleted_at AS deletedAt, c.deleted_by_admin_id AS deletedByAdminId,
                c.create_time AS createTime,
-               u.nickname AS nickname, u.avatar AS avatar, s.name AS scenicName,
+               u.nickname AS nickname, u.avatar AS avatar, COALESCE(p.name, s.name, st.title) AS scenicName,
                cor.content AS officialReply, cor.create_time AS officialReplyTime
         FROM comment c
         LEFT JOIN user u ON c.user_id = u.id
         LEFT JOIN scenic_spot s ON c.scenic_id = s.id
+        LEFT JOIN poi_spot p ON c.poi_id = p.id
+        LEFT JOIN strategy st ON c.strategy_id = st.id
         LEFT JOIN comment_official_reply cor ON cor.comment_id = c.id
         <include refid="AdminCommentWhere"/>
         ORDER BY c.create_time DESC
@@ -114,15 +158,17 @@
     </select>
 
     <select id="findByIdForAdmin" resultType="com.travel.service.entity.Comment">
-        SELECT c.id, c.user_id AS userId, c.scenic_id AS scenicId, c.content,
+        SELECT c.id, c.user_id AS userId, c.scenic_id AS scenicId, c.poi_id AS poiId, c.strategy_id AS strategyId, c.content,
                c.status, c.hidden_reason AS hiddenReason,
                c.deleted_at AS deletedAt, c.deleted_by_admin_id AS deletedByAdminId,
                c.create_time AS createTime,
-               u.nickname AS nickname, u.avatar AS avatar, s.name AS scenicName,
+               u.nickname AS nickname, u.avatar AS avatar, COALESCE(p.name, s.name, st.title) AS scenicName,
                cor.content AS officialReply, cor.create_time AS officialReplyTime
         FROM comment c
         LEFT JOIN user u ON c.user_id = u.id
         LEFT JOIN scenic_spot s ON c.scenic_id = s.id
+        LEFT JOIN poi_spot p ON c.poi_id = p.id
+        LEFT JOIN strategy st ON c.strategy_id = st.id
         LEFT JOIN comment_official_reply cor ON cor.comment_id = c.id
         WHERE c.id = #{id}
     </select>
@@ -141,15 +187,16 @@
     </select>
 
     <select id="selectByUserIdForAdmin" resultType="com.travel.service.entity.Comment">
-        SELECT c.id, c.user_id AS userId, c.scenic_id AS scenicId, c.content,
+        SELECT c.id, c.user_id AS userId, c.scenic_id AS scenicId, c.poi_id AS poiId, c.strategy_id AS strategyId, c.content,
                c.status, c.hidden_reason AS hiddenReason,
                c.deleted_at AS deletedAt, c.deleted_by_admin_id AS deletedByAdminId,
                c.create_time AS createTime,
-               u.nickname AS nickname, u.avatar AS avatar, s.name AS scenicName,
+               u.nickname AS nickname, u.avatar AS avatar, COALESCE(s.name, st.title) AS scenicName,
                cor.content AS officialReply, cor.create_time AS officialReplyTime
         FROM comment c
         LEFT JOIN user u ON c.user_id = u.id
         LEFT JOIN scenic_spot s ON c.scenic_id = s.id
+        LEFT JOIN strategy st ON c.strategy_id = st.id
         LEFT JOIN comment_official_reply cor ON cor.comment_id = c.id
         WHERE c.user_id = #{userId}
         ORDER BY c.create_time DESC

@@ -46,10 +46,15 @@
     </select>
     
     <select id="findListByUserId" resultType="com.travel.service.entity.Favorite">
-        SELECT f.id, f.user_id AS userId, f.scenic_id AS scenicId, f.create_time AS createTime,
-               s.name AS scenicName, s.location AS location
+        SELECT f.id, f.user_id AS userId, f.scenic_id AS scenicId, f.poi_id AS poiId, f.create_time AS createTime,
+               COALESCE(p.name, s.name) AS scenicName,
+               COALESCE(p.location, s.location) AS location,
+               pc.code AS poiCategoryCode,
+               pc.name AS poiCategoryName
         FROM favorite f
         LEFT JOIN scenic_spot s ON f.scenic_id = s.id
+        LEFT JOIN poi_spot p ON f.poi_id = p.id
+        LEFT JOIN poi_category pc ON p.category_id = pc.id
         WHERE f.user_id = #{userId}
         ORDER BY f.create_time DESC
     </select>
@@ -64,13 +69,27 @@
     </select>
 
     <select id="selectPageByUserId" resultType="com.travel.service.entity.Favorite">
-        SELECT f.id, f.user_id AS userId, f.scenic_id AS scenicId, f.create_time AS createTime,
-               s.name AS scenicName, s.location AS location
+        SELECT f.id, f.user_id AS userId, f.scenic_id AS scenicId, f.poi_id AS poiId, f.create_time AS createTime,
+               COALESCE(p.name, s.name) AS scenicName,
+               COALESCE(p.location, s.location) AS location,
+               pc.code AS poiCategoryCode,
+               pc.name AS poiCategoryName
         FROM favorite f
         LEFT JOIN scenic_spot s ON f.scenic_id = s.id
+        LEFT JOIN poi_spot p ON f.poi_id = p.id
+        LEFT JOIN poi_category pc ON p.category_id = pc.id
         WHERE f.user_id = #{userId}
         ORDER BY f.create_time DESC
         LIMIT #{size} OFFSET #{offset}
     </select>
-    
+
+    <select id="selectFavoriteUsersPageByPoiId" resultType="com.travel.service.vo.admin.ScenicUserActionJoinRow">
+        SELECT u.id AS userId, u.nickname AS nickname, u.openid AS openid, f.create_time AS createTime
+        FROM favorite f
+        INNER JOIN user u ON f.user_id = u.id
+        WHERE f.poi_id = #{poiId}
+        ORDER BY f.create_time DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
 </mapper>

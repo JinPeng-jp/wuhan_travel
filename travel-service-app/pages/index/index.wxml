@@ -45,21 +45,37 @@
           <text class="arrow">›</text>
         </view>
       </view>
-      <view class="activity-card">
+      <view wx:if="{{activities.length}}" class="activity-card">
         <view class="activity-row" wx:for="{{activities}}" wx:key="id" bindtap="onActivityTap" data-id="{{item.id}}">
+          <view class="activity-thumb-wrap" wx:if="{{item.cover}}">
+            <image class="activity-thumb" src="{{item.cover}}" mode="aspectFill" />
+          </view>
+          <view class="activity-thumb-ph" wx:else>
+            <text class="activity-thumb-emoji">🎫</text>
+          </view>
           <view class="activity-date">
             <text class="activity-day">{{item.day}}</text>
             <text class="activity-mon">{{item.month}}</text>
+            <text class="activity-week" wx:if="{{item.week}}">{{item.week}}</text>
           </view>
           <view class="activity-body">
-            <text class="activity-title">{{item.title}}</text>
+            <view class="activity-title-row">
+              <text class="activity-title">{{item.title}}</text>
+              <text class="activity-fee" wx:if="{{item.feeHint}}">{{item.feeHint}}</text>
+            </view>
+            <text class="activity-time" wx:if="{{item.timeLine}}">{{item.timeLine}}</text>
             <view class="activity-loc">
               <text class="pin">📍</text>
-              <text>{{item.location}}</text>
+              <text class="activity-loc-txt">{{item.location || '地点待定'}}</text>
               <text class="arrow-sm">›</text>
             </view>
           </view>
         </view>
+      </view>
+      <view wx:else class="activity-empty" bindtap="onActivityMore">
+        <text class="activity-empty-title">近期暂无活动预告</text>
+        <text class="activity-empty-sub">打开活动日历，按月浏览全城排期</text>
+        <text class="activity-empty-cta">去日历看看 ›</text>
       </view>
     </view>
 
@@ -98,7 +114,7 @@
 
     <!-- 精选攻略 -->
     <view class="block block-last">
-      <view class="block-head">
+      <view class="block-head strategy-section-head">
         <view class="block-title-wrap">
           <view class="block-title-bar"></view>
           <text class="block-title">精选攻略</text>
@@ -108,7 +124,67 @@
           <text class="arrow">›</text>
         </view>
       </view>
-      <view class="strategy-placeholder">攻略内容接入中，敬请期待</view>
+      <view class="strategy-head-line"></view>
+
+      <view wx:if="{{strategyLeft.length || strategyRight.length}}" class="strategy-masonry">
+        <view class="strategy-col">
+          <view
+            class="strategy-card"
+            wx:for="{{strategyLeft}}"
+            wx:key="id"
+            bindtap="onStrategyTap"
+            data-id="{{item.id}}"
+          >
+            <view class="strategy-cover-wrap {{item.coverTall ? 'is-tall' : ''}}">
+              <image wx:if="{{item.cover}}" class="strategy-cover" src="{{item.cover}}" mode="aspectFill" />
+              <view wx:else class="strategy-cover-ph"></view>
+              <text class="strategy-chip" wx:if="{{item.tag}}">{{item.tag}}</text>
+            </view>
+            <text class="strategy-card-title">{{item.title}}</text>
+            <view class="strategy-card-foot">
+              <view class="strategy-author">
+                <text class="strategy-author-ic">👤</text>
+                <text class="strategy-author-name">{{item.authorName}}</text>
+              </view>
+              <view class="strategy-likes">
+                <text class="strategy-heart">♥</text>
+                <text>{{item.likeLabel}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="strategy-col">
+          <view
+            class="strategy-card"
+            wx:for="{{strategyRight}}"
+            wx:key="id"
+            bindtap="onStrategyTap"
+            data-id="{{item.id}}"
+          >
+            <view class="strategy-cover-wrap {{item.coverTall ? 'is-tall' : ''}}">
+              <image wx:if="{{item.cover}}" class="strategy-cover" src="{{item.cover}}" mode="aspectFill" />
+              <view wx:else class="strategy-cover-ph"></view>
+              <text class="strategy-chip" wx:if="{{item.tag}}">{{item.tag}}</text>
+            </view>
+            <text class="strategy-card-title">{{item.title}}</text>
+            <view class="strategy-card-foot">
+              <view class="strategy-author">
+                <text class="strategy-author-ic">👤</text>
+                <text class="strategy-author-name">{{item.authorName}}</text>
+              </view>
+              <view class="strategy-likes">
+                <text class="strategy-heart">♥</text>
+                <text>{{item.likeLabel}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="strategy-empty" bindtap="onStrategyMore">
+        <text class="strategy-empty-title">暂无攻略内容</text>
+        <text class="strategy-empty-sub">下拉刷新或进入攻略广场浏览</text>
+        <text class="strategy-empty-cta">去看看 ›</text>
+      </view>
     </view>
   </view>
 </scroll-view>

@@ -1,9 +1,9 @@
-<navigation-bar title="地图导览" back="{{false}}" color="#fff" background="#10b981"></navigation-bar>
+<navigation-bar title="地图导览" back="{{false}}" color="#fff" background="linear-gradient(135deg,#0f766e 0%,#0d9488 55%,#14b8a6 100%)"></navigation-bar>
 
 <view class="map-page">
   <map
     id="mainMap"
-    class="map"
+    class="map-fill"
     latitude="{{latitude}}"
     longitude="{{longitude}}"
     scale="{{scale}}"
@@ -11,6 +11,40 @@
     markers="{{markers}}"
     bindmarkertap="onMarkerTap"
   />
-  <view class="map-tip" wx:if="{{locationHint}}">{{locationHint}}</view>
-  <view class="map-tip" wx:elif="{{!markers.length}}">暂无带坐标的景点数据</view>
+
+  <view wx:if="{{loadingMap}}" class="map-loading">
+    <view class="map-loading-inner">
+      <text class="map-loading-dot">·</text>
+      <text class="map-loading-text">载入地标中…</text>
+    </view>
+  </view>
+
+  <view wx:if="{{!loadingMap && totalCount}}" class="map-toolbar">
+    <view class="toolbar-meta">
+      <text class="toolbar-title">玩转武汉</text>
+      <text class="toolbar-sub">{{scopeLine}}</text>
+    </view>
+    <view class="toolbar-btn" bindtap="onFitAllTap" hover-class="toolbar-btn-hover">视野全览</view>
+  </view>
+
+  <view wx:if="{{!loadingMap && legend.length}}" class="legend-wrap">
+    <scroll-view scroll-x class="legend-scroll" show-scrollbar="{{false}}">
+      <view class="legend-row">
+        <view
+          wx:for="{{legend}}"
+          wx:key="code"
+          class="legend-chip {{activeLayer === item.code ? 'on' : 'idle'}}"
+          bindtap="onLegendTap"
+          data-code="{{item.code}}"
+        >
+          <view class="legend-dot" style="background: {{item.tint}}"></view>
+          <text class="legend-label">{{item.label}}</text>
+          <text class="legend-count">{{item.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{locationHint}}" class="map-toast map-toast--info">{{locationHint}}</view>
+  <view wx:elif="{{mapHint}}" class="map-toast map-toast--warn">{{mapHint}}</view>
 </view>

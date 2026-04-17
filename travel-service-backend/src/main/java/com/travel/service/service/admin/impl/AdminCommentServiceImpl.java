@@ -32,15 +32,15 @@ public class AdminCommentServiceImpl implements AdminCommentService {
     private AdminAuditService adminAuditService;
 
     @Override
-    public PageResult<Comment> page(int page, int size, Long scenicId, Long userId, String keyword,
+    public PageResult<Comment> page(int page, int size, Long scenicId, Long poiId, Long strategyId, Long userId, String keyword,
                                     Integer status, String startTime, String endTime) {
         int p = Math.max(page, 1);
         int s = Math.min(Math.max(size, 1), 100);
         int offset = (p - 1) * s;
         String kw = keyword != null && !keyword.isBlank() ? keyword.trim() : null;
-        long total = commentMapper.countAdminPage(scenicId, userId, kw, status, startTime, endTime);
+        long total = commentMapper.countAdminPage(scenicId, poiId, strategyId, userId, kw, status, startTime, endTime);
         List<Comment> records = total == 0 ? Collections.emptyList()
-                : commentMapper.selectAdminPage(scenicId, userId, kw, status, startTime, endTime, offset, s);
+                : commentMapper.selectAdminPage(scenicId, poiId, strategyId, userId, kw, status, startTime, endTime, offset, s);
         PageResult<Comment> pr = new PageResult<>();
         pr.setRecords(records);
         pr.setTotal(total);
@@ -50,6 +50,39 @@ public class AdminCommentServiceImpl implements AdminCommentService {
     @Override
     public Comment getById(long id) {
         return commentMapper.findByIdForAdmin(id);
+    }
+
+    @Override
+    public void assertCommentBelongsToScenic(long commentId, long scenicId) {
+        Comment c = commentMapper.findByIdForAdmin(commentId);
+        if (c == null) {
+            throw new IllegalArgumentException("评论不存在");
+        }
+        if (c.getScenicId() == null || !c.getScenicId().equals(scenicId)) {
+            throw new IllegalArgumentException("评论不属于该景点");
+        }
+    }
+
+    @Override
+    public void assertCommentBelongsToPoi(long commentId, long poiId) {
+        Comment c = commentMapper.findByIdForAdmin(commentId);
+        if (c == null) {
+            throw new IllegalArgumentException("评论不存在");
+        }
+        if (c.getPoiId() == null || !c.getPoiId().equals(poiId)) {
+            throw new IllegalArgumentException("评论不属于该 POI");
+        }
+    }
+
+    @Override
+    public void assertCommentBelongsToStrategy(long commentId, long strategyId) {
+        Comment c = commentMapper.findByIdForAdmin(commentId);
+        if (c == null) {
+            throw new IllegalArgumentException("评论不存在");
+        }
+        if (c.getStrategyId() == null || !c.getStrategyId().equals(strategyId)) {
+            throw new IllegalArgumentException("评论不属于该攻略");
+        }
     }
 
     @Override

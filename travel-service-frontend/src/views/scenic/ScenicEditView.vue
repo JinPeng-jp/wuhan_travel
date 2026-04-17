@@ -16,6 +16,8 @@
         </div>
       </template>
 
+      <el-tabs v-model="activeTab" class="edit-tabs" type="border-card">
+        <el-tab-pane label="基本信息" name="basic">
       <el-form ref="formRef" v-loading="loading" :model="form" :rules="rules" label-width="120px" class="edit-form">
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" maxlength="100" show-word-limit placeholder="如 黄鹤楼" />
@@ -115,6 +117,15 @@
           <el-button type="primary" size="large" :loading="saving" @click="submit">保存</el-button>
         </el-form-item>
       </el-form>
+        </el-tab-pane>
+        <el-tab-pane label="用户评论" name="comments" :disabled="isNew">
+          <p v-if="isNew" class="tab-hint">请先保存景点基本信息，再管理评论。</p>
+          <CommentManagePanel
+            v-else-if="form.id"
+            :host="{ kind: 'scenic', scenicId: form.id }"
+          />
+        </el-tab-pane>
+      </el-tabs>
     </el-card>
   </div>
 </template>
@@ -127,6 +138,7 @@ import type { FormInstance, FormRules, UploadFile, UploadInstance } from 'elemen
 import { UploadFilled } from '@element-plus/icons-vue'
 import * as scenicApi from '@/api/adminScenic'
 import type { ScenicSpot } from '@/types/admin'
+import CommentManagePanel from '@/components/admin/CommentManagePanel.vue'
 
 type SlotNum = 1 | 2
 
@@ -137,6 +149,7 @@ const uploadRef1 = ref<UploadInstance>()
 const uploadRef2 = ref<UploadInstance>()
 const saving = ref(false)
 const loading = ref(false)
+const activeTab = ref('basic')
 
 const pendingBySlot = reactive<{ 1: File | null; 2: File | null }>({ 1: null, 2: null })
 const blobBySlot: Record<SlotNum, string | null> = { 1: null, 2: null }
@@ -203,7 +216,7 @@ function resetNewForm() {
 }
 
 function back() {
-  router.push('/scenic')
+  router.push('/wuhan/scenic')
 }
 
 async function loadDetail() {
@@ -296,7 +309,7 @@ async function submit() {
     }
     clearAllUploads()
     ElMessage.success('保存成功')
-    await router.push('/scenic')
+    await router.push('/wuhan/scenic')
   } finally {
     saving.value = false
   }
@@ -403,5 +416,19 @@ onMounted(() => loadDetail())
   border-radius: 10px;
   border: 1px solid #ebeef5;
   overflow: hidden;
+}
+
+.edit-tabs {
+  margin-top: 4px;
+}
+
+.edit-tabs :deep(.el-tabs__content) {
+  padding: 16px 8px 8px;
+}
+
+.tab-hint {
+  margin: 12px 0;
+  font-size: 14px;
+  color: #909399;
 }
 </style>

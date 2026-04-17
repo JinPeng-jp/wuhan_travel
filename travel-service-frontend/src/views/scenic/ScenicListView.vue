@@ -249,11 +249,11 @@ function reload() {
 }
 
 function goNew() {
-  router.push('/scenic/edit/new')
+  router.push('/wuhan/scenic/edit/new')
 }
 
 function goEdit(id: number) {
-  router.push(`/scenic/edit/${id}`)
+  router.push(`/wuhan/scenic/edit/${id}`)
 }
 
 async function toggleStatus(row: ScenicSpot) {

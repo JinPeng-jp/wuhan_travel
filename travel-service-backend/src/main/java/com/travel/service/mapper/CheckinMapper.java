@@ -18,12 +18,18 @@ public interface CheckinMapper {
 
     int countByScenicId(@Param("scenicId") Long scenicId);
 
+    int countByPoiId(@Param("poiId") Long poiId);
+
     int countByUserId(@Param("userId") Long userId);
 
     /** 管理端：某景点打卡记录分页（按时间倒序，同一用户可多条） */
     List<ScenicUserActionJoinRow> selectCheckinUsersPageByScenicId(@Param("scenicId") long scenicId,
                                                                    @Param("offset") int offset,
                                                                    @Param("size") int size);
+
+    List<ScenicUserActionJoinRow> selectCheckinUsersPageByPoiId(@Param("poiId") long poiId,
+                                                                @Param("offset") int offset,
+                                                                @Param("size") int size);
 
     /** 管理端：某用户打卡分页 */
     List<Checkin> selectPageByUserId(@Param("userId") long userId,

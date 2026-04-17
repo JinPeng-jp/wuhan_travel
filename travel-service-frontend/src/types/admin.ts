@@ -62,7 +62,9 @@ export interface Banner {
 export interface Comment {
   id?: number
   userId?: number
-  scenicId?: number
+  scenicId?: number | null
+  poiId?: number | null
+  strategyId?: number | null
   content?: string
   status?: number | null
   hiddenReason?: string | null
@@ -71,6 +73,101 @@ export interface Comment {
   scenicName?: string | null
   officialReply?: string | null
   officialReplyTime?: string | null
+}
+
+export interface PoiSpot {
+  id?: number
+  categoryId?: number
+  /** 新建时传品类 code，如 HOTEL */
+  categoryCode?: string
+  categoryName?: string | null
+  name: string
+  location: string
+  shortAddress?: string | null
+  shortIntro?: string | null
+  description?: string | null
+  coverImages?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  priceAmount?: number | null
+  priceLabel?: string | null
+  playTime?: string | null
+  ratingAvg?: number | null
+  isHot?: number | null
+  status?: number | null
+  sortWeight?: number | null
+  legacyScenicId?: number | null
+  favoriteCount?: number | null
+  checkinCount?: number | null
+  createTime?: string | null
+}
+
+export interface PoiCategory {
+  id?: number
+  code: string
+  name: string
+  iconKey?: string | null
+  iconUrl?: string | null
+  mapIconUrl?: string | null
+  sortOrder?: number | null
+  status?: number | null
+}
+
+export interface Activity {
+  id?: number
+  title: string
+  tag?: string | null
+  coverImage?: string | null
+  venueName?: string | null
+  venuePoiId?: number | null
+  eventDate?: string | null
+  startAt?: string | null
+  endAt?: string | null
+  description?: string | null
+  feeHint?: string | null
+  organizer?: string | null
+  trafficTip?: string | null
+  status?: number | null
+  sortWeight?: number | null
+  createTime?: string | null
+  venueLatitude?: number | null
+  venueLongitude?: number | null
+}
+
+export interface Strategy {
+  id?: number
+  title: string
+  summary?: string | null
+  coverImage?: string | null
+  authorName?: string | null
+  tag?: string | null
+  content?: string | null
+  likeCount?: number | null
+  status?: number | null
+  publishedAt?: string | null
+  createTime?: string | null
+}
+
+export interface HomeHotPoi {
+  id?: number
+  poiId: number
+  slotTag?: string | null
+  slotOrder?: number | null
+  effectiveFrom?: string | null
+  effectiveTo?: string | null
+  status?: number | null
+  createTime?: string | null
+  poiName?: string | null
+  coverImage?: string | null
+}
+
+export interface MapConfig {
+  singleton?: number
+  cityName: string
+  centerLatitude: number
+  centerLongitude: number
+  defaultScale: number
+  updatedAt?: string | null
 }
 
 export interface FeedbackMessage {

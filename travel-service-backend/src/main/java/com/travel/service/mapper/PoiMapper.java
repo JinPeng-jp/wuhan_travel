@@ -14,4 +14,7 @@ public interface PoiMapper {
     PoiCardVO findCardById(@Param("id") Long id);
 
     Long findIdByLegacyScenicId(@Param("legacyScenicId") Long legacyScenicId);
+
+    /** 管理端：是否存在该 POI（含下架） */
+    int countById(@Param("id") Long id);
 }

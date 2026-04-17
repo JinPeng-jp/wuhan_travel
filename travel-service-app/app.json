@@ -1,6 +1,10 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/activity-calendar/activity-calendar",
+    "pages/activity-detail/activity-detail",
+    "pages/strategy-list/strategy-list",
+    "pages/strategy-detail/strategy-detail",
     "pages/map/map",
     "pages/category-scenic/category-scenic",
     "pages/category-poi/category-poi",

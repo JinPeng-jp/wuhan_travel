@@ -35,7 +35,7 @@
             <span class="tip-head">操作建议</span>
           </template>
           <ul class="tip-list">
-            <li>景点封面与轮播图使用 OSS 地址，上传后等待 CDN 刷新再验收。</li>
+            <li>景点与 POI 封面使用 OSS 地址；评论请在各资源详情页的「用户评论」Tab 中处理。</li>
             <li>投诉反馈处理请填写<strong>公开答复</strong>，用户将在小程序端看到进度与内容。</li>
           </ul>
         </el-card>
@@ -54,7 +54,19 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { ArrowRight, Location, Picture, ChatLineRound, User, Warning, Document } from '@element-plus/icons-vue'
+import {
+  ArrowRight,
+  Location,
+  Picture,
+  User,
+  Warning,
+  Document,
+  Calendar,
+  Reading,
+  Star,
+  Place,
+  Grid,
+} from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -95,25 +107,53 @@ const timeLine = computed(() => {
 
 const entries = [
   {
-    path: '/scenic',
-    name: '景点管理',
-    desc: '维护景点资料、上下架与封面图',
+    path: '/wuhan/scenic',
+    name: '特色景点',
+    desc: '维护景点资料、上下架、封面与评论',
     icon: Location,
     tone: 'tone-blue',
   },
   {
-    path: '/banner',
-    name: '首页轮播',
-    desc: '配置首页 Banner 与跳转景点',
-    icon: Picture,
+    path: '/wuhan/poi/HOTEL',
+    name: 'POI 点位',
+    desc: '按品类维护酒店、美食、场馆等点位',
+    icon: Grid,
+    tone: 'tone-teal',
+  },
+  {
+    path: '/activity',
+    name: '活动日历',
+    desc: '活动时间、封面、场地与上下架',
+    icon: Calendar,
     tone: 'tone-violet',
   },
   {
-    path: '/comment',
-    name: '评论管理',
-    desc: '审核评论、官方回复与展示状态',
-    icon: ChatLineRound,
-    tone: 'tone-teal',
+    path: '/strategy',
+    name: '精选攻略',
+    desc: '攻略正文、封面、状态与评论',
+    icon: Reading,
+    tone: 'tone-indigo',
+  },
+  {
+    path: '/home-hot',
+    name: '首页热门',
+    desc: '首页推荐槽位与排序',
+    icon: Star,
+    tone: 'tone-amber',
+  },
+  {
+    path: '/map-config',
+    name: '地图配置',
+    desc: '小程序地图默认中心与缩放',
+    icon: Place,
+    tone: 'tone-slate',
+  },
+  {
+    path: '/banner',
+    name: '首页轮播',
+    desc: '配置首页 Banner 与跳转',
+    icon: Picture,
+    tone: 'tone-rose',
   },
   {
     path: '/user',
@@ -275,6 +315,9 @@ const entries = [
 }
 .tone-teal {
   background: linear-gradient(145deg, #14b8a6, #0f766e);
+}
+.tone-indigo {
+  background: linear-gradient(145deg, #6366f1, #4338ca);
 }
 .tone-amber {
   background: linear-gradient(145deg, #f59e0b, #d97706);

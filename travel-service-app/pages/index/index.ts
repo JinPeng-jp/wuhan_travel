@@ -1,4 +1,7 @@
 import api from '../../services/api';
+import { weekLabelCn } from '../../utils/activityUi';
+import { resolveMediaUrl } from '../../utils/media';
+import { splitStrategyMasonry } from '../../utils/strategyMasonry';
 import { buildScenicDetailImageUrls, normalizeHotScenicCover } from '../../utils/scenicMedia';
 import { distanceTextForPoi } from '../../utils/geo';
 
@@ -26,6 +29,43 @@ function buildHotRecommendItem(s: any, index: number, userLat?: number, userLng?
   };
 }
 
+function formatLikeCount(n: unknown): string {
+  const v = Number(n);
+  if (!Number.isFinite(v) || v < 0) return '0';
+  if (v >= 10000) return `${(v / 10000).toFixed(1)}万`;
+  return String(Math.floor(v));
+}
+
+function mapStrategyCard(s: any) {
+  const id = Number(s.id);
+  return {
+    ...s,
+    id: Number.isFinite(id) ? id : s.id,
+    cover: resolveMediaUrl(s.coverImage || s.cover_image),
+    authorName: s.authorName || s.author_name || '匿名作者',
+    likeLabel: formatLikeCount(s.likeCount ?? s.like_count),
+  };
+}
+
+function mapHomeActivity(a: any) {
+  const ymd = a.eventDate || a.event_date || '';
+  const parts = typeof ymd === 'string' ? ymd.split('-') : [];
+  const day = parts[2] ? String(parseInt(parts[2], 10)) : '--';
+  const month = parts[1] ? `${parseInt(parts[1], 10)}月` : '';
+  const id = Number(a.id);
+  return {
+    ...a,
+    id: Number.isFinite(id) ? id : a.id,
+    day,
+    month,
+    week: weekLabelCn(ymd),
+    location: a.venueName || a.venue_name || '',
+    cover: resolveMediaUrl(a.coverImage || a.cover_image),
+    timeLine: a.timeRangeLabel || a.time_range_label || '',
+    feeHint: a.feeHint || a.fee_hint || '',
+  };
+}
+
 Page({
   _userGeo: null as { lat: number; lng: number } | null,
 
@@ -41,11 +81,10 @@ Page({
       { id: 7, code: 'PARK', name: '公园绿地', emoji: '🌿', bg: 'linear-gradient(145deg,#22c55e,#16a34a)' },
       { id: 8, code: 'SHOW', name: '文艺演出', emoji: '🎵', bg: 'linear-gradient(145deg,#06b6d4,#0891b2)' },
     ] as any[],
-    activities: [
-      { id: 1, day: '15', month: '04月', title: '武汉春季赏花季', location: '东湖风景区' },
-      { id: 2, day: '20', month: '04月', title: '非遗文化市集', location: '江滩公园' },
-      { id: 3, day: '25', month: '04月', title: '亲子研学体验日', location: '湖北省博物馆' },
-    ] as any[],
+    activities: [] as any[],
+    strategyLeft: [] as any[],
+    strategyRight: [] as any[],
+    strategyTotal: 0,
     hotRecommend: [] as any[],
     loading: false,
     homeReady: false,
@@ -99,14 +138,27 @@ Page({
   async loadHomeData() {
     this.setData({ loading: true });
     try {
-      const [banners, hotScenics] = await Promise.all([api.getBanners(), api.getHotScenics()]);
+      const [banners, hotScenics, upcomingActs, strategyPage] = await Promise.all([
+        api.getBanners(),
+        api.getHotScenics(),
+        api.getActivityUpcoming(6).catch(() => []),
+        api.getStrategyList(1, 8).catch(() => ({ list: [], total: 0 })),
+      ]);
       const g = (this as any)._userGeo;
       const hotRecommend = (hotScenics || []).map((s: any, i: number) =>
         buildHotRecommendItem(s, i, g?.lat, g?.lng)
       );
+      const activities = (upcomingActs || []).map((a: any) => mapHomeActivity(a));
+      const rawStrategies = (strategyPage as any)?.list || [];
+      const strategyCards = rawStrategies.map((s: any) => mapStrategyCard(s));
+      const { left: strategyLeft, right: strategyRight } = splitStrategyMasonry(strategyCards);
       this.setData({
         banners: banners || [],
         hotRecommend,
+        activities,
+        strategyLeft,
+        strategyRight,
+        strategyTotal: Number((strategyPage as any)?.total) || 0,
         homeReady: true,
       });
       this.refreshUserGeoAndHotDistances();
@@ -148,11 +200,14 @@ Page({
   },
 
   onActivityMore() {
-    wx.showToast({ title: '活动排期接入中', icon: 'none' });
+    wx.navigateTo({ url: '/pages/activity-calendar/activity-calendar' });
   },
 
-  onActivityTap() {
-    wx.showToast({ title: '活动详情接入中', icon: 'none' });
+  onActivityTap(e: any) {
+    const raw = e?.currentTarget?.dataset?.id;
+    const id = typeof raw === 'number' ? raw : Number(raw);
+    if (!Number.isFinite(id) || id <= 0) return;
+    wx.navigateTo({ url: `/pages/activity-detail/activity-detail?id=${id}` });
   },
 
   onHotMore() {
@@ -160,6 +215,13 @@ Page({
   },
 
   onStrategyMore() {
-    wx.showToast({ title: '攻略接入中', icon: 'none' });
+    wx.navigateTo({ url: '/pages/strategy-list/strategy-list' });
+  },
+
+  onStrategyTap(e: any) {
+    const raw = e?.currentTarget?.dataset?.id;
+    const id = typeof raw === 'number' ? raw : Number(raw);
+    if (!Number.isFinite(id) || id <= 0) return;
+    wx.navigateTo({ url: `/pages/strategy-detail/strategy-detail?id=${id}` });
   },
 });

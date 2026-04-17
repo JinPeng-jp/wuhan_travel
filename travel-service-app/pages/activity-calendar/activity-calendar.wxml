@@ -1,0 +1,58 @@
+<navigation-bar title="活动日历" back="{{true}}" color="#fff" background="#0f172a"></navigation-bar>
+
+<view class="page">
+  <view class="hero">
+    <view class="hero-inner">
+      <text class="hero-kicker">玩转武汉</text>
+      <text class="hero-title">城市活动排期</text>
+      <text class="hero-sub">展览 · 市集 · 亲子 · 演出 — 以主办方现场公示为准</text>
+    </view>
+  </view>
+
+  <view class="month-bar">
+    <view class="month-nav" bindtap="onPrevMonth">
+      <text class="month-arrow">‹</text>
+    </view>
+    <text class="month-label">{{monthTitle}}</text>
+    <view class="month-nav" bindtap="onNextMonth">
+      <text class="month-arrow">›</text>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="scroll" enhanced="{{true}}">
+    <view wx:if="{{loading}}" class="state">加载中…</view>
+    <view wx:elif="{{empty}}" class="state empty">本月暂无活动，看看其他月份吧</view>
+
+    <block wx:for="{{groups}}" wx:key="dateKey" wx:for-item="g">
+      <view class="day-section">
+        <view class="day-rail">
+          <text class="day-num">{{g.dayNum}}</text>
+          <text class="day-mon">{{g.monthLine}}</text>
+          <text class="day-week">{{g.weekLabel}}</text>
+        </view>
+        <view class="day-cards">
+          <view
+            class="act-card"
+            wx:for="{{g.items}}"
+            wx:for-item="it"
+            wx:key="id"
+            bindtap="onTapItem"
+            data-id="{{it.id}}">
+            <image class="act-cover" src="{{it.coverImage}}" mode="aspectFill" wx:if="{{it.coverImage}}" />
+            <view class="act-cover act-cover-ph" wx:else></view>
+            <view class="act-body">
+              <view class="act-tags">
+                <text class="act-tag" wx:if="{{it.tag}}">{{it.tag}}</text>
+                <text class="act-fee" wx:if="{{it.feeHint}}">{{it.feeHint}}</text>
+              </view>
+              <text class="act-title">{{it.title}}</text>
+              <text class="act-time">🕒 {{it.timeRangeLabel}}</text>
+              <text class="act-venue">📍 {{it.venueName}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+    <view class="footer-space"></view>
+  </scroll-view>
+</view>

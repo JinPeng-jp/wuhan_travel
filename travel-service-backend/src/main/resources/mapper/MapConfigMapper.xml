@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.MapConfigMapper">
+
+    <select id="selectSingleton" resultType="com.travel.service.entity.MapConfig">
+        SELECT singleton,
+               city_name AS cityName,
+               center_latitude AS centerLatitude,
+               center_longitude AS centerLongitude,
+               default_scale AS defaultScale,
+               updated_at AS updatedAt
+        FROM map_config
+        WHERE singleton = 1
+        LIMIT 1
+    </select>
+
+    <update id="updateSingleton" parameterType="com.travel.service.entity.MapConfig">
+        UPDATE map_config
+        SET city_name = #{cityName},
+            center_latitude = #{centerLatitude},
+            center_longitude = #{centerLongitude},
+            default_scale = #{defaultScale}
+        WHERE singleton = 1
+    </update>
+</mapper>

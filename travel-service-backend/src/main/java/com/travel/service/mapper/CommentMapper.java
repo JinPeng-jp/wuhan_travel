@@ -11,6 +11,8 @@ public interface CommentMapper {
     List<Comment> findByScenicId(@Param("scenicId") Long scenicId);
 
     List<Comment> findByPoiId(@Param("poiId") Long poiId);
+
+    List<Comment> findByStrategyId(@Param("strategyId") Long strategyId);
     
     int insert(Comment comment);
     
@@ -18,9 +20,15 @@ public interface CommentMapper {
 
     int countByScenicId(@Param("scenicId") Long scenicId);
 
+    int countByPoiId(@Param("poiId") Long poiId);
+
+    int countByStrategyId(@Param("strategyId") Long strategyId);
+
     int countByUserId(@Param("userId") Long userId);
 
     long countAdminPage(@Param("scenicId") Long scenicId,
+                        @Param("poiId") Long poiId,
+                        @Param("strategyId") Long strategyId,
                         @Param("userId") Long userId,
                         @Param("keyword") String keyword,
                         @Param("status") Integer status,
@@ -28,6 +36,8 @@ public interface CommentMapper {
                         @Param("endTime") String endTime);
 
     List<Comment> selectAdminPage(@Param("scenicId") Long scenicId,
+                                            @Param("poiId") Long poiId,
+                                            @Param("strategyId") Long strategyId,
                                             @Param("userId") Long userId,
                                             @Param("keyword") String keyword,
                                             @Param("status") Integer status,

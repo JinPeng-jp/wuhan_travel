@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.PoiSpotMapper">
+
+    <sql id="PoiSpotColumns">
+        p.id, p.category_id AS categoryId, p.name, p.location, p.short_address AS shortAddress,
+        p.short_intro AS shortIntro, p.description, p.cover_images AS coverImages,
+        p.latitude, p.longitude, p.price_amount AS priceAmount, p.price_label AS priceLabel,
+        p.play_time AS playTime, p.rating_avg AS ratingAvg, p.is_hot AS isHot, p.status, p.sort_weight AS sortWeight,
+        p.legacy_scenic_id AS legacyScenicId, p.updated_at AS updatedAt, p.updated_by AS updatedBy, p.create_time AS createTime
+    </sql>
+
+    <select id="findByIdForAdmin" resultType="com.travel.service.entity.PoiSpot">
+        SELECT
+        <include refid="PoiSpotColumns"/>,
+        c.code AS categoryCode,
+        c.name AS categoryName
+        FROM poi_spot p
+        INNER JOIN poi_category c ON c.id = p.category_id
+        WHERE p.id = #{id}
+    </select>
+
+    <sql id="AdminPoiWhere">
+        <where>
+            c.code = #{categoryCode}
+            <if test="keyword != null and keyword != ''">
+                AND (p.name LIKE CONCAT('%', #{keyword}, '%') OR p.location LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">AND p.status = #{status}</if>
+            <if test="isHot != null">AND p.is_hot = #{isHot}</if>
+        </where>
+    </sql>
+
+    <select id="countPageAdmin" resultType="long">
+        SELECT COUNT(1)
+        FROM poi_spot p
+        INNER JOIN poi_category c ON c.id = p.category_id
+        <include refid="AdminPoiWhere"/>
+    </select>
+
+    <select id="selectPageAdmin" resultType="com.travel.service.entity.PoiSpot">
+        SELECT
+        <include refid="PoiSpotColumns"/>,
+        c.code AS categoryCode,
+        c.name AS categoryName,
+        (SELECT COUNT(1) FROM favorite f WHERE f.poi_id = p.id) AS favoriteCount,
+        (SELECT COUNT(1) FROM checkin ch WHERE ch.poi_id = p.id) AS checkinCount
+        FROM poi_spot p
+        INNER JOIN poi_category c ON c.id = p.category_id
+        <include refid="AdminPoiWhere"/>
+        ORDER BY p.sort_weight DESC, p.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findCategoryIdByCode" resultType="java.lang.Long">
+        SELECT id FROM poi_category WHERE UPPER(code) = UPPER(#{code}) LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.travel.service.entity.PoiSpot" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO poi_spot (category_id, name, location, short_address, short_intro, description, cover_images,
+                              latitude, longitude, price_amount, price_label, play_time, rating_avg, is_hot, status,
+                              sort_weight, legacy_scenic_id, updated_at, updated_by)
+        VALUES (#{categoryId}, #{name}, #{location}, #{shortAddress}, #{shortIntro}, #{description}, #{coverImages},
+                #{latitude}, #{longitude}, #{priceAmount}, #{priceLabel}, #{playTime}, #{ratingAvg}, #{isHot}, #{status},
+                #{sortWeight}, #{legacyScenicId}, #{updatedAt}, #{updatedBy})
+    </insert>
+
+    <update id="updateById" parameterType="com.travel.service.entity.PoiSpot">
+        UPDATE poi_spot
+        SET category_id = #{categoryId},
+            name = #{name},
+            location = #{location},
+            short_address = #{shortAddress},
+            short_intro = #{shortIntro},
+            description = #{description},
+            cover_images = #{coverImages},
+            latitude = #{latitude},
+            longitude = #{longitude},
+            price_amount = #{priceAmount},
+            price_label = #{priceLabel},
+            play_time = #{playTime},
+            rating_avg = #{ratingAvg},
+            is_hot = #{isHot},
+            status = #{status},
+            sort_weight = #{sortWeight},
+            legacy_scenic_id = #{legacyScenicId},
+            updated_at = #{updatedAt},
+            updated_by = #{updatedBy}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM poi_spot WHERE id = #{id}
+    </delete>
+</mapper>

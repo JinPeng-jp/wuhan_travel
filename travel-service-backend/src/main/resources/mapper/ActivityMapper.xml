@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.ActivityMapper">
+
+    <sql id="ActivitySelect">
+        SELECT a.id,
+               a.title,
+               a.tag,
+               a.cover_image       AS coverImage,
+               a.venue_name        AS venueName,
+               a.venue_poi_id      AS venuePoiId,
+               a.event_date        AS eventDate,
+               a.start_at          AS startAt,
+               a.end_at            AS endAt,
+               a.description,
+               a.fee_hint          AS feeHint,
+               a.organizer,
+               a.traffic_tip       AS trafficTip,
+               a.status,
+               a.sort_weight       AS sortWeight,
+               a.create_time       AS createTime,
+               p.latitude          AS venueLatitude,
+               p.longitude         AS venueLongitude
+        FROM activity a
+                 LEFT JOIN poi_spot p ON p.id = a.venue_poi_id
+    </sql>
+
+    <select id="findById" resultType="com.travel.service.entity.Activity">
+        <include refid="ActivitySelect"/>
+        WHERE a.id = #{id} AND a.status = 1
+    </select>
+
+    <select id="findByIdForAdmin" resultType="com.travel.service.entity.Activity">
+        <include refid="ActivitySelect"/>
+        WHERE a.id = #{id}
+    </select>
+
+    <sql id="AdminActivityWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%') OR a.venue_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">AND a.status = #{status}</if>
+            <if test="eventDateFrom != null and eventDateFrom != ''">
+                AND COALESCE(a.event_date, DATE(a.start_at)) &gt;= #{eventDateFrom}
+            </if>
+            <if test="eventDateTo != null and eventDateTo != ''">
+                AND COALESCE(a.event_date, DATE(a.start_at)) &lt;= #{eventDateTo}
+            </if>
+        </where>
+    </sql>
+
+    <select id="countPageAdmin" resultType="long">
+        SELECT COUNT(1) FROM activity a
+        <include refid="AdminActivityWhere"/>
+    </select>
+
+    <select id="selectPageAdmin" resultType="com.travel.service.entity.Activity">
+        <include refid="ActivitySelect"/>
+        <include refid="AdminActivityWhere"/>
+        ORDER BY COALESCE(a.event_date, DATE(a.start_at), a.create_time) DESC, a.sort_weight DESC, a.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <insert id="insert" parameterType="com.travel.service.entity.Activity" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO activity (title, tag, cover_image, venue_name, venue_poi_id, event_date, start_at, end_at,
+                              description, fee_hint, organizer, traffic_tip, status, sort_weight)
+        VALUES (#{title}, #{tag}, #{coverImage}, #{venueName}, #{venuePoiId}, #{eventDate}, #{startAt}, #{endAt},
+                #{description}, #{feeHint}, #{organizer}, #{trafficTip}, #{status}, #{sortWeight})
+    </insert>
+
+    <update id="updateById" parameterType="com.travel.service.entity.Activity">
+        UPDATE activity
+        SET title = #{title},
+            tag = #{tag},
+            cover_image = #{coverImage},
+            venue_name = #{venueName},
+            venue_poi_id = #{venuePoiId},
+            event_date = #{eventDate},
+            start_at = #{startAt},
+            end_at = #{endAt},
+            description = #{description},
+            fee_hint = #{feeHint},
+            organizer = #{organizer},
+            traffic_tip = #{trafficTip},
+            status = #{status},
+            sort_weight = #{sortWeight}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findUpcoming" resultType="com.travel.service.entity.Activity">
+        <include refid="ActivitySelect"/>
+        WHERE a.status = 1
+          AND COALESCE(a.event_date, DATE(a.start_at)) IS NOT NULL
+          AND COALESCE(a.event_date, DATE(a.start_at)) &gt;= #{fromDate}
+        ORDER BY COALESCE(a.event_date, DATE(a.start_at), '2099-12-31') ASC,
+                 a.start_at ASC,
+                 a.sort_weight DESC,
+                 a.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findBetweenDates" resultType="com.travel.service.entity.Activity">
+        <include refid="ActivitySelect"/>
+        WHERE a.status = 1
+          AND COALESCE(a.event_date, DATE(a.start_at)) BETWEEN #{fromDate} AND #{toDate}
+        ORDER BY COALESCE(a.event_date, DATE(a.start_at)) ASC,
+                 a.start_at ASC,
+                 a.sort_weight DESC,
+                 a.id ASC
+    </select>
+</mapper>

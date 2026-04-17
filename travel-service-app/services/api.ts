@@ -8,6 +8,40 @@ export const api = {
     return request('/api/banner/list', 'GET');
   },
 
+  getActivityUpcoming: (limit = 8) => {
+    return request(`/api/activity/upcoming?limit=${limit}`, 'GET');
+  },
+
+  getActivityCalendar: (from: string, to: string) => {
+    return request(`/api/activity/calendar?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, 'GET');
+  },
+
+  getActivityDetail: (id: number) => {
+    return request(`/api/activity/detail/${id}`, 'GET');
+  },
+
+  getStrategyList: (page = 1, size = 10, tag?: string) => {
+    let q = `page=${page}&size=${size}`;
+    if (tag) q += `&tag=${encodeURIComponent(tag)}`;
+    return request(`/api/strategy/list?${q}`, 'GET');
+  },
+
+  getStrategyDetail: (id: number) => {
+    return request(`/api/strategy/detail/${id}`, 'GET');
+  },
+
+  postStrategyLike: (id: number) => {
+    return request(`/api/strategy/like/${id}`, 'POST');
+  },
+
+  getStrategyComments: (strategyId: number) => {
+    return request(`/api/comment/list?strategyId=${strategyId}`, 'GET');
+  },
+
+  addStrategyComment: (strategyId: number, content: string) => {
+    return request('/api/comment/add', 'POST', { strategyId, content });
+  },
+
   // Scenic
   getHotScenics: () => {
     return request('/api/scenic/hot', 'GET');

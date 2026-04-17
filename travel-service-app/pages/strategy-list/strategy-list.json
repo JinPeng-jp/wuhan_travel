@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "navigation-bar": "/components/navigation-bar/navigation-bar"
+  },
+  "navigationBarTitleText": "攻略广场",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
+}

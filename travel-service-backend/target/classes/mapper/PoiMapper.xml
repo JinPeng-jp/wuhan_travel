@@ -58,4 +58,8 @@
     <select id="findIdByLegacyScenicId" resultType="java.lang.Long">
         SELECT p.id FROM poi_spot p WHERE p.legacy_scenic_id = #{legacyScenicId} LIMIT 1
     </select>
+
+    <select id="countById" resultType="int">
+        SELECT COUNT(1) FROM poi_spot WHERE id = #{id}
+    </select>
 </mapper>

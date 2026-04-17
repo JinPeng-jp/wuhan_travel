@@ -1,14 +1,38 @@
 <cover-view wx:if="{{!hidden}}" class="tab-bar">
-  <cover-view class="tab-bar-item {{selected === 0 ? 'active' : ''}}" bindtap="switchTab" data-index="0" data-path="/pages/index/index">
-    <cover-view class="tab-icon">⌂</cover-view>
-    <cover-view class="tab-text">首页</cover-view>
-  </cover-view>
-  <cover-view class="tab-bar-item {{selected === 1 ? 'active' : ''}}" bindtap="switchTab" data-index="1" data-path="/pages/map/map">
-    <cover-view class="tab-icon">◎</cover-view>
-    <cover-view class="tab-text">地图</cover-view>
-  </cover-view>
-  <cover-view class="tab-bar-item {{selected === 2 ? 'active' : ''}}" bindtap="switchTab" data-index="2" data-path="/pages/user/user">
-    <cover-view class="tab-icon">○</cover-view>
-    <cover-view class="tab-text">我的</cover-view>
+  <cover-view class="tab-bar-edge"></cover-view>
+  <cover-view class="tab-bar-row">
+    <cover-view
+      class="tab-bar-item {{selected === 0 ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-index="0"
+      data-path="/pages/index/index"
+    >
+      <cover-view class="tab-inner">
+        <cover-image class="tab-icon-img" src="{{selected === 0 ? icons.homeOn : icons.home}}" mode="aspectFit" />
+        <cover-view class="tab-text">首页</cover-view>
+      </cover-view>
+    </cover-view>
+    <cover-view
+      class="tab-bar-item {{selected === 1 ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-index="1"
+      data-path="/pages/map/map"
+    >
+      <cover-view class="tab-inner">
+        <cover-image class="tab-icon-img" src="{{selected === 1 ? icons.mapOn : icons.map}}" mode="aspectFit" />
+        <cover-view class="tab-text">地图</cover-view>
+      </cover-view>
+    </cover-view>
+    <cover-view
+      class="tab-bar-item {{selected === 2 ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-index="2"
+      data-path="/pages/user/user"
+    >
+      <cover-view class="tab-inner">
+        <cover-image class="tab-icon-img" src="{{selected === 2 ? icons.userOn : icons.user}}" mode="aspectFit" />
+        <cover-view class="tab-text">我的</cover-view>
+      </cover-view>
+    </cover-view>
   </cover-view>
 </cover-view>

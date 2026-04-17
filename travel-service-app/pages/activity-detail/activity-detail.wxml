@@ -1,0 +1,59 @@
+<navigation-bar title="活动详情" back="{{true}}" color="#fff" background="#0f172a"></navigation-bar>
+
+<view wx:if="{{!loaded}}" class="state">加载中…</view>
+
+<block wx:elif="{{detail}}">
+  <view class="detail-wrap">
+  <scroll-view scroll-y class="scroll" enhanced="{{true}}">
+    <image wx:if="{{cover}}" class="hero-img" src="{{cover}}" mode="aspectFill" />
+    <view wx:else class="hero-ph"></view>
+
+    <view class="sheet">
+      <view class="tag-row">
+        <text class="chip" wx:if="{{detail.tag}}">{{detail.tag}}</text>
+        <text class="chip chip-amber" wx:if="{{detail.feeHint}}">{{detail.feeHint}}</text>
+      </view>
+      <text class="title">{{detail.title}}</text>
+      <view class="meta-grid">
+        <view class="meta-cell">
+          <text class="meta-label">日期</text>
+          <text class="meta-val">{{detail.eventDate}} {{weekLabel}}</text>
+        </view>
+        <view class="meta-cell">
+          <text class="meta-label">时间</text>
+          <text class="meta-val">{{detail.timeRangeLabel}}</text>
+        </view>
+        <view class="meta-cell wide">
+          <text class="meta-label">地点</text>
+          <text class="meta-val">{{detail.venueName}}</text>
+        </view>
+        <view class="meta-cell wide" wx:if="{{detail.organizer}}">
+          <text class="meta-label">主办</text>
+          <text class="meta-val">{{detail.organizer}}</text>
+        </view>
+      </view>
+
+      <view class="block" wx:if="{{detail.description}}">
+        <text class="block-title">活动介绍</text>
+        <text class="block-body">{{detail.description}}</text>
+      </view>
+
+      <view class="block" wx:if="{{detail.trafficTip}}">
+        <text class="block-title">交通与提示</text>
+        <text class="block-body">{{detail.trafficTip}}</text>
+      </view>
+
+      <view class="disclaimer">票价、开放时间与入场规则以主办方及场馆当日公示为准；本平台信息仅供出行参考。</view>
+      <view class="bottom-pad"></view>
+    </view>
+  </scroll-view>
+
+  <view class="bottom-bar">
+    <button class="btn ghost" open-type="share">分享给好友</button>
+    <button class="btn primary" bindtap="onOpenMap" wx:if="{{hasMap}}">地图导航</button>
+    <button class="btn primary disabled" wx:else disabled>地图导航</button>
+  </view>
+  </view>
+</block>
+
+<view wx:else class="state">活动不存在或已下架</view>

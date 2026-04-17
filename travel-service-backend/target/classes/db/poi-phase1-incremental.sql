@@ -199,6 +199,9 @@ CREATE TABLE IF NOT EXISTS `activity` (
   `start_at` datetime DEFAULT NULL,
   `end_at` datetime DEFAULT NULL,
   `description` text,
+  `fee_hint` varchar(64) DEFAULT NULL,
+  `organizer` varchar(128) DEFAULT NULL,
+  `traffic_tip` varchar(255) DEFAULT NULL,
   `status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1上架',
   `sort_weight` int(11) NOT NULL DEFAULT 0,
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
@@ -221,6 +224,18 @@ CREATE TABLE IF NOT EXISTS `strategy` (
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_strategy_pub` (`status`,`published_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `strategy_user_like` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) NOT NULL,
+  `strategy_id` bigint(20) NOT NULL,
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_strategy_user_like` (`user_id`,`strategy_id`),
+  KEY `idx_strategy_user_like_sid` (`strategy_id`),
+  CONSTRAINT `fk_sul_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_sul_strategy` FOREIGN KEY (`strategy_id`) REFERENCES `strategy` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `home_hot_poi` (
@@ -308,12 +323,35 @@ INSERT INTO `activity` (`title`, `tag`, `venue_name`, `event_date`, `status`, `s
 SELECT '亲子研学体验日', '亲子', '湖北省博物馆', '2026-04-25', 1, 8 FROM (SELECT 1 AS `_`) AS `_seed`
 WHERE NOT EXISTS (SELECT 1 FROM `activity` WHERE `title` = '亲子研学体验日' LIMIT 1);
 
-INSERT INTO `strategy` (`title`, `summary`, `author_name`, `tag`, `like_count`, `status`, `published_at`)
-SELECT '武汉经典一日游路线', '黄鹤楼—省博—江滩，适合首次来汉游客', '武汉文旅', '经典必玩', 328, 1, NOW() FROM (SELECT 1 AS `_`) AS `_seed`
+INSERT INTO `strategy` (`title`, `summary`, `cover_image`, `author_name`, `tag`, `content`, `like_count`, `status`, `published_at`)
+SELECT '武汉经典一日游路线', '黄鹤楼—省博—江滩，适合首次来汉游客', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_1_1.jpg', '旅行达人小王', '经典必玩',
+'上午从黄鹤楼登高望远；中午湖北省博物馆；傍晚汉口江滩。行程以当日预约与开放信息为准。', 328, 1, NOW() FROM (SELECT 1 AS `_`) AS `_seed`
 WHERE NOT EXISTS (SELECT 1 FROM `strategy` WHERE `title` = '武汉经典一日游路线' LIMIT 1);
-INSERT INTO `strategy` (`title`, `summary`, `author_name`, `tag`, `like_count`, `status`, `published_at`)
-SELECT '东湖骑行与赏花攻略', '春季东湖绿道与樱园', '本地向导', '休闲', 256, 1, NOW() FROM (SELECT 1 AS `_`) AS `_seed`
+INSERT INTO `strategy` (`title`, `summary`, `cover_image`, `author_name`, `tag`, `content`, `like_count`, `status`, `published_at`)
+SELECT '东湖骑行与赏花攻略', '绿道租车、樱园与磨山一线玩法', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_2_1.jpg', '本地向导', '休闲',
+'春季绿道骑行与樱园路线建议早到；具体开放区域以景区公告为准。', 256, 1, NOW() FROM (SELECT 1 AS `_`) AS `_seed`
 WHERE NOT EXISTS (SELECT 1 FROM `strategy` WHERE `title` = '东湖骑行与赏花攻略' LIMIT 1);
+UPDATE `strategy` SET `cover_image`='https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_1_1.jpg', `author_name`='旅行达人小王', `content`=COALESCE(NULLIF(`content`,''), '上午从黄鹤楼登高望远；中午湖北省博物馆；傍晚汉口江滩。') WHERE `title`='武汉经典一日游路线';
+UPDATE `strategy` SET `cover_image`='https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_2_1.jpg', `content`=COALESCE(NULLIF(`content`,''), '春季绿道骑行与樱园路线建议早到。') WHERE `title`='东湖骑行与赏花攻略';
+
+INSERT INTO `strategy` (`title`, `summary`, `cover_image`, `author_name`, `tag`, `content`, `like_count`, `status`, `published_at`)
+SELECT '江汉路·老租界午后漫步', '历史建筑、步行街与小巷咖啡', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_7_1.jpg', '文艺青年', '文艺打卡', '江汉关至洞庭街一带适合慢走拍照；傍晚步行街亮灯后氛围更佳。', 412, 1, NOW() FROM (SELECT 1 AS `_`) AS `_seed`
+WHERE NOT EXISTS (SELECT 1 FROM `strategy` WHERE `title` = '江汉路·老租界午后漫步' LIMIT 1);
+INSERT INTO `strategy` (`title`, `summary`, `cover_image`, `author_name`, `tag`, `content`, `like_count`, `status`, `published_at`)
+SELECT '粮道街过早美食地图', '热干面、豆皮、油饼包烧麦打卡顺序', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_4_1.jpg', '吃货阿杰', '美食攻略', '建议早间抵达热门店铺减少排队；口味请按需调整。', 583, 1, NOW() FROM (SELECT 1 AS `_`) AS `_seed`
+WHERE NOT EXISTS (SELECT 1 FROM `strategy` WHERE `title` = '粮道街过早美食地图' LIMIT 1);
+INSERT INTO `strategy` (`title`, `summary`, `cover_image`, `author_name`, `tag`, `content`, `like_count`, `status`, `published_at`)
+SELECT '周末遛娃：省博+江滩半日攻略', '预约、动线与休息点一篇说清', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_8_1.jpg', '宝妈日记', '亲子游', '省博需提前预约；下午江滩开阔区域更适合亲子活动。', 512, 1, NOW() FROM (SELECT 1 AS `_`) AS `_seed`
+WHERE NOT EXISTS (SELECT 1 FROM `strategy` WHERE `title` = '周末遛娃：省博+江滩半日攻略' LIMIT 1);
+INSERT INTO `strategy` (`title`, `summary`, `cover_image`, `author_name`, `tag`, `content`, `like_count`, `status`, `published_at`)
+SELECT '两江夜游与江滩灯光全指南', '游船班次、观景点与拍照机位', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_3_1.jpg', '夜猫子K', '夜生活', '游船与江滩夜景请以运营方当日公示为准。', 367, 1, NOW() FROM (SELECT 1 AS `_`) AS `_seed`
+WHERE NOT EXISTS (SELECT 1 FROM `strategy` WHERE `title` = '两江夜游与江滩灯光全指南' LIMIT 1);
+INSERT INTO `strategy` (`title`, `summary`, `cover_image`, `author_name`, `tag`, `content`, `like_count`, `status`, `published_at`)
+SELECT '光谷文艺书店与咖啡一日打卡', '步行街欧式街区+阅读空间', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_6_1.jpg', '独立阅读者', '文艺打卡', '光谷步行街建筑与书店咖啡结合的一日慢游。', 289, 1, NOW() FROM (SELECT 1 AS `_`) AS `_seed`
+WHERE NOT EXISTS (SELECT 1 FROM `strategy` WHERE `title` = '光谷文艺书店与咖啡一日打卡' LIMIT 1);
+INSERT INTO `strategy` (`title`, `summary`, `cover_image`, `author_name`, `tag`, `content`, `like_count`, `status`, `published_at`)
+SELECT '武昌古城·昙华林慢行手记', '老街区、文创小店与城景步道', 'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_5_1.jpg', '武汉文旅', '经典必玩', '昙华林与周边街巷适合慢行；商铺营业时间以现场为准。', 445, 1, NOW() FROM (SELECT 1 AS `_`) AS `_seed`
+WHERE NOT EXISTS (SELECT 1 FROM `strategy` WHERE `title` = '武昌古城·昙华林慢行手记' LIMIT 1);
 
 INSERT IGNORE INTO `home_hot_poi` (`poi_id`, `slot_tag`, `slot_order`, `status`)
 SELECT p.`id`, '必游', 100, 1 FROM `poi_spot` p WHERE p.`legacy_scenic_id` = 1 LIMIT 1;

@@ -14,4 +14,7 @@ public class Checkin {
     private String scenicName;
     /** 关联景点地址 */
     private String location;
+    /** POI 品类（列表查询时由 poi_category 填充） */
+    private String poiCategoryCode;
+    private String poiCategoryName;
 }

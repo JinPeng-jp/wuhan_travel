@@ -1,0 +1,152 @@
+<navigation-bar title="攻略详情" back="{{true}}" color="#fff" background="#0f766e"></navigation-bar>
+
+<view wx:if="{{!loaded}}" class="state">加载中…</view>
+
+<block wx:elif="{{detail}}">
+  <view class="detail-wrap">
+    <scroll-view scroll-y class="scroll" enhanced="{{true}}" scroll-into-view="{{scrollInto}}" scroll-with-animation="{{true}}">
+      <view class="hero-wrap">
+        <image wx:if="{{cover}}" class="hero" src="{{cover}}" mode="aspectFill" />
+        <view wx:else class="hero hero-ph"></view>
+        <view class="hero-scrim"></view>
+        <view class="hero-bottom">
+          <text wx:if="{{detail.tag}}" class="hero-chip">{{detail.tag}}</text>
+          <text class="hero-title">{{detail.title}}</text>
+        </view>
+      </view>
+
+      <view class="sheet">
+        <view class="meta-card">
+          <view class="meta-left">
+            <view class="avatar-ring">
+              <text class="avatar-letter">{{authorLetter}}</text>
+            </view>
+            <view class="meta-text">
+              <text class="meta-name">{{detail.authorName || '武汉文旅'}}</text>
+              <text class="meta-sub">{{detail.publishedAt || ''}} 更新</text>
+            </view>
+          </view>
+          <view class="meta-likes" bindtap="onLikeTap">
+            <text class="heart-ico">{{detail.liked ? '♥' : '♡'}}</text>
+            <text class="like-num">{{likeLabel}}</text>
+          </view>
+        </view>
+
+        <view class="card glow" wx:if="{{detail.summary}}">
+          <view class="card-head">
+            <view class="card-ic">✦</view>
+            <text class="card-head-title">亮点速览</text>
+          </view>
+          <text class="summary-body">{{detail.summary}}</text>
+        </view>
+
+        <view class="card" wx:if="{{leadParagraphs.length}}">
+          <view class="card-head">
+            <view class="card-ic soft">◇</view>
+            <text class="card-head-title">写在前面</text>
+          </view>
+          <block wx:for="{{leadParagraphs}}" wx:key="*this" wx:for-item="lead">
+            <text class="body-para">{{lead}}</text>
+          </block>
+        </view>
+
+        <view class="sec-card" wx:for="{{guideSections}}" wx:for-index="secIdx" wx:key="secIdx">
+          <view class="sec-head">
+            <view class="sec-bar"></view>
+            <text class="sec-title">{{item.title}}</text>
+          </view>
+          <view class="sec-body">
+            <block wx:for="{{item.paragraphs}}" wx:for-item="pg" wx:for-index="pidx" wx:key="pidx">
+              <text class="body-para">{{pg}}</text>
+            </block>
+          </view>
+        </view>
+
+        <view class="disclaimer">
+          <text class="disclaimer-ic">ⓘ</text>
+          <text>内容仅供出行参考，开放时间与票价以各场馆、商户当日公示为准。</text>
+        </view>
+
+        <view id="comments-anchor" class="comments-wrap">
+          <view class="comments-head">
+            <text class="comments-title">旅友讨论</text>
+            <text class="comments-count">{{comments.length}} 条</text>
+          </view>
+          <view wx:if="{{!comments.length}}" class="comments-empty">还没有评论，来抢沙发吧～</view>
+          <view wx:for="{{comments}}" wx:key="id" class="cmt-item">
+            <image class="cmt-avatar" src="{{item.avatar || defaultAvatar}}" mode="aspectFill" />
+            <view class="cmt-main">
+              <view class="cmt-top">
+                <text class="cmt-name">{{item.nickname || '游客'}}</text>
+                <text class="cmt-time">{{item.displayCreateTime}}</text>
+              </view>
+              <text class="cmt-text">{{item.content}}</text>
+              <view wx:if="{{item.officialReply}}" class="cmt-official">
+                <view class="off-head">
+                  <text class="off-badge">官方回复</text>
+                  <text wx:if="{{item.displayOfficialReplyTime}}" class="off-time">{{item.displayOfficialReplyTime}}</text>
+                </view>
+                <text class="off-text">{{item.officialReply}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="scroll-bottom-spacer"></view>
+      </view>
+    </scroll-view>
+
+    <view class="bottom-dock safe-bottom">
+      <view class="dock-toolbar">
+        <button class="dock-tool share-tool" open-type="share" hover-class="dock-tool-hover">
+          <text class="dock-tool-ic">↗</text>
+          <text class="dock-tool-txt">分享</text>
+        </button>
+        <view class="dock-tool-split"></view>
+        <view class="dock-tool {{detail.liked ? 'is-liked' : ''}}" bindtap="onLikeTap" hover-class="dock-tool-hover">
+          <text class="dock-tool-ic heart">{{detail.liked ? '♥' : '♡'}}</text>
+          <text class="dock-tool-txt">{{detail.liked ? '已赞' : '点赞'}}</text>
+          <text class="dock-tool-sub">{{likeLabel}}</text>
+        </view>
+        <view class="dock-tool-split"></view>
+        <view class="dock-tool dock-tool-comment" bindtap="onOpenCommentSheet" hover-class="dock-tool-hover">
+          <text class="dock-tool-ic cmt-ic">💬</text>
+          <text class="dock-tool-txt">评论</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{commentSheetVisible}}" class="cmt-mask" catchtouchmove="noop" bindtap="closeCommentSheet"></view>
+    <view wx:if="{{commentSheetVisible}}" class="cmt-sheet-wrap safe-bottom">
+      <view class="cmt-sheet">
+        <view class="cmt-grabber"></view>
+        <view class="cmt-sheet-head">
+          <view class="cmt-sheet-title-wrap">
+            <text class="cmt-sheet-kicker">参与讨论</text>
+            <text class="cmt-sheet-title">写下你的想法</text>
+          </view>
+          <view class="cmt-sheet-close" bindtap="closeCommentSheet" hover-class="cmt-close-hover">✕</view>
+        </view>
+        <textarea
+          class="cmt-textarea"
+          placeholder="友善、真实的发言更容易获得共鸣…"
+          placeholder-class="cmt-ph"
+          value="{{commentInput}}"
+          maxlength="500"
+          show-confirm-bar="{{false}}"
+          adjust-position="{{true}}"
+          cursor-spacing="32"
+          focus="{{commentSheetFocus}}"
+          bindinput="onCommentInput"
+          bindfocus="onCommentSheetAreaFocus"
+        />
+        <view class="cmt-sheet-foot">
+          <text class="cmt-len">{{commentLen}}/500</text>
+          <view class="cmt-publish" bindtap="submitComment" hover-class="cmt-publish-hover">发布</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</block>
+
+<view wx:else class="state">攻略不存在或已下架</view>

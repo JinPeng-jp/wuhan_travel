@@ -1,0 +1,80 @@
+<navigation-bar title="攻略广场" back="{{true}}" color="#fff" background="#0f766e"></navigation-bar>
+
+<scroll-view scroll-y class="page-scroll" enhanced="{{true}}" bindscrolltolower="onScrollLower" lower-threshold="120">
+  <view class="chip-row">
+    <view
+      wx:for="{{tagChips}}"
+      wx:key="key"
+      class="chip {{tag === item.key ? 'chip-on' : ''}}"
+      bindtap="onChipTap"
+      data-key="{{item.key}}"
+    >
+      {{item.label}}
+    </view>
+  </view>
+
+  <view wx:if="{{loading && !allItems.length}}" class="loading-hint">加载中…</view>
+
+  <view wx:elif="{{strategyLeft.length || strategyRight.length}}" class="strategy-masonry">
+    <view class="strategy-col">
+      <view
+        class="strategy-card"
+        wx:for="{{strategyLeft}}"
+        wx:key="id"
+        bindtap="onCardTap"
+        data-id="{{item.id}}"
+      >
+        <view class="strategy-cover-wrap {{item.coverTall ? 'is-tall' : ''}}">
+          <image wx:if="{{item.cover}}" class="strategy-cover" src="{{item.cover}}" mode="aspectFill" />
+          <view wx:else class="strategy-cover-ph"></view>
+          <text class="strategy-chip" wx:if="{{item.tag}}">{{item.tag}}</text>
+        </view>
+        <text class="strategy-card-title">{{item.title}}</text>
+        <view class="strategy-card-foot">
+          <view class="strategy-author">
+            <text class="strategy-author-ic">👤</text>
+            <text class="strategy-author-name">{{item.authorName}}</text>
+          </view>
+          <view class="strategy-likes">
+            <text class="strategy-heart">♥</text>
+            <text>{{item.likeLabel}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="strategy-col">
+      <view
+        class="strategy-card"
+        wx:for="{{strategyRight}}"
+        wx:key="id"
+        bindtap="onCardTap"
+        data-id="{{item.id}}"
+      >
+        <view class="strategy-cover-wrap {{item.coverTall ? 'is-tall' : ''}}">
+          <image wx:if="{{item.cover}}" class="strategy-cover" src="{{item.cover}}" mode="aspectFill" />
+          <view wx:else class="strategy-cover-ph"></view>
+          <text class="strategy-chip" wx:if="{{item.tag}}">{{item.tag}}</text>
+        </view>
+        <text class="strategy-card-title">{{item.title}}</text>
+        <view class="strategy-card-foot">
+          <view class="strategy-author">
+            <text class="strategy-author-ic">👤</text>
+            <text class="strategy-author-name">{{item.authorName}}</text>
+          </view>
+          <view class="strategy-likes">
+            <text class="strategy-heart">♥</text>
+            <text>{{item.likeLabel}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{!loading}}" class="empty">暂无攻略，试试其他分类</view>
+
+  <view class="footer-hint">
+    <text wx:if="{{fetching && allItems.length}}">加载更多…</text>
+    <text wx:elif="{{noMore && allItems.length}}">已经到底啦</text>
+  </view>
+  <view class="bottom-spacer"></view>
+</scroll-view>

@@ -1,6 +1,8 @@
 package com.travel.service.controller.admin;
 
 import com.travel.service.admin.AdminConstants;
+import com.travel.service.controller.admin.payload.CommentReplyBody;
+import com.travel.service.controller.admin.payload.CommentStatusBody;
 import com.travel.service.entity.Comment;
 import com.travel.service.service.admin.AdminCommentService;
 import com.travel.service.vo.Result;
@@ -22,12 +24,14 @@ public class AdminCommentController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) Long scenicId,
+            @RequestParam(required = false) Long poiId,
+            @RequestParam(required = false) Long strategyId,
             @RequestParam(required = false) Long userId,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
             @RequestParam(required = false) String startTime,
             @RequestParam(required = false) String endTime) {
-        return Result.success(adminCommentService.page(page, size, scenicId, userId, keyword, status, startTime, endTime));
+        return Result.success(adminCommentService.page(page, size, scenicId, poiId, strategyId, userId, keyword, status, startTime, endTime));
     }
 
     @GetMapping("/{id}")
@@ -40,7 +44,7 @@ public class AdminCommentController {
     }
 
     @PostMapping("/{id}/reply")
-    public Result<String> replyPost(@PathVariable Long id, @RequestBody ReplyBody body,
+    public Result<String> replyPost(@PathVariable Long id, @RequestBody CommentReplyBody body,
                                     @RequestAttribute(AdminConstants.ADMIN_USER_ID) Long adminUserId,
                                     HttpServletRequest request) {
         try {
@@ -52,7 +56,7 @@ public class AdminCommentController {
     }
 
     @PutMapping("/{id}/reply")
-    public Result<String> replyPut(@PathVariable Long id, @RequestBody ReplyBody body,
+    public Result<String> replyPut(@PathVariable Long id, @RequestBody CommentReplyBody body,
                                    @RequestAttribute(AdminConstants.ADMIN_USER_ID) Long adminUserId,
                                    HttpServletRequest request) {
         try {
@@ -72,7 +76,7 @@ public class AdminCommentController {
     }
 
     @PatchMapping("/{id}/status")
-    public Result<String> patchStatus(@PathVariable Long id, @RequestBody StatusBody body,
+    public Result<String> patchStatus(@PathVariable Long id, @RequestBody CommentStatusBody body,
                                       @RequestAttribute(AdminConstants.ADMIN_USER_ID) Long adminUserId,
                                       HttpServletRequest request) {
         try {
@@ -95,39 +99,6 @@ public class AdminCommentController {
             return Result.success("ok");
         } catch (IllegalArgumentException e) {
             return Result.error(400, e.getMessage());
-        }
-    }
-
-    public static class ReplyBody {
-        private String content;
-
-        public String getContent() {
-            return content;
-        }
-
-        public void setContent(String content) {
-            this.content = content;
-        }
-    }
-
-    public static class StatusBody {
-        private Integer status;
-        private String hiddenReason;
-
-        public Integer getStatus() {
-            return status;
-        }
-
-        public void setStatus(Integer status) {
-            this.status = status;
-        }
-
-        public String getHiddenReason() {
-            return hiddenReason;
-        }
-
-        public void setHiddenReason(String hiddenReason) {
-            this.hiddenReason = hiddenReason;
         }
     }
 }

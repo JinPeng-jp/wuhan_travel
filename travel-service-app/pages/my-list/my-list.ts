@@ -2,6 +2,7 @@
 import api from '../../services/api';
 import { formatDisplayTime } from '../../utils/datetime';
 import { resolveMediaUrl } from '../../utils/media';
+import { buildMyListSections, type MyListSection } from '../../utils/myListSections';
 
 const STORAGE_WX_LOGIN = 'wxProfileLogin';
 
@@ -9,7 +10,8 @@ Page({
   data: {
     type: '',
     title: '',
-    list: [] as any[]
+    list: [] as any[],
+    sections: [] as MyListSection[],
   },
 
   onLoad(query: any) {
@@ -57,15 +59,19 @@ Page({
       }
 
       list = (list || []).map((item: any) => {
-        const base: any = item.avatar ? { ...item, avatar: resolveMediaUrl(item.avatar) } : { ...item }
-        base.displayCreateTime = formatDisplayTime(item.createTime)
+        const base: any = item.avatar ? { ...item, avatar: resolveMediaUrl(item.avatar) } : { ...item };
+        base.displayCreateTime = formatDisplayTime(item.createTime);
         if (type === 'comment' && item.officialReplyTime) {
-          base.displayOfficialReplyTime = formatDisplayTime(item.officialReplyTime)
+          base.displayOfficialReplyTime = formatDisplayTime(item.officialReplyTime);
         }
-        return base
-      })
-      
-      this.setData({ list });
+        const rawTitle = String(item.scenicName || item.name || '').trim();
+        base.displayTitle =
+          rawTitle || (type === 'comment' ? '评论' : '地点待补充');
+        return base;
+      });
+
+      const sections = buildMyListSections(list, type);
+      this.setData({ list, sections });
     } catch (err: any) {
       console.error('获取列表失败:', err);
       const is404 = err && (err.status === 404 || String(err).includes('404'));

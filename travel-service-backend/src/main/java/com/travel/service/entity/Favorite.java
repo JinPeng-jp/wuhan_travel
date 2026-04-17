@@ -12,4 +12,6 @@ public class Favorite {
     private LocalDateTime createTime;
     private String scenicName;
     private String location;
+    private String poiCategoryCode;
+    private String poiCategoryName;
 }

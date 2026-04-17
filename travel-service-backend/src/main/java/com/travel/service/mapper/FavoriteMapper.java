@@ -38,4 +38,8 @@ public interface FavoriteMapper {
     List<Favorite> selectPageByUserId(@Param("userId") long userId,
                                       @Param("offset") int offset,
                                       @Param("size") int size);
+
+    List<ScenicUserActionJoinRow> selectFavoriteUsersPageByPoiId(@Param("poiId") long poiId,
+                                                                 @Param("offset") int offset,
+                                                                 @Param("size") int size);
 }
