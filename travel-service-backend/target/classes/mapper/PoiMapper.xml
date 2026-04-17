@@ -44,7 +44,8 @@
 
     <select id="findCardListByCategoryCode" resultType="com.travel.service.vo.PoiCardVO">
         <include refid="PoiCardSelect"/>
-        WHERE c.code = #{code}
+        WHERE EXISTS (SELECT 1 FROM poi_spot_tag pst
+                        WHERE pst.poi_id = p.id AND UPPER(pst.tag_code) = UPPER(#{code}))
           AND p.status = 1
         ORDER BY p.sort_weight DESC, p.id ASC
     </select>

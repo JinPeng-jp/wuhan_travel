@@ -3,6 +3,7 @@ com\travel\service\controller\admin\AdminPoiCategoryController.class
 com\travel\service\bootstrap\AdminBootstrapRunner.class
 com\travel\service\entity\AdminAuditLog.class
 com\travel\service\entity\HomeHotPoi.class
+com\travel\service\service\admin\AdminStatisticsService.class
 com\travel\service\entity\PoiSpot.class
 com\travel\service\controller\UserController$FeedbackRequest.class
 com\travel\service\controller\admin\AdminScenicController$HotBody.class
@@ -21,6 +22,7 @@ com\travel\service\service\admin\impl\AdminBannerServiceImpl.class
 com\travel\service\vo\ActivityListItemVO.class
 com\travel\service\controller\admin\AdminPoiController$PoiHotBody.class
 com\travel\service\vo\admin\AdminUserStatsVO.class
+com\travel\service\bootstrap\PoiSpotTagSchemaRunner.class
 com\travel\service\service\impl\PoiServiceImpl.class
 com\travel\service\service\admin\AdminAuthService.class
 com\travel\service\service\StrategyService.class
@@ -39,6 +41,7 @@ com\travel\service\service\admin\AdminCommentService.class
 com\travel\service\service\impl\ActivityServiceImpl.class
 com\travel\service\controller\PoiController$PoiFavRequest.class
 com\travel\service\mapper\CommentOfficialReplyMapper.class
+com\travel\service\mapper\PoiSpotTagMapper.class
 com\travel\service\mapper\AdminUserMapper.class
 com\travel\service\entity\Strategy.class
 com\travel\service\mapper\MapConfigMapper.class
@@ -53,6 +56,7 @@ com\travel\service\controller\admin\AdminHomeHotPoiController$HotStatusBody.clas
 com\travel\service\entity\MapConfig.class
 com\travel\service\service\admin\AdminPoiService.class
 com\travel\service\controller\admin\AdminBannerController.class
+com\travel\service\controller\admin\AdminStatisticsController.class
 com\travel\service\service\admin\impl\AdminActivityServiceImpl.class
 com\travel\service\service\admin\impl\AdminPoiServiceImpl.class
 com\travel\service\service\admin\AdminAuditQueryService.class
@@ -99,6 +103,7 @@ com\travel\service\vo\admin\AdminUserDetailVO.class
 com\travel\service\controller\admin\AdminAuthController.class
 com\travel\service\service\admin\impl\AdminAuditQueryServiceImpl.class
 com\travel\service\controller\StrategyController.class
+com\travel\service\service\admin\impl\AdminStatisticsServiceImpl.class
 com\travel\service\controller\admin\AdminStrategyController$StrategyStatusBody.class
 com\travel\service\vo\admin\AdminUserRowVO.class
 com\travel\service\controller\admin\AdminCommentController.class
@@ -106,6 +111,7 @@ com\travel\service\controller\admin\AdminFeedbackController.class
 com\travel\service\service\admin\AdminUserService.class
 com\travel\service\vo\user\UserFeedbackDetailVo.class
 com\travel\service\service\admin\AdminAuditService.class
+com\travel\service\vo\ScenicStatRowVO.class
 com\travel\service\controller\admin\AdminActivityController$ActivityStatusBody.class
 com\travel\service\controller\admin\AdminActivityController.class
 com\travel\service\controller\admin\payload\CommentStatusBody.class

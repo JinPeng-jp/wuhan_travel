@@ -22,7 +22,10 @@
 
     <sql id="AdminPoiWhere">
         <where>
-            c.code = #{categoryCode}
+            <if test="tagCode != null and tagCode != ''">
+                AND EXISTS (SELECT 1 FROM poi_spot_tag pst
+                            WHERE pst.poi_id = p.id AND UPPER(pst.tag_code) = UPPER(#{tagCode}))
+            </if>
             <if test="keyword != null and keyword != ''">
                 AND (p.name LIKE CONCAT('%', #{keyword}, '%') OR p.location LIKE CONCAT('%', #{keyword}, '%'))
             </if>
@@ -44,11 +47,13 @@
         c.code AS categoryCode,
         c.name AS categoryName,
         (SELECT COUNT(1) FROM favorite f WHERE f.poi_id = p.id) AS favoriteCount,
-        (SELECT COUNT(1) FROM checkin ch WHERE ch.poi_id = p.id) AS checkinCount
+        (SELECT COUNT(1) FROM checkin ch WHERE ch.poi_id = p.id) AS checkinCount,
+        (SELECT GROUP_CONCAT(DISTINCT pst.tag_code ORDER BY pst.tag_code SEPARATOR ',')
+         FROM poi_spot_tag pst WHERE pst.poi_id = p.id) AS tagsJoined
         FROM poi_spot p
         INNER JOIN poi_category c ON c.id = p.category_id
         <include refid="AdminPoiWhere"/>
-        ORDER BY p.sort_weight DESC, p.id DESC
+        ORDER BY p.id ASC
         LIMIT #{size} OFFSET #{offset}
     </select>
 

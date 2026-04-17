@@ -2,7 +2,8 @@ import http, { unwrap } from './http'
 import type { ApiResult, PageResult, PoiSpot, ScenicActionUser } from '@/types/admin'
 
 export function poiPage(params: {
-  categoryCode: string
+  /** 按标签筛选；不传则全部地点 */
+  tagCode?: string
   page: number
   size: number
   keyword?: string

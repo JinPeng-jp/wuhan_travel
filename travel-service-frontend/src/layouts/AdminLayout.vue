@@ -28,17 +28,13 @@
               <el-icon><MapLocation /></el-icon>
               <span>玩转武汉</span>
             </template>
-            <el-menu-item index="/wuhan/scenic">
+            <el-menu-item index="/wuhan/locations">
               <el-icon><Location /></el-icon>
-              <span>特色景点</span>
-            </el-menu-item>
-            <el-menu-item v-for="c in poiCategories" :key="c.code" :index="`/wuhan/poi/${c.code}`">
-              <el-icon><Grid /></el-icon>
-              <span>{{ c.label }}</span>
+              <span>地点管理</span>
             </el-menu-item>
             <el-menu-item index="/wuhan/poi-categories">
-              <el-icon><Setting /></el-icon>
-              <span>品类设置</span>
+              <el-icon><CollectionTag /></el-icon>
+              <span>标签管理</span>
             </el-menu-item>
           </el-sub-menu>
 
@@ -79,14 +75,14 @@
             </el-menu-item>
           </el-sub-menu>
 
-          <el-sub-menu index="sub-ops">
+          <el-sub-menu index="sub-stats">
             <template #title>
-              <el-icon><Operation /></el-icon>
-              <span>运营</span>
+              <el-icon><DataAnalysis /></el-icon>
+              <span>统计信息</span>
             </template>
-            <el-menu-item index="/map-config">
-              <el-icon><Place /></el-icon>
-              <span>地图配置</span>
+            <el-menu-item index="/wuhan/stats/scenic">
+              <el-icon><Histogram /></el-icon>
+              <span>特色景点数据</span>
             </el-menu-item>
           </el-sub-menu>
 
@@ -158,7 +154,6 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   Odometer,
-  Location,
   Picture,
   User,
   Warning,
@@ -167,48 +162,36 @@ import {
   Expand,
   SwitchButton,
   MapLocation,
-  Grid,
-  Setting,
   Calendar,
   Tickets,
   Star,
   TrendCharts,
   Reading,
   Notebook,
-  Operation,
-  Place,
+  DataAnalysis,
+  Histogram,
   UserFilled,
+  Location,
+  CollectionTag,
 } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
+import { WUHAN_POI_CATEGORY_LABELS } from '@/constants/wuhanMiniAppLabels'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const collapsed = ref(false)
 
-const poiCategories = [
-  { code: 'HOTEL', label: '酒店' },
-  { code: 'FOOD', label: '美食' },
-  { code: 'LIBRARY', label: '图书馆' },
-  { code: 'MUSEUM', label: '博物馆' },
-  { code: 'PARK', label: '公园' },
-  { code: 'SHOP', label: '购物' },
-  { code: 'SHOW', label: '演出场馆' },
-] as const
-
 /** 与 `el-menu-item` 的 `index` 一致，用于高亮（含编辑子路径） */
 const routableIndices = computed(() => {
   const paths = new Set<string>(['/home'])
-  paths.add('/wuhan/scenic')
-  for (const c of poiCategories) {
-    paths.add(`/wuhan/poi/${c.code}`)
-  }
+  paths.add('/wuhan/locations')
   paths.add('/wuhan/poi-categories')
   paths.add('/activity')
   paths.add('/strategy')
   paths.add('/home-hot')
   paths.add('/banner')
-  paths.add('/map-config')
+  paths.add('/wuhan/stats/scenic')
   paths.add('/user')
   paths.add('/feedback')
   paths.add('/audit')
@@ -228,19 +211,31 @@ const activeMenu = computed(() => {
 const defaultOpenSubmenus = computed(() => {
   const p = route.path
   const open: string[] = []
-  if (p.startsWith('/wuhan')) open.push('sub-wuhan')
+  if (p.startsWith('/wuhan/stats')) open.push('sub-stats')
+  else if (p.startsWith('/wuhan')) open.push('sub-wuhan')
   if (p.startsWith('/activity')) open.push('sub-activity')
   if (p.startsWith('/home-hot') || p.startsWith('/banner')) open.push('sub-hot')
   if (p.startsWith('/strategy')) open.push('sub-strategy')
-  if (p.startsWith('/map-config')) open.push('sub-ops')
   if (p.startsWith('/user') || p.startsWith('/feedback') || p.startsWith('/audit')) open.push('sub-user')
   return open
 })
 
 const breadcrumbTail = computed(() => {
+  if (route.path === '/home' || route.path === '/') return ''
+  if (route.name === 'wuhan-locations') {
+    const t = route.query.tag
+    if (typeof t === 'string' && t.trim()) {
+      const code = t.trim().toUpperCase()
+      const label = WUHAN_POI_CATEGORY_LABELS[code] ?? code
+      return `地点管理 · ${label}`
+    }
+    return '地点管理'
+  }
+  if (route.name === 'wuhan-location-edit') {
+    return route.params.id === 'new' ? '新建地点' : '编辑地点'
+  }
   const m = [...route.matched].reverse().find((r) => r.meta?.title)
   if (!m?.meta?.title) return ''
-  if (route.path === '/home' || route.path === '/') return ''
   return String(m.meta.title)
 })
 

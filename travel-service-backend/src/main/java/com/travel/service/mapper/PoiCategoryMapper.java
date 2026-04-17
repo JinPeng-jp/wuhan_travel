@@ -14,4 +14,6 @@ public interface PoiCategoryMapper {
     PoiCategory findByCode(@Param("code") String code);
 
     int updateByCode(PoiCategory row);
+
+    int insert(PoiCategory row);
 }

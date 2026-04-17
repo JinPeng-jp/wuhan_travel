@@ -38,6 +38,7 @@
       </div>
 
       <el-table v-loading="loading" :data="rows" class="data-table" border stripe empty-text="暂无数据">
+        <el-table-column label="序号" type="index" :index="serialIndex" width="64" align="center" />
         <el-table-column prop="id" label="ID" width="72" align="center" />
         <el-table-column label="封面" width="120" align="center">
           <template #default="{ row }">
@@ -110,16 +111,11 @@ import { Plus, Search } from '@element-plus/icons-vue'
 import * as poiApi from '@/api/adminPoi'
 import type { PoiSpot, ScenicActionUser } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
+import { WUHAN_POI_CATEGORY_LABELS, WUHAN_SCENIC_TITLE } from '@/constants/wuhanMiniAppLabels'
 
 const LABELS: Record<string, string> = {
-  SCENIC: '特色景点(POI)',
-  HOTEL: '酒店民宿',
-  LIBRARY: '城市书房',
-  FOOD: '特色美食',
-  MUSEUM: '博物馆',
-  PARK: '城市公园',
-  SHOW: '演出场馆',
-  SHOP: '购物商圈',
+  SCENIC: WUHAN_SCENIC_TITLE,
+  ...WUHAN_POI_CATEGORY_LABELS,
 }
 
 const route = useRoute()
@@ -156,6 +152,11 @@ const userDlgTitle = computed(() => {
   if (userDlg.mode === 'checkin') return `打卡记录 — ${n}`
   return ''
 })
+
+/** 当前页展示序号（与数据库主键 ID 无关） */
+function serialIndex(i: number) {
+  return (page.value - 1) * size.value + i + 1
+}
 
 function coverThumb(row: PoiSpot) {
   const s = row.coverImages?.trim()
@@ -204,7 +205,7 @@ async function load() {
   loading.value = true
   try {
     const data = await poiApi.poiPage({
-      categoryCode: categoryCode.value,
+      tagCode: categoryCode.value || undefined,
       page: page.value,
       size: size.value,
       keyword: filters.keyword || undefined,
@@ -224,11 +225,11 @@ function reload() {
 }
 
 function goNew() {
-  router.push(`/wuhan/poi/${categoryCode.value}/edit/new`)
+  router.push({ path: '/wuhan/locations/edit/new', query: { tag: categoryCode.value } })
 }
 
 function goEdit(id: number) {
-  router.push(`/wuhan/poi/${categoryCode.value}/edit/${id}`)
+  router.push({ path: `/wuhan/locations/edit/${id}`, query: { tag: categoryCode.value } })
 }
 
 async function toggleStatus(row: PoiSpot) {

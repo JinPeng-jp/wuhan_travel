@@ -3,6 +3,8 @@ import api from '../../services/api';
 /** 武汉市区大致中心 GCJ-02（无定位权限或失败时兜底） */
 const DEFAULT_LAT = 30.5928;
 const DEFAULT_LNG = 114.3055;
+/** 超过此距离视为「不在武汉周边」，避免开发者工具/模拟定位把地图拉到国外 */
+const MAX_KM_FROM_WUHAN_FOR_USER_CENTER = 320;
 
 /** 与首页「玩转武汉」一致；热门精选单独一层（首页热门横滑） */
 const MAP_PIN_BASE = '/assets/images/map-pins/';
@@ -37,6 +39,51 @@ function parseCoord(lat: unknown, lng: unknown): { lat: number; lng: number } | 
   if (!Number.isFinite(la) || !Number.isFinite(lo)) return null;
   if (Math.abs(la) > 90 || Math.abs(lo) > 180) return null;
   return { lat: la, lng: lo };
+}
+
+/** 球面距离（km），用于判断模拟器/异常定位是否在武汉周边 */
+function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+/** 根据点位外包矩形估算中心与 scale（3–20，数值越大越近） */
+function centerAndScaleFromPoints(pts: { latitude: number; longitude: number }[]): {
+  latitude: number;
+  longitude: number;
+  scale: number;
+} | null {
+  if (!pts.length) return null;
+  let minLat = 90;
+  let maxLat = -90;
+  let minLng = 180;
+  let maxLng = -180;
+  for (const p of pts) {
+    minLat = Math.min(minLat, p.latitude);
+    maxLat = Math.max(maxLat, p.latitude);
+    minLng = Math.min(minLng, p.longitude);
+    maxLng = Math.max(maxLng, p.longitude);
+  }
+  const latitude = (minLat + maxLat) / 2;
+  const longitude = (minLng + maxLng) / 2;
+  const latSpan = Math.max(0.0008, maxLat - minLat);
+  const lngSpan = Math.max(0.0008, maxLng - minLng);
+  const span = Math.max(latSpan, lngSpan * 0.85);
+  let scale = 14;
+  if (span > 0.04) scale = 13;
+  if (span > 0.08) scale = 12;
+  if (span > 0.15) scale = 11;
+  if (span > 0.28) scale = 10;
+  if (span > 0.45) scale = 9;
+  if (span > 0.7) scale = 8;
+  return { latitude, longitude, scale: Math.min(16, Math.max(8, scale)) };
 }
 
 function buildScopeLine(activeLayer: string, legend: LegendItem[], totalCount: number): string {
@@ -84,17 +131,32 @@ Page({
       isHighAccuracy: true,
       highAccuracyExpireTime: 5000,
       success: (res) => {
-        this.setData({
-          latitude: res.latitude,
-          longitude: res.longitude,
-          scale: 13,
-          locationOk: true,
-          locationHint: '',
-        });
+        const d = distanceKm(res.latitude, res.longitude, DEFAULT_LAT, DEFAULT_LNG);
+        if (d > MAX_KM_FROM_WUHAN_FOR_USER_CENTER) {
+          this.setData({
+            latitude: DEFAULT_LAT,
+            longitude: DEFAULT_LNG,
+            scale: 11,
+            locationOk: false,
+            locationHint:
+              '当前定位不在武汉附近，已切换到武汉市区展示地标。若在开发者工具中，请在「模拟器 → 位置」改为武汉一带坐标。',
+          });
+        } else {
+          this.setData({
+            latitude: res.latitude,
+            longitude: res.longitude,
+            scale: 13,
+            locationOk: true,
+            locationHint: '',
+          });
+        }
         this.loadAllLayers();
       },
       fail: () => {
         this.setData({
+          latitude: DEFAULT_LAT,
+          longitude: DEFAULT_LNG,
+          scale: 11,
           locationOk: false,
           locationHint:
             '未获取到定位，已为您定位武汉市区。开启定位后可从当前位置浏览周边；开发者工具请在「模拟器-位置」选择坐标。',
@@ -219,6 +281,26 @@ Page({
     }
   },
 
+  /** 将视野缩放到包含所有点（延迟调用避免 map 未就绪时无效） */
+  scheduleIncludePoints(points: { latitude: number; longitude: number }[]) {
+    if (!points.length) return;
+    const run = (delay: number) => {
+      setTimeout(() => {
+        try {
+          const ctx = wx.createMapContext('mainMap', this);
+          ctx.includePoints({
+            points,
+            padding: [72, 72, 72, 220],
+          });
+        } catch (err) {
+          console.warn('includePoints', err);
+        }
+      }, delay);
+    };
+    run(80);
+    run(420);
+  },
+
   applyLayerFilter(opts?: { fit?: boolean; layer?: 'ALL' | LayerCode }) {
     const al = opts?.layer !== undefined ? opts.layer : this.data.activeLayer;
     const markers = this._sources
@@ -233,19 +315,15 @@ Page({
     if (opts?.layer !== undefined) {
       patch.activeLayer = opts.layer;
     }
+    const bounds = opts?.fit && includePoints.length ? centerAndScaleFromPoints(includePoints) : null;
+    if (bounds) {
+      patch.latitude = bounds.latitude;
+      patch.longitude = bounds.longitude;
+      patch.scale = bounds.scale;
+    }
     this.setData(patch, () => {
-      if (opts?.fit && markers.length) {
-        wx.nextTick(() => {
-          try {
-            const ctx = wx.createMapContext('mainMap', this);
-            ctx.includePoints({
-              points: includePoints,
-              padding: [56, 56, 56, 200],
-            });
-          } catch (err) {
-            console.warn('includePoints', err);
-          }
-        });
+      if (opts?.fit && includePoints.length) {
+        wx.nextTick(() => this.scheduleIncludePoints(includePoints));
       }
     });
   },
@@ -265,14 +343,13 @@ Page({
       longitude: m.longitude,
     }));
     if (!pts.length) return;
-    try {
-      const ctx = wx.createMapContext('mainMap', this);
-      ctx.includePoints({
-        points: pts,
-        padding: [48, 48, 48, 220],
+    const b = centerAndScaleFromPoints(pts);
+    if (b) {
+      this.setData({ latitude: b.latitude, longitude: b.longitude, scale: b.scale }, () => {
+        this.scheduleIncludePoints(pts);
       });
-    } catch (e) {
-      console.warn(e);
+    } else {
+      this.scheduleIncludePoints(pts);
     }
   },
 

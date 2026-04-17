@@ -1,6 +1,7 @@
 package com.travel.service.mapper;
 
 import com.travel.service.entity.ScenicSpot;
+import com.travel.service.vo.ScenicStatRowVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import java.util.List;
@@ -30,4 +31,7 @@ public interface ScenicSpotMapper {
     int updateById(ScenicSpot scenicSpot);
 
     int deleteById(@Param("id") Long id);
+
+    /** 管理端统计：各景点详情访问、收藏、打卡、评论 */
+    List<ScenicStatRowVO> selectAdminStatRows();
 }

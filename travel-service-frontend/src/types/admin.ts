@@ -78,9 +78,13 @@ export interface Comment {
 export interface PoiSpot {
   id?: number
   categoryId?: number
-  /** 新建时传品类 code，如 HOTEL */
+  /** 兼容旧字段；新建/保存以 tagCodes 为准 */
   categoryCode?: string
   categoryName?: string | null
+  /** 玩转武汉多标签（与小程序筛选用 code 一致） */
+  tagCodes?: string[]
+  /** 管理端列表逗号拼接 */
+  tagsJoined?: string | null
   name: string
   location: string
   shortAddress?: string | null
@@ -161,13 +165,18 @@ export interface HomeHotPoi {
   coverImage?: string | null
 }
 
-export interface MapConfig {
-  singleton?: number
-  cityName: string
-  centerLatitude: number
-  centerLongitude: number
-  defaultScale: number
-  updatedAt?: string | null
+/** 管理端：特色景点热度统计（与 scenic_spot / user_page_view 等联表） */
+export interface ScenicStatRow {
+  scenicId: number
+  name: string
+  shortAddress?: string | null
+  coverImages?: string | null
+  status?: number | null
+  poiId?: number | null
+  detailViews: number
+  favoriteCount: number
+  checkinCount: number
+  commentCount: number
 }
 
 export interface FeedbackMessage {

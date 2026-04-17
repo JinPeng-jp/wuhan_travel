@@ -4,6 +4,7 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 public class PoiSpot {
@@ -34,4 +35,10 @@ public class PoiSpot {
     private transient String categoryName;
     private transient Integer favoriteCount;
     private transient Integer checkinCount;
+
+    /** 管理端读写：玩转武汉标签（code 列表，与 poi_category.code 对应） */
+    private transient List<String> tagCodes;
+
+    /** 管理端列表：标签 code 逗号拼接 */
+    private transient String tagsJoined;
 }

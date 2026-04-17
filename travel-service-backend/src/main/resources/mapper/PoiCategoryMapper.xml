@@ -27,4 +27,9 @@
             status = #{status}
         WHERE UPPER(code) = UPPER(#{code})
     </update>
+
+    <insert id="insert" parameterType="com.travel.service.entity.PoiCategory" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO poi_category (code, name, icon_key, icon_url, map_icon_url, sort_order, status)
+        VALUES (#{code}, #{name}, #{iconKey}, #{iconUrl}, #{mapIconUrl}, #{sortOrder}, #{status})
+    </insert>
 </mapper>

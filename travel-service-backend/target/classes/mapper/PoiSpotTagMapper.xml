@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.PoiSpotTagMapper">
+
+    <delete id="deleteByPoiId">
+        DELETE FROM poi_spot_tag WHERE poi_id = #{poiId}
+    </delete>
+
+    <insert id="insert">
+        INSERT INTO poi_spot_tag (poi_id, tag_code) VALUES (#{poiId}, #{tagCode})
+    </insert>
+
+    <select id="selectTagCodesByPoiId" resultType="java.lang.String">
+        SELECT pst.tag_code
+        FROM poi_spot_tag pst
+        INNER JOIN poi_category c ON UPPER(c.code) = UPPER(pst.tag_code) AND c.status = 1
+        WHERE pst.poi_id = #{poiId}
+        ORDER BY c.sort_order DESC, pst.tag_code ASC
+    </select>
+</mapper>

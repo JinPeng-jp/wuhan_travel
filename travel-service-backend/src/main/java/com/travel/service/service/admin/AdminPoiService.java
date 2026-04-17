@@ -7,7 +7,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 public interface AdminPoiService {
 
-    PageResult<PoiSpot> page(int page, int size, String categoryCode, String keyword, Integer status, Integer isHot);
+    /** @param tagCode 可选；筛选拥有该标签的地点。为空则列出全部地点。 */
+    PageResult<PoiSpot> page(int page, int size, String tagCode, String keyword, Integer status, Integer isHot);
 
     PoiSpot getById(long id);
 

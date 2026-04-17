@@ -16,7 +16,7 @@
 
     <h2 class="section-title">快捷入口</h2>
     <div class="tiles">
-      <button v-for="item in entries" :key="item.path" type="button" class="tile" @click="$router.push(item.path)">
+      <button v-for="item in entries" :key="item.key" type="button" class="tile" @click="$router.push(item.to)">
         <div class="tile-icon" :class="item.tone">
           <el-icon :size="26"><component :is="item.icon" /></el-icon>
         </div>
@@ -35,7 +35,7 @@
             <span class="tip-head">操作建议</span>
           </template>
           <ul class="tip-list">
-            <li>景点与 POI 封面使用 OSS 地址；评论请在各资源详情页的「用户评论」Tab 中处理。</li>
+            <li>景点与玩转武汉地点封面使用 OSS 地址；评论请在各资源详情页的「用户评论」Tab 中处理。</li>
             <li>投诉反馈处理请填写<strong>公开答复</strong>，用户将在小程序端看到进度与内容。</li>
           </ul>
         </el-card>
@@ -64,9 +64,11 @@ import {
   Calendar,
   Reading,
   Star,
-  Place,
+  DataLine,
   Grid,
 } from '@element-plus/icons-vue'
+import type { Component } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -105,78 +107,95 @@ const timeLine = computed(() => {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`
 })
 
-const entries = [
+const entries: {
+  key: string
+  to: RouteLocationRaw
+  name: string
+  desc: string
+  icon: Component
+  tone: string
+}[] = [
   {
-    path: '/wuhan/scenic',
+    key: 'wuhan-scenic-tag',
+    to: { path: '/wuhan/locations', query: { tag: 'SCENIC' } },
     name: '特色景点',
-    desc: '维护景点资料、上下架、封面与评论',
+    desc: '与小程序一致：按「特色景点」标签筛选地点，在同一模块维护',
     icon: Location,
     tone: 'tone-blue',
   },
   {
-    path: '/wuhan/poi/HOTEL',
-    name: 'POI 点位',
-    desc: '按品类维护酒店、美食、场馆等点位',
+    key: 'wuhan-locations',
+    to: '/wuhan/locations',
+    name: '玩转武汉地点',
+    desc: '统一维护各类点位，用标签区分；小程序仍按原分类入口展示',
     icon: Grid,
     tone: 'tone-teal',
   },
   {
-    path: '/activity',
+    key: 'activity',
+    to: '/activity',
     name: '活动日历',
     desc: '活动时间、封面、场地与上下架',
     icon: Calendar,
     tone: 'tone-violet',
   },
   {
-    path: '/strategy',
+    key: 'strategy',
+    to: '/strategy',
     name: '精选攻略',
     desc: '攻略正文、封面、状态与评论',
     icon: Reading,
     tone: 'tone-indigo',
   },
   {
-    path: '/home-hot',
+    key: 'home-hot',
+    to: '/home-hot',
     name: '首页热门',
     desc: '首页推荐槽位与排序',
     icon: Star,
     tone: 'tone-amber',
   },
   {
-    path: '/map-config',
-    name: '地图配置',
-    desc: '小程序地图默认中心与缩放',
-    icon: Place,
-    tone: 'tone-slate',
+    key: 'stats-scenic',
+    to: '/wuhan/stats/scenic',
+    name: '统计信息',
+    desc: '特色景点访问量、收藏、打卡与评论汇总',
+    icon: DataLine,
+    tone: 'tone-cyan',
   },
   {
-    path: '/banner',
+    key: 'banner',
+    to: '/banner',
     name: '首页轮播',
     desc: '配置首页 Banner 与跳转',
     icon: Picture,
     tone: 'tone-rose',
   },
   {
-    path: '/user',
+    key: 'user',
+    to: '/user',
     name: '用户管理',
     desc: '查询用户、封禁与解封',
     icon: User,
     tone: 'tone-amber',
   },
   {
-    path: '/feedback',
+    key: 'feedback',
+    to: '/feedback',
     name: '投诉反馈',
     desc: '处理用户投诉与满意度闭环',
     icon: Warning,
     tone: 'tone-rose',
   },
   {
-    path: '/audit',
+    key: 'audit',
+    to: '/audit',
     name: '操作审计',
     desc: '查看管理员关键操作记录',
     icon: Document,
     tone: 'tone-slate',
   },
-] as const
+]
 </script>
 
 <style scoped>
@@ -327,6 +346,9 @@ const entries = [
 }
 .tone-slate {
   background: linear-gradient(145deg, #64748b, #334155);
+}
+.tone-cyan {
+  background: linear-gradient(145deg, #06b6d4, #0e7490);
 }
 
 .tile-body {

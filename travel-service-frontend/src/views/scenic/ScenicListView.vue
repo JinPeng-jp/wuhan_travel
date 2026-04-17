@@ -4,8 +4,8 @@
       <template #header>
         <div class="card-head">
           <div class="head-text">
-            <h2 class="title">景点管理</h2>
-            <p class="subtitle">维护小程序首页与详情展示的景点数据；封面在编辑页上传至 OSS。</p>
+            <h2 class="title">{{ listTitle }}</h2>
+            <p class="subtitle">与小程序「玩转武汉 — 特色景点」一致；封面在编辑页上传至 OSS。</p>
           </div>
           <el-button type="primary" @click="goNew">
             <el-icon class="btn-ic"><Plus /></el-icon>
@@ -46,6 +46,7 @@
         style="width: 100%"
         empty-text="暂无数据，可新建景点"
       >
+        <el-table-column label="序号" type="index" :index="serialIndex" width="64" align="center" />
         <el-table-column prop="id" label="ID" width="72" align="center" />
         <el-table-column label="封面" width="120" align="center">
           <template #default="{ row }">
@@ -144,8 +145,10 @@ import { ElMessageBox } from 'element-plus'
 import { Plus, Search } from '@element-plus/icons-vue'
 import * as scenicApi from '@/api/adminScenic'
 import type { ScenicActionUser, ScenicSpot } from '@/types/admin'
+import { WUHAN_SCENIC_TITLE } from '@/constants/wuhanMiniAppLabels'
 
 const router = useRouter()
+const listTitle = WUHAN_SCENIC_TITLE
 const loading = ref(false)
 const rows = ref<ScenicSpot[]>([])
 const total = ref(0)
@@ -176,6 +179,10 @@ const userDlgTitle = computed(() => {
   if (userDlg.mode === 'checkin') return `打卡记录 — ${n}`
   return ''
 })
+
+function serialIndex(i: number) {
+  return (page.value - 1) * size.value + i + 1
+}
 
 function coverThumb(row: ScenicSpot) {
   const s = row.coverImages?.trim()

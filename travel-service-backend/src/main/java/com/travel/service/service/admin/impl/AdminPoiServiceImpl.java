@@ -1,10 +1,13 @@
 package com.travel.service.service.admin.impl;
 
+import com.travel.service.entity.PoiCategory;
 import com.travel.service.entity.PoiSpot;
 import com.travel.service.mapper.CheckinMapper;
 import com.travel.service.mapper.CommentMapper;
 import com.travel.service.mapper.FavoriteMapper;
+import com.travel.service.mapper.PoiCategoryMapper;
 import com.travel.service.mapper.PoiSpotMapper;
+import com.travel.service.mapper.PoiSpotTagMapper;
 import com.travel.service.service.admin.AdminAuditService;
 import com.travel.service.service.admin.AdminPoiService;
 import com.travel.service.service.storage.AliyunOssStorageService;
@@ -19,7 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,6 +33,12 @@ public class AdminPoiServiceImpl implements AdminPoiService {
 
     @Autowired
     private PoiSpotMapper poiSpotMapper;
+
+    @Autowired
+    private PoiSpotTagMapper poiSpotTagMapper;
+
+    @Autowired
+    private PoiCategoryMapper poiCategoryMapper;
 
     @Autowired
     private FavoriteMapper favoriteMapper;
@@ -45,15 +56,15 @@ public class AdminPoiServiceImpl implements AdminPoiService {
     private AdminAuditService adminAuditService;
 
     @Override
-    public PageResult<PoiSpot> page(int page, int size, String categoryCode, String keyword, Integer status, Integer isHot) {
-        String code = normalizeCategoryCode(categoryCode);
+    public PageResult<PoiSpot> page(int page, int size, String tagCode, String keyword, Integer status, Integer isHot) {
+        String tag = tagCode != null && !tagCode.isBlank() ? tagCode.trim().toUpperCase() : null;
         int p = Math.max(page, 1);
         int s = Math.min(Math.max(size, 1), 100);
         int offset = (p - 1) * s;
         String kw = keyword != null && !keyword.isBlank() ? keyword.trim() : null;
-        long total = poiSpotMapper.countPageAdmin(code, kw, status, isHot);
-        List<PoiSpot> records = total == 0 ? Collections.emptyList()
-                : poiSpotMapper.selectPageAdmin(code, kw, status, isHot, offset, s);
+        long total = poiSpotMapper.countPageAdmin(tag, kw, status, isHot);
+        List<PoiSpot> records = total == 0 ? List.of()
+                : poiSpotMapper.selectPageAdmin(tag, kw, status, isHot, offset, s);
         PageResult<PoiSpot> pr = new PageResult<>();
         pr.setRecords(records);
         pr.setTotal(total);
@@ -62,13 +73,18 @@ public class AdminPoiServiceImpl implements AdminPoiService {
 
     @Override
     public PoiSpot getById(long id) {
-        return poiSpotMapper.findByIdForAdmin(id);
+        PoiSpot p = poiSpotMapper.findByIdForAdmin(id);
+        if (p != null) {
+            p.setTagCodes(poiSpotTagMapper.selectTagCodesByPoiId(id));
+        }
+        return p;
     }
 
     @Override
     @Transactional
     public PoiSpot create(PoiSpot body, long adminUserId) {
-        Long catId = resolveCategoryId(body.getCategoryCode());
+        List<String> tags = resolveTagCodesForWrite(body, true);
+        Long catId = pickPrimaryCategoryId(tags);
         validateRequired(body, catId);
         body.setCategoryId(catId);
         if (body.getIsHot() == null) {
@@ -83,8 +99,9 @@ public class AdminPoiServiceImpl implements AdminPoiService {
         body.setUpdatedAt(LocalDateTime.now());
         body.setUpdatedBy(adminUserId);
         poiSpotMapper.insert(body);
+        replaceTags(body.getId(), tags);
         adminAuditService.log(adminUserId, "POI_CREATE", "poi", body.getId(), "{}", null);
-        return poiSpotMapper.findByIdForAdmin(body.getId());
+        return getById(body.getId());
     }
 
     @Override
@@ -94,9 +111,13 @@ public class AdminPoiServiceImpl implements AdminPoiService {
         if (existing == null) {
             throw new IllegalArgumentException("POI 不存在");
         }
-        Long catId = body.getCategoryCode() != null && !body.getCategoryCode().isBlank()
-                ? resolveCategoryId(body.getCategoryCode())
-                : existing.getCategoryId();
+        List<String> tags = body.getTagCodes() != null && !body.getTagCodes().isEmpty()
+                ? normalizeTagCodes(body.getTagCodes())
+                : poiSpotTagMapper.selectTagCodesByPoiId(id);
+        if (tags.isEmpty()) {
+            throw new IllegalArgumentException("至少选择一个标签");
+        }
+        Long catId = pickPrimaryCategoryId(tags);
         validateRequired(body, catId);
         body.setId(id);
         body.setCategoryId(catId);
@@ -143,8 +164,9 @@ public class AdminPoiServiceImpl implements AdminPoiService {
         body.setUpdatedAt(LocalDateTime.now());
         body.setUpdatedBy(adminUserId);
         poiSpotMapper.updateById(body);
+        replaceTags(id, tags);
         adminAuditService.log(adminUserId, "POI_UPDATE", "poi", id, "{}", null);
-        return poiSpotMapper.findByIdForAdmin(id);
+        return getById(id);
     }
 
     @Override
@@ -213,7 +235,7 @@ public class AdminPoiServiceImpl implements AdminPoiService {
         existing.setUpdatedBy(adminUserId);
         poiSpotMapper.updateById(existing);
         adminAuditService.log(adminUserId, "POI_IMAGE_UPLOAD", "poi", id, "{\"slot\":" + slot + "}", null);
-        return poiSpotMapper.findByIdForAdmin(id);
+        return getById(id);
     }
 
     @Override
@@ -238,7 +260,7 @@ public class AdminPoiServiceImpl implements AdminPoiService {
         int s = Math.min(Math.max(size, 1), 100);
         int offset = (p - 1) * s;
         long total = favoriteMapper.countByPoiId(poiId);
-        List<ScenicUserActionJoinRow> rows = total == 0 ? Collections.emptyList()
+        List<ScenicUserActionJoinRow> rows = total == 0 ? List.of()
                 : favoriteMapper.selectFavoriteUsersPageByPoiId(poiId, offset, s);
         return toUserPage(total, rows);
     }
@@ -250,7 +272,7 @@ public class AdminPoiServiceImpl implements AdminPoiService {
         int s = Math.min(Math.max(size, 1), 100);
         int offset = (p - 1) * s;
         long total = checkinMapper.countByPoiId(poiId);
-        List<ScenicUserActionJoinRow> rows = total == 0 ? Collections.emptyList()
+        List<ScenicUserActionJoinRow> rows = total == 0 ? List.of()
                 : checkinMapper.selectCheckinUsersPageByPoiId(poiId, offset, s);
         return toUserPage(total, rows);
     }
@@ -278,19 +300,60 @@ public class AdminPoiServiceImpl implements AdminPoiService {
         return v;
     }
 
-    private static String normalizeCategoryCode(String categoryCode) {
-        if (categoryCode == null || categoryCode.isBlank()) {
-            throw new IllegalArgumentException("缺少 categoryCode");
+    private List<String> resolveTagCodesForWrite(PoiSpot body, boolean creating) {
+        List<String> raw = body.getTagCodes();
+        if (raw == null || raw.isEmpty()) {
+            if (body.getCategoryCode() != null && !body.getCategoryCode().isBlank()) {
+                raw = List.of(body.getCategoryCode());
+            }
         }
-        return categoryCode.trim().toUpperCase();
+        if (raw == null || raw.isEmpty()) {
+            throw new IllegalArgumentException(creating ? "请至少选择一个标签（tagCodes）" : "缺少标签");
+        }
+        return normalizeTagCodes(raw);
     }
 
-    private Long resolveCategoryId(String categoryCode) {
-        Long id = poiSpotMapper.findCategoryIdByCode(normalizeCategoryCode(categoryCode));
-        if (id == null) {
-            throw new IllegalArgumentException("未知品类：" + categoryCode);
+    private static List<String> normalizeTagCodes(List<String> raw) {
+        LinkedHashSet<String> set = new LinkedHashSet<>();
+        for (String t : raw) {
+            if (t == null || t.isBlank()) {
+                continue;
+            }
+            String c = t.trim().toUpperCase();
+            if (!c.matches("[A-Z][A-Z0-9_]{1,31}")) {
+                throw new IllegalArgumentException("非法标签代码：" + t);
+            }
+            set.add(c);
         }
-        return id;
+        if (set.isEmpty()) {
+            throw new IllegalArgumentException("至少保留一个有效标签");
+        }
+        return new ArrayList<>(set);
+    }
+
+    private Long pickPrimaryCategoryId(List<String> tagCodes) {
+        List<PoiCategory> cats = new ArrayList<>();
+        for (String code : tagCodes) {
+            PoiCategory pc = poiCategoryMapper.findByCode(code);
+            if (pc == null) {
+                throw new IllegalArgumentException("未知标签：" + code);
+            }
+            if (pc.getStatus() != null && pc.getStatus() == 0) {
+                throw new IllegalArgumentException("标签已停用：" + code);
+            }
+            cats.add(pc);
+        }
+        return cats.stream()
+                .max(Comparator.comparingInt(c -> c.getSortOrder() == null ? 0 : c.getSortOrder()))
+                .map(PoiCategory::getId)
+                .orElseThrow(() -> new IllegalArgumentException("无法解析主展示分类"));
+    }
+
+    private void replaceTags(long poiId, List<String> tagCodes) {
+        poiSpotTagMapper.deleteByPoiId(poiId);
+        for (String code : tagCodes) {
+            poiSpotTagMapper.insert(poiId, code);
+        }
     }
 
     private static void validateRequired(PoiSpot spot, Long categoryId) {

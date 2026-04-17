@@ -109,5 +109,45 @@
             #{id}
         </foreach>
     </select>
+
+    <select id="selectAdminStatRows" resultType="com.travel.service.vo.ScenicStatRowVO">
+        SELECT s.id AS scenicId,
+               s.name,
+               s.short_address AS shortAddress,
+               s.cover_images AS coverImages,
+               s.status,
+               p.id AS poiId,
+               IFNULL(vw.cnt, 0) AS detailViews,
+               IFNULL(fv.cnt, 0) AS favoriteCount,
+               IFNULL(ck.cnt, 0) AS checkinCount,
+               IFNULL(cm.cnt, 0) AS commentCount
+        FROM scenic_spot s
+        LEFT JOIN poi_spot p ON p.legacy_scenic_id = s.id
+        LEFT JOIN (
+            SELECT target_id, COUNT(*) AS cnt
+            FROM user_page_view
+            WHERE target_type = 'POI'
+            GROUP BY target_id
+        ) vw ON vw.target_id = p.id
+        LEFT JOIN (
+            SELECT scenic_id, COUNT(*) AS cnt
+            FROM favorite
+            WHERE scenic_id IS NOT NULL
+            GROUP BY scenic_id
+        ) fv ON fv.scenic_id = s.id
+        LEFT JOIN (
+            SELECT scenic_id, COUNT(*) AS cnt
+            FROM checkin
+            WHERE scenic_id IS NOT NULL
+            GROUP BY scenic_id
+        ) ck ON ck.scenic_id = s.id
+        LEFT JOIN (
+            SELECT scenic_id, COUNT(*) AS cnt
+            FROM comment
+            WHERE scenic_id IS NOT NULL AND status != 3
+            GROUP BY scenic_id
+        ) cm ON cm.scenic_id = s.id
+        ORDER BY detailViews DESC, favoriteCount DESC, s.sort_weight DESC, s.id ASC
+    </select>
     
 </mapper>

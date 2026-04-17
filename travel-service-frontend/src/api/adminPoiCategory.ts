@@ -12,3 +12,7 @@ export function poiCategoryDetail(code: string) {
 export function poiCategoryUpdate(code: string, body: Partial<PoiCategory>) {
   return unwrap(http.put<ApiResult<string>>(`/admin/poi-category/${code}`, body))
 }
+
+export function poiCategoryCreate(body: PoiCategory) {
+  return unwrap(http.post<ApiResult<PoiCategory>>('/admin/poi-category', body))
+}

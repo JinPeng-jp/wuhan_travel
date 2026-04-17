@@ -33,14 +33,16 @@ public class AdminPoiController {
 
     @GetMapping("/page")
     public Result<PageResult<PoiSpot>> page(
-            @RequestParam String categoryCode,
+            @RequestParam(required = false) String tagCode,
+            @RequestParam(required = false) String categoryCode,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
             @RequestParam(required = false) Integer isHot) {
         try {
-            return Result.success(adminPoiService.page(page, size, categoryCode, keyword, status, isHot));
+            String tag = tagCode != null && !tagCode.isBlank() ? tagCode : categoryCode;
+            return Result.success(adminPoiService.page(page, size, tag, keyword, status, isHot));
         } catch (IllegalArgumentException e) {
             return Result.error(400, e.getMessage());
         }

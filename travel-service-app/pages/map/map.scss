@@ -1,7 +1,9 @@
 page {
-  height: 100vh;
+  height: 100%;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   background: #0f172a;
 }
 
@@ -9,6 +11,10 @@ page {
   flex: 1;
   position: relative;
   min-height: 0;
+  /* flex:1 + height:0 让自定义导航 + TabBar 场景下子元素正确获得剩余高度，避免 map 高度塌陷 */
+  height: 0;
+  width: 100%;
+  overflow: hidden;
   background: #e2e8f0;
 }
 

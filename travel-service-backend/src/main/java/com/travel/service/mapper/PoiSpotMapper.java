@@ -11,17 +11,17 @@ public interface PoiSpotMapper {
 
     PoiSpot findByIdForAdmin(@Param("id") long id);
 
-    long countPageAdmin(@Param("categoryCode") String categoryCode,
+    long countPageAdmin(@Param("tagCode") String tagCode,
                         @Param("keyword") String keyword,
                         @Param("status") Integer status,
                         @Param("isHot") Integer isHot);
 
-    List<PoiSpot> selectPageAdmin(@Param("categoryCode") String categoryCode,
-                                 @Param("keyword") String keyword,
-                                 @Param("status") Integer status,
-                                 @Param("isHot") Integer isHot,
-                                 @Param("offset") int offset,
-                                 @Param("size") int size);
+    List<PoiSpot> selectPageAdmin(@Param("tagCode") String tagCode,
+                                   @Param("keyword") String keyword,
+                                   @Param("status") Integer status,
+                                   @Param("isHot") Integer isHot,
+                                   @Param("offset") int offset,
+                                   @Param("size") int size);
 
     Long findCategoryIdByCode(@Param("code") String code);
 
