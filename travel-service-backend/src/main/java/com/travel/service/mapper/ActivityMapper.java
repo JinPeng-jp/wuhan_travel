@@ -14,9 +14,8 @@ public interface ActivityMapper {
 
     Activity findByIdForAdmin(@Param("id") Long id);
 
-    List<Activity> findUpcoming(@Param("fromDate") LocalDate fromDate, @Param("limit") int limit);
-
-    List<Activity> findBetweenDates(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+    /** 上架活动：用于按自然月展开「每周几」或兼容旧 event_date */
+    List<Activity> findListedForCalendar();
 
     long countPageAdmin(@Param("keyword") String keyword,
                         @Param("status") Integer status,

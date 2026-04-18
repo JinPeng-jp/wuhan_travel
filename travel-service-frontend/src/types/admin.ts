@@ -125,6 +125,8 @@ export interface Activity {
   venueName?: string | null
   venuePoiId?: number | null
   eventDate?: string | null
+  /** 1=周一 … 7=周日 */
+  cycleWeekday?: number | null
   startAt?: string | null
   endAt?: string | null
   description?: string | null

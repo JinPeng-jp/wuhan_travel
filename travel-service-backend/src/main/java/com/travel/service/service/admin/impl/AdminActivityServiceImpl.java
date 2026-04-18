@@ -105,5 +105,9 @@ public class AdminActivityServiceImpl implements AdminActivityService {
         if (a.getTitle() == null || a.getTitle().isBlank()) {
             throw new IllegalArgumentException("标题不能为空");
         }
+        Integer wd = a.getCycleWeekday();
+        if (wd == null || wd < 1 || wd > 7) {
+            throw new IllegalArgumentException("请选择举办星期（周一 至 周日）");
+        }
     }
 }

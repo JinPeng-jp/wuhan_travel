@@ -31,8 +31,12 @@ Page({
       const lat = d?.latitude != null ? Number(d.latitude) : NaN;
       const lng = d?.longitude != null ? Number(d.longitude) : NaN;
       const hasMap = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) > 1e-6 && Math.abs(lng) > 1e-6;
+      const merged = {
+        ...d,
+        recurrenceLabel: d?.recurrenceLabel || d?.recurrence_label || '',
+      };
       this.setData({
-        detail: d,
+        detail: merged,
         cover: resolveMediaUrl(d?.coverImage || d?.cover_image),
         weekLabel: weekLabelCn(d?.eventDate),
         hasMap,

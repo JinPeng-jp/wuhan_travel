@@ -10,6 +10,7 @@
                a.venue_name        AS venueName,
                a.venue_poi_id      AS venuePoiId,
                a.event_date        AS eventDate,
+               a.cycle_weekday     AS cycleWeekday,
                a.start_at          AS startAt,
                a.end_at            AS endAt,
                a.description,
@@ -58,14 +59,14 @@
     <select id="selectPageAdmin" resultType="com.travel.service.entity.Activity">
         <include refid="ActivitySelect"/>
         <include refid="AdminActivityWhere"/>
-        ORDER BY COALESCE(a.event_date, DATE(a.start_at), a.create_time) DESC, a.sort_weight DESC, a.id DESC
+        ORDER BY a.sort_weight DESC, a.id DESC
         LIMIT #{size} OFFSET #{offset}
     </select>
 
     <insert id="insert" parameterType="com.travel.service.entity.Activity" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO `activity` (title, tag, cover_image, venue_name, venue_poi_id, event_date, start_at, end_at,
+        INSERT INTO `activity` (title, tag, cover_image, venue_name, venue_poi_id, event_date, cycle_weekday, start_at, end_at,
                               description, fee_hint, organizer, traffic_tip, status, sort_weight)
-        VALUES (#{title}, #{tag}, #{coverImage}, #{venueName}, #{venuePoiId}, #{eventDate}, #{startAt}, #{endAt},
+        VALUES (#{title}, #{tag}, #{coverImage}, #{venueName}, #{venuePoiId}, #{eventDate}, #{cycleWeekday}, #{startAt}, #{endAt},
                 #{description}, #{feeHint}, #{organizer}, #{trafficTip}, #{status}, #{sortWeight})
     </insert>
 
@@ -77,6 +78,7 @@
             venue_name = #{venueName},
             venue_poi_id = #{venuePoiId},
             event_date = #{eventDate},
+            cycle_weekday = #{cycleWeekday},
             start_at = #{startAt},
             end_at = #{endAt},
             description = #{description},
@@ -88,25 +90,12 @@
         WHERE id = #{id}
     </update>
 
-    <select id="findUpcoming" resultType="com.travel.service.entity.Activity">
+    <select id="findListedForCalendar" resultType="com.travel.service.entity.Activity">
         <include refid="ActivitySelect"/>
         WHERE a.status = 1
-          AND COALESCE(a.event_date, DATE(a.start_at)) IS NOT NULL
-          AND COALESCE(a.event_date, DATE(a.start_at)) &gt;= #{fromDate}
-        ORDER BY COALESCE(a.event_date, DATE(a.start_at), CAST('2099-12-31' AS DATE)) ASC,
-                 a.start_at ASC,
-                 a.sort_weight DESC,
-                 a.id ASC
-        LIMIT #{limit}
-    </select>
-
-    <select id="findBetweenDates" resultType="com.travel.service.entity.Activity">
-        <include refid="ActivitySelect"/>
-        WHERE a.status = 1
-          AND COALESCE(a.event_date, DATE(a.start_at)) BETWEEN #{fromDate} AND #{toDate}
-        ORDER BY COALESCE(a.event_date, DATE(a.start_at)) ASC,
-                 a.start_at ASC,
-                 a.sort_weight DESC,
-                 a.id ASC
+          AND (a.cycle_weekday IS NOT NULL
+            OR a.event_date IS NOT NULL
+            OR a.start_at IS NOT NULL)
+        ORDER BY a.sort_weight DESC, a.id ASC
     </select>
 </mapper>

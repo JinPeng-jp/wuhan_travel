@@ -30,7 +30,9 @@
       <el-table v-loading="loading" :data="rows" border stripe>
         <el-table-column prop="id" label="ID" width="70" align="center" />
         <el-table-column prop="title" label="标题" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="eventDate" label="活动日" width="120" />
+        <el-table-column label="举办星期" width="108" align="center">
+          <template #default="{ row }">{{ weekdayCol(row) }}</template>
+        </el-table-column>
         <el-table-column prop="venueName" label="场地" min-width="120" show-overflow-tooltip />
         <el-table-column label="状态" width="80" align="center">
           <template #default="{ row }">
@@ -93,6 +95,15 @@ async function load() {
 function reload() {
   page.value = 1
   load()
+}
+
+const WD = ['一', '二', '三', '四', '五', '六', '日']
+
+function weekdayCol(row: Activity) {
+  const w = row.cycleWeekday
+  if (w != null && w >= 1 && w <= 7) return `每周${WD[w - 1]}`
+  if (row.eventDate) return row.eventDate
+  return '—'
 }
 
 async function toggle(row: Activity) {

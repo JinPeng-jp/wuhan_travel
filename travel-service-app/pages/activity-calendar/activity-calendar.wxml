@@ -35,7 +35,7 @@
             class="act-card"
             wx:for="{{g.items}}"
             wx:for-item="it"
-            wx:key="id"
+            wx:key="_rowKey"
             bindtap="onTapItem"
             data-id="{{it.id}}">
             <image class="act-cover" src="{{it.coverImage}}" mode="aspectFill" wx:if="{{it.coverImage}}" />

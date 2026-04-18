@@ -14,8 +14,12 @@ public class ActivityListItemVO {
     private String tag;
     private String coverImage;
     private String venueName;
-    /** yyyy-MM-dd，主排序日 */
+    /** yyyy-MM-dd；日历展开时为具体出现日，详情无展开时可为空 */
     private String eventDate;
+    /** 1=周一 … 7=周日 */
+    private Integer cycleWeekday;
+    /** 如「每周三」；仅详情/无具体 occurrence 时使用 */
+    private String recurrenceLabel;
     /** HH:mm 或空 */
     private String startTime;
     private String endTime;

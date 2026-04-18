@@ -16,8 +16,8 @@
       <text class="title">{{detail.title}}</text>
       <view class="meta-grid">
         <view class="meta-cell">
-          <text class="meta-label">日期</text>
-          <text class="meta-val">{{detail.eventDate}} {{weekLabel}}</text>
+          <text class="meta-label">{{detail.recurrenceLabel ? '举办' : '日期'}}</text>
+          <text class="meta-val">{{detail.recurrenceLabel || (detail.eventDate + ' ' + weekLabel)}}</text>
         </view>
         <view class="meta-cell">
           <text class="meta-label">时间</text>

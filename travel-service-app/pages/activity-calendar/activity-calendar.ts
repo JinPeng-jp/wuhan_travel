@@ -38,6 +38,7 @@ Page({
         ...a,
         coverImage: resolveMediaUrl(a.coverImage || a.cover_image),
         weekLabel: weekLabelCn(a.eventDate),
+        _rowKey: `${a.eventDate || ''}_${a.id}`,
       }));
       const groups = groupActivitiesByDate(list);
       this.setData({ groups, empty: !groups.length, loading: false });
