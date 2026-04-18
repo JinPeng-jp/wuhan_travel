@@ -1,16 +1,14 @@
 <template>
   <div class="loc-page">
-    <section class="hero">
-      <div class="hero-text">
-        <p class="hero-kicker">玩转武汉</p>
-        <h1 class="hero-title">地点管理</h1>
-        <p class="hero-desc">酒店、美食、书房、景点等统一维护；通过<strong>标签</strong>归类。</p>
-      </div>
-      <el-button type="primary" size="large" class="hero-btn" @click="goNew">
-        <el-icon><Plus /></el-icon>
-        新建地点
-      </el-button>
-    </section>
+    <AdminPageHero label="玩转武汉" title="地点管理">
+      <template #description>酒店、美食、书房、景点等统一维护；通过<strong>标签</strong>归类。</template>
+      <template #end>
+        <el-button type="primary" size="large" @click="goNew">
+          <el-icon><Plus /></el-icon>
+          新建地点
+        </el-button>
+      </template>
+    </AdminPageHero>
 
     <el-card class="panel" shadow="hover">
       <div class="filter-bar">
@@ -152,6 +150,7 @@ import * as catApi from '@/api/adminPoiCategory'
 import type { PoiSpot, PoiCategory, ScenicActionUser } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
 import { WUHAN_POI_CATEGORY_LABELS, WUHAN_POI_CATEGORY_ORDER } from '@/constants/wuhanMiniAppLabels'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -354,53 +353,6 @@ onMounted(async () => {
   max-width: 1120px;
   margin: 0 auto;
   padding: 4px 4px 36px;
-}
-
-.hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 20px;
-  padding: 24px 26px;
-  border-radius: 18px;
-  background: linear-gradient(125deg, #0f172a 0%, #1e3a5f 45%, #134e4a 100%);
-  color: #f8fafc;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
-}
-
-.hero-text {
-  flex: 1;
-  min-width: 220px;
-}
-
-.hero-kicker {
-  margin: 0 0 8px;
-  font-size: 12px;
-  letter-spacing: 0.35em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-
-.hero-title {
-  margin: 0 0 10px;
-  font-size: 26px;
-  font-weight: 700;
-}
-
-.hero-desc {
-  margin: 0;
-  max-width: 640px;
-  font-size: 14px;
-  line-height: 1.65;
-  opacity: 0.9;
-}
-
-.hero-btn {
-  border-radius: 12px;
-  padding: 12px 22px;
-  font-weight: 600;
 }
 
 .panel {

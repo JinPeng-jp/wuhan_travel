@@ -1,15 +1,8 @@
 <template>
   <div class="user-list-page">
-    <el-card class="main-card" shadow="hover">
-      <template #header>
-        <div class="card-head">
-          <div class="head-text">
-            <h2 class="title">用户管理</h2>
-            <p class="subtitle">按关键词搜索小程序用户，查看详情、封禁与解封。</p>
-          </div>
-        </div>
-      </template>
+    <AdminPageHero label="用户与风控" title="用户管理" description="按关键词搜索小程序用户，查看详情、封禁与解封。" />
 
+    <el-card class="main-card" shadow="hover">
       <div class="filter-panel">
         <el-form :inline="true" class="filters" @submit.prevent>
           <el-form-item label="关键词">
@@ -64,6 +57,7 @@ import { Search } from '@element-plus/icons-vue'
 import * as api from '@/api/adminUser'
 import type { AdminUserRow } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 const loading = ref(false)
 const rows = ref<AdminUserRow[]>([])
@@ -103,34 +97,8 @@ onMounted(() => load())
 }
 
 .main-card {
-  border-radius: 12px;
   border: none;
   overflow: hidden;
-}
-
-.card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.head-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.title {
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.subtitle {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: #909399;
 }
 
 .filter-panel {

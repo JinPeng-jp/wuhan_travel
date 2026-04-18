@@ -1,18 +1,13 @@
 <template>
   <div class="audit-page">
-    <el-card class="main-card" shadow="hover">
-      <template #header>
-        <div class="card-head">
-          <div class="head-text">
-            <h2 class="title">操作审计</h2>
-            <p class="subtitle">
-              记录管理员关键操作，便于排查与合规追溯。动作与资源类型已做中文说明；悬停动作标签可看原始编码。
-              <strong>资源编号</strong>为对应业务库表的主键（如投诉反馈即 feedback.id），用于在后台对应功能中定位同一条记录。
-            </p>
-          </div>
-        </div>
+    <AdminPageHero label="用户与风控" title="操作审计">
+      <template #description>
+        记录管理员关键操作，便于排查与合规追溯。动作与资源类型已做中文说明；悬停动作标签可看原始编码。
+        <strong>资源编号</strong>为对应业务库表的主键（如投诉反馈即 feedback.id），用于在后台对应功能中定位同一条记录。
       </template>
+    </AdminPageHero>
 
+    <el-card class="main-card" shadow="hover">
       <div class="filter-panel">
         <el-form :inline="true" class="filters" @submit.prevent>
           <el-form-item label="管理员 ID">
@@ -142,6 +137,7 @@ import {
   formatAuditDetailJson,
   isAuditDetailEmpty,
 } from '@/utils/auditDisplay'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 const loading = ref(false)
 const rows = ref<AdminAuditLog[]>([])
@@ -223,34 +219,8 @@ onMounted(() => load())
 }
 
 .main-card {
-  border-radius: 12px;
   border: none;
   overflow: hidden;
-}
-
-.card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.head-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.title {
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.subtitle {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: #909399;
 }
 
 .filter-panel {

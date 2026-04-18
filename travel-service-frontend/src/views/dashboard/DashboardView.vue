@@ -1,18 +1,13 @@
 <template>
   <div class="dash-page">
-    <section class="hero">
-      <div class="hero-text">
-        <p class="hero-kicker">{{ greeting }}，{{ userLabel }}</p>
-        <h1 class="hero-title">工作台</h1>
-        <p class="hero-desc">从下方入口进入各业务模块；数据与小程序端实时联动，修改后请及时核对前台展示。</p>
-      </div>
-      <div class="hero-aside">
+    <AdminPageHero :label="`${greeting}，${userLabel}`" title="工作台" description="从下方入口进入各业务模块；数据与小程序端实时联动，修改后请及时核对前台展示。">
+      <template #end>
         <div class="clock-card">
           <span class="clock-date">{{ dateLine }}</span>
           <span class="clock-time">{{ timeLine }}</span>
         </div>
-      </div>
-    </section>
+      </template>
+    </AdminPageHero>
 
     <h2 class="section-title">快捷入口</h2>
     <div class="tiles">
@@ -70,6 +65,7 @@ import {
 import type { Component } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 const auth = useAuthStore()
 
@@ -150,7 +146,7 @@ const entries: {
   {
     key: 'home-hot',
     to: '/home-hot',
-    name: '首页热门',
+    name: '热门推荐',
     desc: '首页推荐槽位与排序',
     icon: Star,
     tone: 'tone-amber',
@@ -203,52 +199,6 @@ const entries: {
   max-width: 1120px;
   margin: 0 auto;
   padding: 4px 4px 32px;
-}
-
-.hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 28px;
-  padding: 28px 28px 26px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #1e3a5f 0%, #0f766e 48%, #134e4a 100%);
-  color: #fff;
-  box-shadow: 0 12px 40px rgba(15, 118, 110, 0.25);
-}
-
-.hero-text {
-  flex: 1;
-  min-width: 220px;
-}
-
-.hero-kicker {
-  margin: 0 0 8px;
-  font-size: 14px;
-  opacity: 0.92;
-  letter-spacing: 0.02em;
-}
-
-.hero-title {
-  margin: 0 0 10px;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.hero-desc {
-  margin: 0;
-  max-width: 520px;
-  font-size: 14px;
-  line-height: 1.65;
-  opacity: 0.88;
-}
-
-.hero-aside {
-  display: flex;
-  align-items: center;
 }
 
 .clock-card {

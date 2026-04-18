@@ -3,30 +3,36 @@ import { buildHomeCategorySlots } from '../../utils/poiCategoryUi';
 import { weekLabelCn } from '../../utils/activityUi';
 import { resolveMediaUrl } from '../../utils/media';
 import { splitStrategyMasonry } from '../../utils/strategyMasonry';
-import { buildScenicDetailImageUrls, normalizeHotScenicCover } from '../../utils/scenicMedia';
 import { distanceTextForPoi } from '../../utils/geo';
 
 const HOT_TAGS = ['必游', '娱乐', '文艺', '热门', '经典'];
 
-function buildHotRecommendItem(s: any, index: number, userLat?: number, userLng?: number) {
-  const coverImage = normalizeHotScenicCover(s);
-  const imgs = buildScenicDetailImageUrls(s);
-  const hotImages = imgs.length ? imgs : coverImage ? [coverImage] : [];
-  const hotCoverImage = hotImages[0] || coverImage || '';
-  const fav = Number(s.favoriteCount) || 0;
-  const rating = Math.min(5, 4.2 + (fav % 8) / 10 + (Number(s.id) % 3) * 0.1);
+/** 管理端「热门推荐位」→ 首页横滑卡片（POI 详情） */
+function buildHomeHotRow(raw: any, index: number, userLat?: number, userLng?: number) {
+  const poiId = Number(raw.poiId ?? raw.poi_id) || 0;
+  const coverImage = resolveMediaUrl(String(raw.coverImage ?? raw.cover_image ?? '').trim());
+  const lat = raw.latitude != null ? Number(raw.latitude) : NaN;
+  const lng = raw.longitude != null ? Number(raw.longitude) : NaN;
   const dist =
-    userLat != null && userLng != null
-      ? distanceTextForPoi(userLat, userLng, s.latitude, s.longitude)
+    userLat != null && userLng != null && Number.isFinite(lat) && Number.isFinite(lng)
+      ? distanceTextForPoi(userLat, userLng, lat, lng)
       : '';
+  const tagRaw = String(raw.slotTag ?? raw.slot_tag ?? '').trim();
+  const tag = tagRaw || HOT_TAGS[index % HOT_TAGS.length];
+  const ra = raw.ratingAvg != null ? Number(raw.ratingAvg) : raw.rating_avg != null ? Number(raw.rating_avg) : NaN;
+  const rating = Number.isFinite(ra) && ra > 0 ? Math.min(5, ra) : Math.min(5, 4.2 + (poiId % 9) / 10);
   return {
-    ...s,
+    id: poiId,
+    poiId,
+    name: String(raw.name ?? '').trim(),
     coverImage,
-    hotImages,
-    hotCoverImage,
-    tag: s.isHot ? HOT_TAGS[index % HOT_TAGS.length] : HOT_TAGS[(index + 2) % HOT_TAGS.length],
+    hotCoverImage: coverImage,
+    hotImages: coverImage ? [coverImage] : [],
+    tag,
     ratingText: rating.toFixed(1),
     distanceText: dist,
+    latitude: lat,
+    longitude: lng,
   };
 }
 
@@ -69,6 +75,8 @@ function mapHomeActivity(a: any) {
 
 Page({
   _userGeo: null as { lat: number; lng: number } | null,
+  /** 原始接口数据，定位成功后只重算距离 */
+  _homeHotRaw: [] as any[],
 
   data: {
     banners: [] as any[],
@@ -103,9 +111,8 @@ Page({
       success: (res) => {
         (this as any)._userGeo = { lat: res.latitude, lng: res.longitude };
         const g = (this as any)._userGeo;
-        const hotRecommend = (this.data.hotRecommend || []).map((item: any, i: number) =>
-          buildHotRecommendItem(item, i, g.lat, g.lng)
-        );
+        const raw = (this as any)._homeHotRaw || [];
+        const hotRecommend = raw.map((r: any, i: number) => buildHomeHotRow(r, i, g.lat, g.lng));
         if (hotRecommend.length) {
           this.setData({ hotRecommend });
         }
@@ -116,30 +123,32 @@ Page({
 
   async refreshHotOnly() {
     try {
-      const raw = await api.getHotScenics();
+      const raw = await api.getHomeHotRecommend();
+      (this as any)._homeHotRaw = raw || [];
       const g = (this as any)._userGeo;
-      const hotRecommend = (raw || []).map((s: any, i: number) =>
-        buildHotRecommendItem(s, i, g?.lat, g?.lng)
+      const hotRecommend = ((raw || []) as any[]).map((r: any, i: number) =>
+        buildHomeHotRow(r, i, g?.lat, g?.lng)
       );
       this.setData({ hotRecommend });
     } catch (e) {
-      console.error('refresh hot failed', e);
+      console.error('refresh home hot failed', e);
     }
   },
 
   async loadHomeData() {
     this.setData({ loading: true });
     try {
-      const [banners, hotScenics, upcomingActs, strategyPage, poiCats] = await Promise.all([
+      const [banners, homeHotRaw, upcomingActs, strategyPage, poiCats] = await Promise.all([
         api.getBanners(),
-        api.getHotScenics(),
+        api.getHomeHotRecommend().catch(() => []),
         api.getActivityUpcoming(6).catch(() => []),
         api.getStrategyList(1, 8).catch(() => ({ list: [], total: 0 })),
         api.getPoiCategories().catch(() => []),
       ]);
+      (this as any)._homeHotRaw = homeHotRaw || [];
       const g = (this as any)._userGeo;
-      const hotRecommend = (hotScenics || []).map((s: any, i: number) =>
-        buildHotRecommendItem(s, i, g?.lat, g?.lng)
+      const hotRecommend = ((homeHotRaw || []) as any[]).map((r: any, i: number) =>
+        buildHomeHotRow(r, i, g?.lat, g?.lng)
       );
       const activities = (upcomingActs || []).map((a: any) => mapHomeActivity(a));
       const rawStrategies = (strategyPage as any)?.list || [];
@@ -166,7 +175,8 @@ Page({
 
   navigateToDetail(e: any) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: `/pages/scenic-detail/scenic-detail?id=${id}` });
+    if (!id) return;
+    wx.navigateTo({ url: `/pages/poi-detail/poi-detail?id=${id}` });
   },
 
   onBannerTap(e: any) {
@@ -205,7 +215,7 @@ Page({
   },
 
   onHotMore() {
-    wx.navigateTo({ url: '/pages/category-scenic/category-scenic' });
+    wx.navigateTo({ url: '/pages/hot-recommend-list/hot-recommend-list' });
   },
 
   onStrategyMore() {

@@ -16,6 +16,16 @@ export const FALLBACK_CATEGORY_ROWS: { code: string; name: string }[] = [
   { code: 'SHOW', name: '文艺演出' },
 ];
 
+/** 标签 code → 中文名（与玩转武汉默认标签一致；后台有 name 时仍优先用接口数据） */
+export function poiCategoryNameByCode(code: string | undefined | null): string {
+  const c = String(code ?? '')
+    .trim()
+    .toUpperCase();
+  if (!c) return '';
+  const row = FALLBACK_CATEGORY_ROWS.find((r) => String(r.code).toUpperCase() === c);
+  return row?.name ?? '';
+}
+
 const MAP_PIN_FILES: Record<string, { file: string; tint: string }> = {
   SCENIC: { file: 'pin-scenic.png', tint: '#059669' },
   HOTEL: { file: 'pin-hotel.png', tint: '#4f46e5' },

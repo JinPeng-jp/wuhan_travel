@@ -70,7 +70,10 @@ export interface Comment {
   hiddenReason?: string | null
   createTime?: string | null
   nickname?: string | null
+  /** 管理端列表：景点名 / POI 名 / 攻略标题（COALESCE） */
   scenicName?: string | null
+  poiCategoryCode?: string | null
+  poiCategoryName?: string | null
   officialReply?: string | null
   officialReplyTime?: string | null
 }
@@ -165,6 +168,8 @@ export interface HomeHotPoi {
   createTime?: string | null
   poiName?: string | null
   coverImage?: string | null
+  /** 玩转武汉分类（景点/美食等） */
+  categoryName?: string | null
 }
 
 /** 管理端：特色景点热度统计（与 scenic_spot / user_page_view 等联表） */
@@ -321,9 +326,12 @@ export interface Feedback {
 export interface Favorite {
   id?: number
   userId?: number
-  scenicId?: number
+  scenicId?: number | null
+  poiId?: number | null
   scenicName?: string | null
   location?: string | null
+  poiCategoryCode?: string | null
+  poiCategoryName?: string | null
   createTime?: string | null
 }
 
@@ -331,9 +339,12 @@ export interface Favorite {
 export interface Checkin {
   id?: number
   userId?: number
-  scenicId?: number
+  scenicId?: number | null
+  poiId?: number | null
   scenicName?: string | null
   location?: string | null
+  poiCategoryCode?: string | null
+  poiCategoryName?: string | null
   createTime?: string | null
 }
 

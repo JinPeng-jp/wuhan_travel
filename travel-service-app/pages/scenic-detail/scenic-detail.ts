@@ -102,7 +102,6 @@ Page({
 
     try {
       await api.addComment(this.data.id, content);
-      wx.showToast({ title: '评论成功', icon: 'success' });
       this.setData({ commentInput: '' });
       
       // 刷新评论列表

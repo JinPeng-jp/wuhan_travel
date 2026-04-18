@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/hot-recommend-list/hot-recommend-list",
     "pages/activity-calendar/activity-calendar",
     "pages/activity-detail/activity-detail",
     "pages/strategy-list/strategy-list",

@@ -191,11 +191,16 @@
                c.status, c.hidden_reason AS hiddenReason,
                c.deleted_at AS deletedAt, c.deleted_by_admin_id AS deletedByAdminId,
                c.create_time AS createTime,
-               u.nickname AS nickname, u.avatar AS avatar, COALESCE(s.name, st.title) AS scenicName,
+               u.nickname AS nickname, u.avatar AS avatar,
+               COALESCE(p.name, s.name, st.title) AS scenicName,
+               pc.code AS poiCategoryCode,
+               pc.name AS poiCategoryName,
                cor.content AS officialReply, cor.create_time AS officialReplyTime
         FROM `comment` c
         LEFT JOIN `user` u ON c.user_id = u.id
         LEFT JOIN scenic_spot s ON c.scenic_id = s.id
+        LEFT JOIN poi_spot p ON c.poi_id = p.id
+        LEFT JOIN poi_category pc ON p.category_id = pc.id
         LEFT JOIN strategy st ON c.strategy_id = st.id
         LEFT JOIN comment_official_reply cor ON cor.comment_id = c.id
         WHERE c.user_id = #{userId}

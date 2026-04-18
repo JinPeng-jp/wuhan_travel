@@ -1,12 +1,12 @@
 <template>
   <div class="page">
-    <el-card shadow="hover" class="card">
-      <template #header>
-        <div class="head">
-          <h2 class="title">{{ isNew ? '新建活动' : '编辑活动' }}</h2>
-          <el-button @click="router.push('/activity')">返回</el-button>
-        </div>
+    <AdminPageHero label="活动日历" :title="isNew ? '新建活动' : '编辑活动'" description="配置场地、周期与展示信息；保存后与小程序活动日历同步。">
+      <template #end>
+        <el-button size="large" @click="router.push('/activity')">返回列表</el-button>
       </template>
+    </AdminPageHero>
+
+    <el-card shadow="hover" class="card">
       <el-form v-loading="loading" :model="form" label-width="120px" class="form">
         <el-form-item label="标题" required>
           <el-input v-model="form.title" maxlength="200" show-word-limit />
@@ -97,6 +97,7 @@ import * as api from '@/api/adminActivity'
 import * as poiApi from '@/api/adminPoi'
 import type { Activity } from '@/types/admin'
 import type { PoiSpot } from '@/types/admin'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -283,18 +284,7 @@ onMounted(() => load())
   padding: 8px 4px 28px;
 }
 .card {
-  border-radius: 12px;
   border: none;
-}
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
 }
 .form {
   max-width: 720px;

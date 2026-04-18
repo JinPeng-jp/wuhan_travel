@@ -111,7 +111,6 @@ Page({
     if (!content) return;
     try {
       await api.addCommentPoi(this.data.id, content);
-      wx.showToast({ title: '评论成功', icon: 'success' });
       this.setData({ commentInput: '' });
       const raw = await api.getCommentsByPoiId(this.data.id);
       const comments = (raw || []).map((c: any) => ({

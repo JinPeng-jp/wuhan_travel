@@ -1,17 +1,12 @@
 <template>
   <div class="feedback-page">
-    <el-card class="main-card" shadow="hover">
-      <template #header>
-        <div class="card-head">
-          <div class="head-text">
-            <h2 class="title">投诉反馈</h2>
-            <p class="subtitle">
-              填写<strong>公开答复</strong>后工单为「待用户确认」：用户可<strong>满意结案</strong>或<strong>不满意退回</strong>；不满意后请再次答复（本页每约 20 秒自动刷新，亦可切换回标签页触发刷新）。
-            </p>
-          </div>
-        </div>
+    <AdminPageHero label="用户与风控" title="投诉反馈">
+      <template #description>
+        填写<strong>公开答复</strong>后工单为「待用户确认」：用户可<strong>满意结案</strong>或<strong>不满意退回</strong>；不满意后请再次答复（本页每约 20 秒自动刷新，亦可切换回标签页触发刷新）。
       </template>
+    </AdminPageHero>
 
+    <el-card class="main-card" shadow="hover">
       <div class="filter-panel">
         <el-form :inline="true" class="filters" @submit.prevent>
           <el-form-item label="状态">
@@ -129,6 +124,14 @@ import { Search } from '@element-plus/icons-vue'
 import * as api from '@/api/adminFeedback'
 import type { Feedback } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
+import {
+  flowLabel,
+  flowTagType,
+  unsatisfiedNoteDisplay,
+  userSatisfiedLabel,
+  userSatisfiedTagType,
+} from '@/utils/feedbackDisplay'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 const loading = ref(false)
 const rows = ref<Feedback[]>([])
@@ -146,54 +149,6 @@ const patch = reactive<{ adminReply: string; handleRemark: string; status: numbe
   handleRemark: '',
   status: undefined,
 })
-
-function flowLabel(row: Feedback) {
-  const s = row.status
-  if (s === 0) {
-    const hasReply = !!(row.adminReply && String(row.adminReply).trim())
-    if (hasReply && row.userUnsatisfiedAt) return '待处理·不满意退回'
-    return '待处理'
-  }
-  if (s === 1) return '待用户确认'
-  if (s === 2) {
-    return row.userSatisfied === 1 ? '已结束·用户满意' : '已结束'
-  }
-  return '—'
-}
-
-function unsatisfiedNoteDisplay(row: Feedback) {
-  if (!row.userUnsatisfiedAt) return '—'
-  const n = row.userUnsatisfiedNote
-  if (n && String(n).trim()) return String(n).trim()
-  return '（用户未填写补充说明）'
-}
-
-/** 是：用户已确认满意结案；否：曾点击不满意，或已结束但未由用户确认满意；—：尚未表态 */
-function userSatisfiedLabel(row: Feedback): '是' | '否' | '—' {
-  if (row.status === 2 && row.userSatisfied === 1) return '是'
-  if (row.userUnsatisfiedAt != null) return '否'
-  if (row.status === 2 && row.userSatisfied !== 1) return '否'
-  return '—'
-}
-
-function userSatisfiedTagType(row: Feedback): 'success' | 'danger' | 'info' {
-  const v = userSatisfiedLabel(row)
-  if (v === '是') return 'success'
-  if (v === '否') return 'danger'
-  return 'info'
-}
-
-function flowTagType(row: Feedback): 'success' | 'warning' | 'info' | 'danger' {
-  const s = row.status
-  if (s === 0) {
-    const hasReply = !!(row.adminReply && String(row.adminReply).trim())
-    if (hasReply && row.userUnsatisfiedAt) return 'danger'
-    return 'info'
-  }
-  if (s === 1) return 'warning'
-  if (s === 2) return row.userSatisfied === 1 ? 'success' : 'info'
-  return 'info'
-}
 
 let pollTimer: ReturnType<typeof setInterval> | null = null
 
@@ -310,34 +265,8 @@ onUnmounted(() => {
 }
 
 .main-card {
-  border-radius: 12px;
   border: none;
   overflow: hidden;
-}
-
-.card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.head-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.title {
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.subtitle {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: #909399;
 }
 
 .filter-panel {

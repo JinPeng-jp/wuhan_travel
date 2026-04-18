@@ -362,7 +362,7 @@ Page({
 
     try {
       const settled = await Promise.allSettled([
-        api.getHotScenics(),
+        api.getHomeHotRecommend(),
         ...poiCodes.map((code) => api.getPoiList(code)),
       ]);
 
@@ -375,11 +375,12 @@ Page({
       for (const s of hotList) {
         const coord = parseTourPoiCoord(s);
         if (!coord) continue;
-        const sid = Number(s.id);
-        if (!Number.isFinite(sid) || sid <= 0) continue;
-        const mid = HOT_MARKER_BASE + sid;
+        const r = s as Record<string, unknown>;
+        const pid = Number(r.poiId ?? r.poi_id ?? r.id);
+        if (!Number.isFinite(pid) || pid <= 0) continue;
+        const mid = HOT_MARKER_BASE + pid;
         const def = defByCode.HOT;
-        this._registry[mid] = { kind: 'scenic', id: sid };
+        this._registry[mid] = { kind: 'poi', id: pid };
         this._sources.push({
           layerCode: 'HOT',
           marker: {

@@ -1,16 +1,12 @@
 <template>
   <div class="user-detail-page">
-    <el-card v-loading="loading" class="main-card" shadow="hover">
-      <template #header>
-        <div class="page-header">
-          <div class="page-header-text">
-            <h2 class="title">用户详情</h2>
-            <p class="subtitle">查看用户资料、互动数据；封禁后无法收藏、打卡、评论与反馈。</p>
-          </div>
-          <el-button :icon="ArrowLeft" @click="$router.push('/user')">返回列表</el-button>
-        </div>
+    <AdminPageHero label="用户与风控" title="用户详情" description="查看用户资料、互动数据；封禁后无法收藏、打卡、评论与反馈。">
+      <template #end>
+        <el-button size="large" :icon="ArrowLeft" @click="$router.push('/user')">返回列表</el-button>
       </template>
+    </AdminPageHero>
 
+    <el-card v-loading="loading" class="main-card" shadow="hover">
       <div v-if="detail" class="detail-body">
         <section class="section profile-section">
           <div class="section-head">
@@ -93,30 +89,75 @@
 
         <el-tabs v-model="activeTab" class="data-tabs" @tab-change="onTabChange">
           <el-tab-pane label="评论" name="comments">
-            <el-table v-loading="tabLoading.comments" :data="comments" class="data-table" border stripe>
-              <el-table-column prop="id" label="ID" width="72" align="center" />
-              <el-table-column prop="scenicName" label="景点" min-width="120" show-overflow-tooltip />
-              <el-table-column prop="content" label="内容" min-width="140" show-overflow-tooltip />
-              <el-table-column label="状态" width="100" align="center">
-                <template #default="{ row }">
-                  <el-tooltip v-if="row.status === 2 && row.hiddenReason" :content="row.hiddenReason" placement="top">
-                    <el-tag :type="commentStatusTagType(row.status)" effect="light" round>
-                      {{ commentStatusLabel(row.status) }}
-                    </el-tag>
-                  </el-tooltip>
-                  <el-tag v-else :type="commentStatusTagType(row.status)" effect="light" round>
-                    {{ commentStatusLabel(row.status) }}
-                  </el-tag>
-                </template>
-              </el-table-column>
-              <el-table-column prop="officialReply" label="官方回复" min-width="120" show-overflow-tooltip />
-              <el-table-column label="评论时间" width="180">
-                <template #default="{ row }">{{ formatCnDateTime(row.createTime) }}</template>
-              </el-table-column>
-              <el-table-column label="回复时间" width="180">
-                <template #default="{ row }">{{ formatCnDateTime(row.officialReplyTime) }}</template>
-              </el-table-column>
-            </el-table>
+            <div class="table-x-scroll">
+              <el-table
+                v-loading="tabLoading.comments"
+                :data="comments"
+                class="data-table data-user-tables"
+                border
+                stripe
+              >
+                <el-table-column label="序号" width="56" align="center" header-align="center">
+                  <template #default="{ $index }">{{ (cPage - 1) * cSize + $index + 1 }}</template>
+                </el-table-column>
+                <el-table-column
+                  prop="scenicName"
+                  label="评论对象"
+                  min-width="140"
+                  align="center"
+                  header-align="center"
+                  show-overflow-tooltip
+                />
+                <el-table-column label="类型" min-width="125" align="center" header-align="center">
+                  <template #default="{ row }">
+                    <span
+                      :class="[
+                        'wk-pill',
+                        commentMergedSourceIsStrategy(row) ? 'wk-pill--strategy' : 'wk-pill--wuhan',
+                      ]"
+                    >
+                      {{ commentMergedSourceText(row) }}
+                    </span>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  prop="content"
+                  label="评论内容"
+                  min-width="100"
+                  align="center"
+                  header-align="center"
+                  show-overflow-tooltip
+                />
+                <el-table-column label="状态" min-width="80" align="center" header-align="center">
+                  <template #default="{ row }">
+                    <div class="cell-tag-wrap">
+                      <el-tooltip v-if="row.status === 2 && row.hiddenReason" :content="row.hiddenReason" placement="top">
+                        <el-tag :type="commentStatusTagType(row.status)" effect="light" round>
+                          {{ commentStatusLabel(row.status) }}
+                        </el-tag>
+                      </el-tooltip>
+                      <el-tag v-else :type="commentStatusTagType(row.status)" effect="light" round>
+                        {{ commentStatusLabel(row.status) }}
+                      </el-tag>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  prop="officialReply"
+                  label="官方回复"
+                  min-width="118"
+                  align="center"
+                  header-align="center"
+                  show-overflow-tooltip
+                />
+                <el-table-column label="评论时间" min-width="118" align="center" header-align="center">
+                  <template #default="{ row }">{{ formatCnDateTime(row.createTime) }}</template>
+                </el-table-column>
+                <el-table-column label="回复时间" min-width="118" align="center" header-align="center">
+                  <template #default="{ row }">{{ formatCnDateTime(row.officialReplyTime) }}</template>
+                </el-table-column>
+              </el-table>
+            </div>
             <div class="pager">
               <el-pagination
                 v-model:current-page="cPage"
@@ -132,15 +173,43 @@
           </el-tab-pane>
 
           <el-tab-pane label="收藏" name="favorites">
-            <el-table v-loading="tabLoading.favorites" :data="favorites" class="data-table" border stripe>
-              <el-table-column prop="id" label="ID" width="72" align="center" />
-              <el-table-column prop="scenicId" label="景点ID" width="96" align="center" />
-              <el-table-column prop="scenicName" label="景点名称" min-width="120" show-overflow-tooltip />
-              <el-table-column prop="location" label="地址" min-width="160" show-overflow-tooltip />
-              <el-table-column label="收藏时间" width="180">
-                <template #default="{ row }">{{ formatCnDateTime(row.createTime) }}</template>
-              </el-table-column>
-            </el-table>
+            <div class="table-x-scroll">
+              <el-table
+                v-loading="tabLoading.favorites"
+                :data="favorites"
+                class="data-table data-user-tables"
+                border
+                stripe
+              >
+                <el-table-column label="序号" width="56" align="center" header-align="center">
+                  <template #default="{ $index }">{{ (fPage - 1) * fSize + $index + 1 }}</template>
+                </el-table-column>
+                <el-table-column
+                  prop="scenicName"
+                  label="地点名称"
+                  min-width="140"
+                  align="center"
+                  header-align="center"
+                  show-overflow-tooltip
+                />
+                <el-table-column label="品类" min-width="140" align="center" header-align="center">
+                  <template #default="{ row }">
+                    <span class="wk-pill wk-pill--wuhan">{{ favoriteCategoryPillText(row) }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  prop="location"
+                  label="地址"
+                  min-width="140"
+                  align="center"
+                  header-align="center"
+                  show-overflow-tooltip
+                />
+                <el-table-column label="收藏时间" min-width="140" align="center" header-align="center">
+                  <template #default="{ row }">{{ formatCnDateTime(row.createTime) }}</template>
+                </el-table-column>
+              </el-table>
+            </div>
             <div class="pager">
               <el-pagination
                 v-model:current-page="fPage"
@@ -156,15 +225,43 @@
           </el-tab-pane>
 
           <el-tab-pane label="打卡" name="checkins">
-            <el-table v-loading="tabLoading.checkins" :data="checkins" class="data-table" border stripe>
-              <el-table-column prop="id" label="ID" width="72" align="center" />
-              <el-table-column prop="scenicId" label="景点ID" width="96" align="center" />
-              <el-table-column prop="scenicName" label="景点名称" min-width="120" show-overflow-tooltip />
-              <el-table-column prop="location" label="地址" min-width="160" show-overflow-tooltip />
-              <el-table-column label="打卡时间" width="180">
-                <template #default="{ row }">{{ formatCnDateTime(row.createTime) }}</template>
-              </el-table-column>
-            </el-table>
+            <div class="table-x-scroll">
+              <el-table
+                v-loading="tabLoading.checkins"
+                :data="checkins"
+                class="data-table data-user-tables"
+                border
+                stripe
+              >
+                <el-table-column label="序号" width="56" align="center" header-align="center">
+                  <template #default="{ $index }">{{ (kPage - 1) * kSize + $index + 1 }}</template>
+                </el-table-column>
+                <el-table-column
+                  prop="scenicName"
+                  label="地点名称"
+                  min-width="140"
+                  align="center"
+                  header-align="center"
+                  show-overflow-tooltip
+                />
+                <el-table-column label="品类" min-width="140" align="center" header-align="center">
+                  <template #default="{ row }">
+                    <span class="wk-pill wk-pill--wuhan">{{ favoriteCategoryPillText(row) }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  prop="location"
+                  label="地址"
+                  min-width="140"
+                  align="center"
+                  header-align="center"
+                  show-overflow-tooltip
+                />
+                <el-table-column label="打卡时间" min-width="140" align="center" header-align="center">
+                  <template #default="{ row }">{{ formatCnDateTime(row.createTime) }}</template>
+                </el-table-column>
+              </el-table>
+            </div>
             <div class="pager">
               <el-pagination
                 v-model:current-page="kPage"
@@ -180,24 +277,63 @@
           </el-tab-pane>
 
           <el-tab-pane label="反馈" name="feedbacks">
-            <el-table v-loading="tabLoading.feedbacks" :data="feedbacks" class="data-table" border stripe>
-              <el-table-column prop="id" label="ID" width="72" align="center" />
-              <el-table-column prop="content" label="内容" min-width="180" show-overflow-tooltip />
-              <el-table-column label="状态" width="110" align="center">
-                <template #default="{ row }">
-                  <el-tag :type="feedbackStatusTagType(row.status, row)" effect="light" round>
-                    {{ feedbackStatusLabel(row.status, row) }}
-                  </el-tag>
-                </template>
-              </el-table-column>
-              <el-table-column prop="handleRemark" label="处理备注" min-width="120" show-overflow-tooltip />
-              <el-table-column label="提交时间" width="180">
-                <template #default="{ row }">{{ formatCnDateTime(row.createTime) }}</template>
-              </el-table-column>
-              <el-table-column label="处理时间" width="180">
-                <template #default="{ row }">{{ formatCnDateTime(row.handledAt) }}</template>
-              </el-table-column>
-            </el-table>
+            <div class="table-x-scroll">
+              <el-table
+                v-loading="tabLoading.feedbacks"
+                :data="feedbacks"
+                class="data-table data-user-tables"
+                border
+                stripe
+                empty-text="暂无投诉反馈"
+              >
+                <el-table-column label="序号" width="40" align="center" header-align="center">
+                  <template #default="{ $index }">{{ (fbPage - 1) * fbSize + $index + 1 }}</template>
+                </el-table-column>
+                <el-table-column
+                  prop="content"
+                  label="投诉内容"
+                  min-width="130"
+                  align="center"
+                  header-align="center"
+                  show-overflow-tooltip
+                />
+                <el-table-column label="进度" width="150" align="center" header-align="center">
+                  <template #default="{ row }">
+                    <div class="cell-tag-wrap">
+                      <el-tag :type="flowTagType(row)" effect="light" round class="fb-status-tag">
+                        {{ flowLabel(row) }}
+                      </el-tag>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="公开答复" min-width="150" align="center" header-align="center" show-overflow-tooltip>
+                  <template #default="{ row }">{{ row.adminReply || '—' }}</template>
+                </el-table-column>
+                <el-table-column label="用户满意" width="88" align="center" header-align="center">
+                  <template #default="{ row }">
+                    <el-tag
+                      v-if="userSatisfiedLabel(row) !== '—'"
+                      :type="userSatisfiedTagType(row)"
+                      effect="plain"
+                      round
+                      size="small"
+                    >
+                      {{ userSatisfiedLabel(row) }}
+                    </el-tag>
+                    <span v-else class="cell-muted">—</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="不满意说明" min-width="100" align="center" header-align="center" show-overflow-tooltip>
+                  <template #default="{ row }">{{ unsatisfiedNoteDisplay(row) }}</template>
+                </el-table-column>
+                <el-table-column label="提交时间" width="140" align="center" header-align="center">
+                  <template #default="{ row }">{{ formatCnDateTime(row.createTime) }}</template>
+                </el-table-column>
+                <el-table-column label="最近处理" width="140" align="center" header-align="center">
+                  <template #default="{ row }">{{ formatCnDateTime(row.handledAt) }}</template>
+                </el-table-column>
+              </el-table>
+            </div>
             <div class="pager">
               <el-pagination
                 v-model:current-page="fbPage"
@@ -212,6 +348,60 @@
             </div>
           </el-tab-pane>
         </el-tabs>
+
+        <el-dialog
+          v-model="fbDlg"
+          :title="`处理反馈 #${fbPatchId}`"
+          width="560px"
+          class="fb-handle-dialog"
+          destroy-on-close
+          @closed="resetFbPatch"
+        >
+          <el-alert type="info" :closable="false" show-icon class="fb-dlg-tip">
+            <template #default>
+              <span>
+                「公开答复」展示在小程序；提交后进入「待用户确认」。用户可<strong>满意结案</strong>或<strong>不满意退回</strong>；退回后请再次填写公开答复。
+              </span>
+            </template>
+          </el-alert>
+          <el-form label-position="top" class="fb-dlg-form">
+            <el-form-item label="用户投诉原文">
+              <el-input :model-value="fbDlgContent" type="textarea" :rows="3" readonly />
+            </el-form-item>
+            <el-form-item label="公开答复（用户可见）" required>
+              <el-input
+                v-model="fbPatch.adminReply"
+                type="textarea"
+                :rows="4"
+                maxlength="2000"
+                show-word-limit
+                placeholder="例如：感谢您的反馈，我们已安排核实并改进…"
+              />
+            </el-form-item>
+            <el-form-item label="内部备注（仅管理端）">
+              <el-input
+                v-model="fbPatch.handleRemark"
+                type="textarea"
+                :rows="2"
+                maxlength="1000"
+                show-word-limit
+                placeholder="可选，不对用户展示"
+              />
+            </el-form-item>
+            <el-form-item label="工单状态">
+              <el-select v-model="fbPatch.status" placeholder="不修改则保持原逻辑" clearable style="width: 100%">
+                <el-option label="待处理（0）" :value="0" />
+                <el-option label="待用户确认（1）" :value="1" />
+                <el-option label="已结束（2）— 直接结案" :value="2" />
+              </el-select>
+              <p class="fb-field-hint">若填写了公开答复且未选状态，将自动设为「待用户确认」。</p>
+            </el-form-item>
+          </el-form>
+          <template #footer>
+            <el-button @click="fbDlg = false">取消</el-button>
+            <el-button type="primary" :loading="fbSaving" @click="submitFbPatch">保存</el-button>
+          </template>
+        </el-dialog>
       </div>
     </el-card>
   </div>
@@ -220,11 +410,20 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, reactive } from 'vue'
 import { useRoute } from 'vue-router'
-import { ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Star, ChatDotRound, Location, ChatLineRound } from '@element-plus/icons-vue'
+import * as fbApi from '@/api/adminFeedback'
 import * as api from '@/api/adminUser'
 import type { AdminUserDetail, Checkin, Comment, Favorite, Feedback } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
+import {
+  flowLabel,
+  flowTagType,
+  unsatisfiedNoteDisplay,
+  userSatisfiedLabel,
+  userSatisfiedTagType,
+} from '@/utils/feedbackDisplay'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 const route = useRoute()
 const id = computed(() => Number(route.params.id))
@@ -252,6 +451,16 @@ const feedbacks = ref<Feedback[]>([])
 const fbPage = ref(1)
 const fbSize = ref(10)
 const fbTotal = ref(0)
+
+const fbDlg = ref(false)
+const fbPatchId = ref(0)
+const fbDlgContent = ref('')
+const fbSaving = ref(false)
+const fbPatch = reactive<{ adminReply: string; handleRemark: string; status: number | undefined }>({
+  adminReply: '',
+  handleRemark: '',
+  status: undefined,
+})
 
 const tabLoading = reactive({
   comments: false,
@@ -281,26 +490,63 @@ function commentStatusTagType(status: number | null | undefined): 'success' | 'w
   return 'info'
 }
 
-function feedbackStatusLabel(s: number | null | undefined, row?: Feedback) {
-  if (s === 0) {
-    const hasReply = !!(row?.adminReply && String(row.adminReply).trim())
-    if (hasReply && row?.userUnsatisfiedAt) return '待处理·用户不满意'
-    return '待处理'
-  }
-  if (s === 1) return '待用户确认'
-  if (s === 2) return row?.userSatisfied === 1 ? '已结束·用户满意' : '已结束'
-  return s != null ? `未知(${s})` : '—'
+/** 评论来源标签：攻略 → 精选攻略；POI → 玩转武汉·品类 */
+function commentMergedSourceIsStrategy(row: Comment): boolean {
+  return row.strategyId != null && Number(row.strategyId) > 0
 }
 
-function feedbackStatusTagType(s: number | null | undefined, row?: Feedback): 'success' | 'warning' | 'info' | 'danger' {
-  if (s === 0) {
-    const hasReply = !!(row?.adminReply && String(row.adminReply).trim())
-    if (hasReply && row?.userUnsatisfiedAt) return 'danger'
-    return 'info'
+function commentMergedSourceText(row: Comment): string {
+  if (commentMergedSourceIsStrategy(row)) return '精选攻略'
+  const cat = (row.poiCategoryName || '').trim()
+  if (cat) return `玩转武汉·${cat}`
+  return '玩转武汉'
+}
+
+/** 收藏 / 打卡品类标签 */
+function favoriteCategoryPillText(row: Favorite | Checkin): string {
+  const cat = (row.poiCategoryName || '').trim()
+  if (cat) return `玩转武汉·${cat}`
+  return '玩转武汉'
+}
+
+function openFbHandle(row: Feedback) {
+  fbPatchId.value = row.id!
+  fbDlgContent.value = row.content || ''
+  fbPatch.adminReply = row.adminReply || ''
+  fbPatch.handleRemark = row.handleRemark || ''
+  fbPatch.status = undefined
+  fbDlg.value = true
+}
+
+function resetFbPatch() {
+  fbPatch.adminReply = ''
+  fbPatch.handleRemark = ''
+  fbPatch.status = undefined
+  fbDlgContent.value = ''
+}
+
+async function submitFbPatch() {
+  const body: { status?: number; handleRemark?: string; adminReply?: string } = {}
+  if (fbPatch.handleRemark.trim()) body.handleRemark = fbPatch.handleRemark.trim()
+  if (fbPatch.adminReply.trim()) body.adminReply = fbPatch.adminReply.trim()
+  if (typeof fbPatch.status === 'number') body.status = fbPatch.status
+
+  if (Object.keys(body).length === 0) {
+    ElMessage.warning('请至少填写公开答复、内部备注或选择状态')
+    return
   }
-  if (s === 1) return 'warning'
-  if (s === 2) return row?.userSatisfied === 1 ? 'success' : 'info'
-  return 'info'
+
+  fbSaving.value = true
+  try {
+    await fbApi.feedbackPatch(fbPatchId.value, body)
+    ElMessage.success('已保存')
+    fbDlg.value = false
+    await loadFeedbacks()
+  } catch {
+    /* http 层已提示 */
+  } finally {
+    fbSaving.value = false
+  }
 }
 
 async function loadDetail() {
@@ -420,39 +666,12 @@ onMounted(async () => {
 }
 
 .main-card {
-  border-radius: 12px;
   border: none;
-  overflow: hidden;
-}
-
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.page-header-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.title {
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.subtitle {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: #909399;
+  overflow: visible;
 }
 
 .detail-body {
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 .section {
@@ -595,10 +814,91 @@ onMounted(async () => {
 
 .data-tabs :deep(.el-tabs__content) {
   padding: 16px 0 0;
+  min-width: 0;
+}
+
+.table-x-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 8px;
 }
 
 .data-table {
   --el-table-border-color: transparent;
+}
+
+.data-user-tables {
+  width: 100%;
+}
+
+.data-user-tables :deep(table) {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.wk-pill {
+  display: inline-block;
+  max-width: 100%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  word-break: break-word;
+  box-sizing: border-box;
+}
+
+.wk-pill--wuhan {
+  color: #1890ff;
+  background: #e6f7ff;
+  border: 1px solid #bae7ff;
+}
+
+.wk-pill--strategy {
+  color: #722ed1;
+  background: #f9f0ff;
+  border: 1px solid #d3adf7;
+}
+
+.cell-tag-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 2px 0;
+}
+
+.fb-status-tag {
+  white-space: normal !important;
+  height: auto !important;
+  line-height: 1.35 !important;
+  padding: 6px 12px !important;
+  text-align: center;
+  max-width: 100%;
+}
+
+.cell-muted {
+  color: #c0c4cc;
+  font-size: 13px;
+}
+
+.fb-dlg-tip {
+  margin-bottom: 16px;
+}
+
+.fb-dlg-form {
+  margin-top: 4px;
+}
+
+.fb-field-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #909399;
+  line-height: 1.45;
 }
 
 .data-table :deep(.el-table__header th) {
@@ -611,5 +911,8 @@ onMounted(async () => {
   margin-top: 16px;
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
 }
 </style>

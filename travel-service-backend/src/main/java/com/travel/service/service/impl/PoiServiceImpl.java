@@ -4,8 +4,10 @@ import com.travel.service.entity.Checkin;
 import com.travel.service.entity.Favorite;
 import com.travel.service.mapper.CheckinMapper;
 import com.travel.service.mapper.FavoriteMapper;
+import com.travel.service.mapper.HomeHotPoiMapper;
 import com.travel.service.mapper.PoiMapper;
 import com.travel.service.service.PoiService;
+import com.travel.service.vo.HomeHotRecommendItemVO;
 import com.travel.service.vo.PoiCardVO;
 import com.travel.service.vo.PoiDetailVO;
 import org.springframework.beans.BeanUtils;
@@ -26,6 +28,9 @@ public class PoiServiceImpl implements PoiService {
     private PoiMapper poiMapper;
 
     @Autowired
+    private HomeHotPoiMapper homeHotPoiMapper;
+
+    @Autowired
     private FavoriteMapper favoriteMapper;
 
     @Autowired
@@ -41,6 +46,11 @@ public class PoiServiceImpl implements PoiService {
             fillCoverImage(vo);
         }
         return rows;
+    }
+
+    @Override
+    public List<HomeHotRecommendItemVO> listHomeHotRecommend() {
+        return homeHotPoiMapper.selectMiniListed();
     }
 
     @Override

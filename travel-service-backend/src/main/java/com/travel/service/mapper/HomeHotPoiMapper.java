@@ -1,6 +1,7 @@
 package com.travel.service.mapper;
 
 import com.travel.service.entity.HomeHotPoi;
+import com.travel.service.vo.HomeHotRecommendItemVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -10,6 +11,9 @@ import java.util.List;
 public interface HomeHotPoiMapper {
 
     List<HomeHotPoi> selectAllOrdered();
+
+    /** 小程序首页：仅启用槽位 + 上架 POI，按 slot_order */
+    List<HomeHotRecommendItemVO> selectMiniListed();
 
     HomeHotPoi findById(@Param("id") long id);
 

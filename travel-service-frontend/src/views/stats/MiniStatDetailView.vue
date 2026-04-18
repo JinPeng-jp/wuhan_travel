@@ -1,10 +1,10 @@
 <template>
   <div class="detail-page">
-    <el-page-header class="page-hd" @back="goBack">
-      <template #content>
-        <span class="hd-title">{{ headline }}</span>
+    <AdminPageHero label="统计信息" :title="headline" description="分页浏览汇总流水；从数据概览页点击指标卡片进入。">
+      <template #end>
+        <el-button size="large" :icon="ArrowLeft" @click="goBack">返回概览</el-button>
       </template>
-    </el-page-header>
+    </AdminPageHero>
 
     <el-card class="card" shadow="hover" v-loading="loading">
       <!-- 详情页浏览 -->
@@ -123,6 +123,8 @@
 <script setup lang="ts">
 import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ArrowLeft } from '@element-plus/icons-vue'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 import type { TagProps } from 'element-plus'
 import * as api from '@/api/adminStats'
 import type {
@@ -272,17 +274,6 @@ onMounted(() => load())
   max-width: 1180px;
   margin: 0 auto;
   padding: 8px 4px 40px;
-}
-
-.page-hd {
-  margin-bottom: 16px;
-}
-
-.hd-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #0f172a;
-  letter-spacing: 0.02em;
 }
 
 .card {

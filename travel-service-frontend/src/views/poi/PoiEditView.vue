@@ -1,16 +1,15 @@
 <template>
   <div class="poi-edit-page">
-    <el-card class="main-card" shadow="hover">
-      <template #header>
-        <div class="head">
-          <div class="head-text">
-            <h2 class="title">{{ isNew ? '新建地点' : '编辑地点' }}</h2>
-            <p class="subtitle">玩转武汉 · 多标签归类；列表/详情主分类由<strong>排序权重最高</strong>的标签决定。图片 OSS：<code>figure/poi_ID_1/2</code></p>
-          </div>
-          <el-button @click="back">返回列表</el-button>
-        </div>
+    <AdminPageHero label="玩转武汉" :title="isNew ? '新建地点' : '编辑地点'">
+      <template #description>
+        多标签归类；列表/详情主分类由<strong>排序权重最高</strong>的标签决定。图片 OSS：<code>figure/poi_ID_1/2</code>
       </template>
+      <template #end>
+        <el-button size="large" @click="back">返回列表</el-button>
+      </template>
+    </AdminPageHero>
 
+    <el-card class="main-card" shadow="hover">
       <el-tabs v-model="activeTab" type="border-card" class="edit-tabs">
         <el-tab-pane label="基本信息" name="basic">
           <el-form ref="formRef" v-loading="loading" :model="form" :rules="rules" label-width="120px" class="edit-form">
@@ -145,6 +144,7 @@ import * as poiApi from '@/api/adminPoi'
 import * as catApi from '@/api/adminPoiCategory'
 import type { PoiSpot, PoiCategory } from '@/types/admin'
 import CommentManagePanel from '@/components/admin/CommentManagePanel.vue'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 type SlotNum = 1 | 2
 
@@ -357,28 +357,7 @@ onMounted(async () => {
 }
 
 .main-card {
-  border-radius: 12px;
   border: none;
-}
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.title {
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.subtitle {
-  margin: 0;
-  font-size: 13px;
-  color: #909399;
-  line-height: 1.55;
 }
 
 .tag-select {

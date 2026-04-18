@@ -1,0 +1,83 @@
+<navigation-bar title="热门推荐" back="{{true}}" color="#fff" background="#0f766e"></navigation-bar>
+
+<scroll-view scroll-y class="hr-scroll" enhanced="{{true}}">
+  <view class="hr-intro">
+    <text class="hr-intro-line">精选玩转武汉地点，与首页横滑顺序一致</text>
+  </view>
+
+  <view class="hr-chip-row">
+    <view
+      wx:for="{{tagChips}}"
+      wx:key="key"
+      class="hr-chip {{filterCode === item.key ? 'hr-chip-on' : ''}}"
+      bindtap="onChipTap"
+      data-key="{{item.key}}"
+    >
+      {{item.label}}
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="hr-loading">加载中…</view>
+
+  <view wx:elif="{{hotLeft.length || hotRight.length}}" class="hr-masonry">
+    <view class="hr-col">
+      <view
+        class="hr-card"
+        wx:for="{{hotLeft}}"
+        wx:key="id"
+        bindtap="onCardTap"
+        data-id="{{item.id}}"
+      >
+        <view class="hr-cover-wrap {{item.coverTall ? 'is-tall' : ''}}">
+          <image wx:if="{{item.cover}}" class="hr-cover" src="{{item.cover}}" mode="aspectFill" />
+          <view wx:else class="hr-cover-ph"></view>
+          <text class="hr-badge" wx:if="{{item.badgeText}}">{{item.badgeText}}</text>
+        </view>
+        <text class="hr-card-title">{{item.title}}</text>
+        <view class="hr-card-foot">
+          <view class="hr-meta">
+            <text class="hr-meta-ic">📍</text>
+            <text class="hr-meta-text">{{item.categoryLabel}}</text>
+          </view>
+          <view class="hr-rating">
+            <text class="hr-rating-star">★</text>
+            <text>{{item.ratingShort}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="hr-col">
+      <view
+        class="hr-card"
+        wx:for="{{hotRight}}"
+        wx:key="id"
+        bindtap="onCardTap"
+        data-id="{{item.id}}"
+      >
+        <view class="hr-cover-wrap {{item.coverTall ? 'is-tall' : ''}}">
+          <image wx:if="{{item.cover}}" class="hr-cover" src="{{item.cover}}" mode="aspectFill" />
+          <view wx:else class="hr-cover-ph"></view>
+          <text class="hr-badge" wx:if="{{item.badgeText}}">{{item.badgeText}}</text>
+        </view>
+        <text class="hr-card-title">{{item.title}}</text>
+        <view class="hr-card-foot">
+          <view class="hr-meta">
+            <text class="hr-meta-ic">📍</text>
+            <text class="hr-meta-text">{{item.categoryLabel}}</text>
+          </view>
+          <view class="hr-rating">
+            <text class="hr-rating-star">★</text>
+            <text>{{item.ratingShort}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{!loading}}" class="hr-empty">暂无推荐位，请在管理端「热门推荐位」配置并启用</view>
+
+  <view wx:if="{{!loading && totalCount}}" class="hr-footer">
+    <text>共 {{totalCount}} 个地点</text>
+  </view>
+  <view class="hr-bottom-spacer"></view>
+</scroll-view>

@@ -56,7 +56,7 @@
             </template>
             <el-menu-item index="/home-hot">
               <el-icon><TrendCharts /></el-icon>
-              <span>首页热门 POI</span>
+              <span>热门推荐位</span>
             </el-menu-item>
             <el-menu-item index="/banner">
               <el-icon><Picture /></el-icon>
@@ -117,16 +117,16 @@
     </el-aside>
 
     <el-container class="right-col">
-      <el-header class="header" height="56px">
+      <el-header class="header" height="58px">
         <div class="header-left">
-          <el-breadcrumb separator="/">
+          <el-breadcrumb class="top-crumb" separator="/">
             <el-breadcrumb-item :to="{ path: '/home' }">首页</el-breadcrumb-item>
             <el-breadcrumb-item v-if="breadcrumbTail">{{ breadcrumbTail }}</el-breadcrumb-item>
           </el-breadcrumb>
         </div>
         <div class="header-right">
           <div class="user-chip">
-            <el-avatar :size="36" class="user-avatar">{{ avatarLetter }}</el-avatar>
+            <el-avatar :size="38" class="user-avatar">{{ avatarLetter }}</el-avatar>
             <div class="user-lines">
               <span class="user-name">{{ displayName }}</span>
               <span class="user-tag">管理员</span>
@@ -441,19 +441,27 @@ function logout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 22px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid #e5e7eb;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  padding: 0 24px;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset;
 }
 
-.header-left :deep(.el-breadcrumb__inner) {
+.top-crumb :deep(.el-breadcrumb__inner) {
   font-weight: 500;
+  font-size: 13px;
+  color: #94a3b8;
 }
 
-.header-left :deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
-  color: #303133;
+.top-crumb :deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.top-crumb :deep(.el-breadcrumb__separator) {
+  color: #cbd5e1;
+  margin: 0 6px;
 }
 
 .header-right {
@@ -497,7 +505,17 @@ function logout() {
 }
 
 .logout-btn {
-  font-weight: 500;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-color: rgba(248, 113, 113, 0.45) !important;
+  background: rgba(254, 226, 226, 0.55) !important;
+  color: #b91c1c !important;
+}
+
+.logout-btn:hover {
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  background: rgba(254, 202, 202, 0.75) !important;
+  color: #991b1b !important;
 }
 
 .logout-ic {
@@ -507,10 +525,23 @@ function logout() {
 
 .main {
   --el-main-padding: 0;
-  min-height: calc(100vh - 56px);
-  background: linear-gradient(180deg, #eef2f6 0%, #e8edf3 40%, #f0f4f8 100%);
-  padding: 20px 22px 28px;
+  min-height: calc(100vh - 58px);
+  background:
+    radial-gradient(1200px 480px at 12% -10%, rgba(59, 130, 246, 0.06), transparent 55%),
+    radial-gradient(900px 400px at 96% 0%, rgba(20, 184, 166, 0.05), transparent 50%),
+    linear-gradient(180deg, #e8edf4 0%, #eef2f7 38%, #f4f7fb 100%);
+  padding: 22px 24px 32px;
   box-sizing: border-box;
+}
+
+.main :deep(.el-card) {
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 10px 36px rgba(15, 23, 42, 0.06);
+}
+
+.main :deep(.el-card__header) {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
 }
 
 .fade-slide-enter-active,

@@ -1,30 +1,14 @@
 <template>
   <div class="stats-page">
-    <section class="hero">
-      <div class="hero-inner">
-        <div class="hero-top">
-          <div class="hero-copy">
-            <p class="hero-kicker">统计信息</p>
-            <h1 class="hero-title">小程序 · 数据概览</h1>
-            <p class="hero-desc">
-              覆盖全站详情页浏览（玩转武汉各分类、活动、攻略、反馈等）、地点收藏与攻略点赞、玩转武汉地点打卡、地点与攻略评论。
-              详情页通过 <code>POST /api/user/page-view</code> 上报；点击各指标卡片可查看<strong>明细流水</strong>。
-            </p>
-          </div>
-          <el-button
-            class="hero-refresh"
-            type="primary"
-            plain
-            :icon="RefreshRight"
-            :loading="loading"
-            @click="load"
-          >
-            刷新数据
-          </el-button>
-        </div>
-        <div class="hero-blob" aria-hidden="true" />
-      </div>
-    </section>
+    <AdminPageHero label="统计信息" title="小程序 · 数据概览">
+      <template #description>
+        覆盖全站详情页浏览（玩转武汉各分类、活动、攻略、反馈等）、地点收藏与攻略点赞、玩转武汉地点打卡、地点与攻略评论。
+        详情页通过 <code>POST /api/user/page-view</code> 上报；点击各指标卡片可查看<strong>明细流水</strong>。
+      </template>
+      <template #end>
+        <el-button type="primary" plain :icon="RefreshRight" :loading="loading" @click="load">刷新数据</el-button>
+      </template>
+    </AdminPageHero>
 
     <div v-loading="loading" class="stats-body">
     <div class="metrics-grid">
@@ -304,6 +288,7 @@ import { computed, reactive, ref, onMounted, type ComputedRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { View, StarFilled, Stamp, ChatDotRound, RefreshRight, ArrowRight } from '@element-plus/icons-vue'
 import * as api from '@/api/adminStats'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 import type {
   ContentViewRankItem,
   ScenicHeatDashboard,
@@ -585,94 +570,8 @@ onMounted(() => load())
   padding: 4px 4px 40px;
 }
 
-.hero {
-  margin-bottom: 22px;
-  border-radius: 20px;
-  overflow: hidden;
-  background: linear-gradient(135deg, #0c4a6e 0%, #155e75 42%, #164e63 100%);
-  box-shadow: 0 20px 50px rgba(8, 47, 73, 0.35);
-}
-
-.hero-inner {
-  position: relative;
-  padding: 28px 32px 30px;
-  color: #f0f9ff;
-}
-
-.hero-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 18px;
-  position: relative;
-  z-index: 1;
-}
-
-.hero-refresh {
-  flex-shrink: 0;
-  border-color: rgba(255, 255, 255, 0.55) !important;
-  color: #e0f2fe !important;
-  background: rgba(15, 23, 42, 0.22) !important;
-  font-weight: 600;
-}
-
-.hero-refresh:hover {
-  border-color: rgba(255, 255, 255, 0.85) !important;
-  background: rgba(15, 23, 42, 0.35) !important;
-  color: #fff !important;
-}
-
 .stats-body {
   min-height: 120px;
-}
-
-.hero-blob {
-  position: absolute;
-  right: -40px;
-  top: -60px;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.45), transparent 65%);
-  pointer-events: none;
-}
-
-.hero-copy {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  min-width: 220px;
-  max-width: 860px;
-}
-
-.hero-kicker {
-  margin: 0 0 10px;
-  font-size: 13px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-
-.hero-title {
-  margin: 0 0 12px;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.hero-desc {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.65;
-  opacity: 0.9;
-}
-
-.hero-desc code {
-  font-size: 12px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: rgba(15, 23, 42, 0.35);
 }
 
 .metrics-grid {

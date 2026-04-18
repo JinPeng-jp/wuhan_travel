@@ -45,6 +45,7 @@ com\travel\service\service\admin\AdminFeedbackService.class
 com\travel\service\mapper\HomeHotPoiMapper.class
 com\travel\service\service\admin\impl\AdminAuthServiceImpl.class
 com\travel\service\config\AliyunOssProperties.class
+com\travel\service\vo\HomeHotRecommendItemVO.class
 com\travel\service\service\storage\AliyunOssStorageService.class
 com\travel\service\config\AdminWebMvcConfig.class
 com\travel\service\entity\FeedbackMessage.class

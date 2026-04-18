@@ -1,20 +1,18 @@
 <template>
   <div class="cat-page">
-    <section class="hero">
-      <div class="hero-text">
-        <p class="hero-kicker">玩转武汉</p>
-        <h1 class="hero-title">标签管理</h1>
-        <p class="hero-desc">
-          标签即小程序首页各分类入口的 <code>categoryCode</code>；地点可绑定多个标签。新增后请在
-          <el-link type="primary" class="hero-link" @click="$router.push('/wuhan/locations')">地点管理</el-link>
-          中勾选。
-        </p>
-      </div>
-      <el-button type="primary" size="large" class="hero-btn" @click="openCreate">
-        <el-icon><Plus /></el-icon>
-        新增标签
-      </el-button>
-    </section>
+    <AdminPageHero label="玩转武汉" title="标签管理">
+      <template #description>
+        标签即小程序首页各分类入口的 <code>categoryCode</code>；地点可绑定多个标签。新增后请在
+        <el-link type="primary" @click="$router.push('/wuhan/locations')">地点管理</el-link>
+        中勾选。
+      </template>
+      <template #end>
+        <el-button type="primary" size="large" @click="openCreate">
+          <el-icon><Plus /></el-icon>
+          新增标签
+        </el-button>
+      </template>
+    </AdminPageHero>
 
     <el-card class="panel" shadow="hover">
       <div class="panel-head">
@@ -205,6 +203,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { Plus, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 import * as api from '@/api/adminPoiCategory'
 import type { PoiCategory } from '@/types/admin'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 const loading = ref(false)
 const orderBusy = ref(false)
@@ -381,69 +380,6 @@ onMounted(() => load())
   max-width: 1120px;
   margin: 0 auto;
   padding: 4px 4px 36px;
-}
-
-.hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 20px;
-  padding: 24px 26px;
-  border-radius: 18px;
-  background: linear-gradient(125deg, #0f172a 0%, #1e3a5f 45%, #134e4a 100%);
-  color: #f8fafc;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
-}
-
-.hero-text {
-  flex: 1;
-  min-width: 220px;
-}
-
-.hero-kicker {
-  margin: 0 0 8px;
-  font-size: 12px;
-  letter-spacing: 0.35em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-
-.hero-title {
-  margin: 0 0 10px;
-  font-size: 26px;
-  font-weight: 700;
-}
-
-.hero-desc {
-  margin: 0;
-  max-width: 640px;
-  font-size: 14px;
-  line-height: 1.65;
-  opacity: 0.9;
-}
-
-.hero-desc code {
-  font-size: 12px;
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: rgba(15, 23, 42, 0.45);
-}
-
-.hero-link {
-  font-weight: 600;
-  vertical-align: baseline;
-}
-
-.hero-link :deep(.el-link__inner) {
-  color: #7dd3fc !important;
-}
-
-.hero-btn {
-  border-radius: 12px;
-  padding: 12px 22px;
-  font-weight: 600;
 }
 
 .panel {

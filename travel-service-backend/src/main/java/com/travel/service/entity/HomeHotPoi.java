@@ -17,4 +17,6 @@ public class HomeHotPoi {
 
     private transient String poiName;
     private transient String coverImage;
+    /** 玩转武汉主分类名称（poi_spot.category_id → poi_category） */
+    private transient String categoryName;
 }

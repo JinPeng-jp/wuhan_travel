@@ -5,6 +5,7 @@ import com.travel.service.mapper.PoiCategoryMapper;
 import com.travel.service.service.PoiService;
 import com.travel.service.service.UserBanService;
 import com.travel.service.service.UserBanService.WriteBlock;
+import com.travel.service.vo.HomeHotRecommendItemVO;
 import com.travel.service.vo.PoiCardVO;
 import com.travel.service.vo.PoiDetailVO;
 import com.travel.service.vo.Result;
@@ -32,6 +33,12 @@ public class PoiController {
     @GetMapping("/categories")
     public Result<List<PoiCategory>> categories() {
         return Result.success(poiCategoryMapper.selectEnabledOrdered());
+    }
+
+    /** 小程序首页「热门推荐」：与管理端 home_hot_poi 一致 */
+    @GetMapping("/home-hot")
+    public Result<List<HomeHotRecommendItemVO>> homeHotRecommend() {
+        return Result.success(poiService.listHomeHotRecommend());
     }
 
     @GetMapping("/list")

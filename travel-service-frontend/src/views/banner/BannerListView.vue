@@ -1,23 +1,20 @@
 <template>
   <div class="banner-page">
-    <el-card class="banner-card" shadow="hover">
-      <template #header>
-        <div class="head">
-          <div class="head-text">
-            <h2 class="title">首页轮播图</h2>
-            <p class="subtitle">
-              用户点击轮播会进入所选景点详情。图片上传到 OSS 后为
-              <code>figure/banner_编号.jpg（或 .png / .webp）</code>
-              ，后缀与上传文件一致。
-            </p>
-          </div>
-          <el-button type="primary" @click="openEdit()">
-            <el-icon class="btn-icon"><Plus /></el-icon>
-            新建
-          </el-button>
-        </div>
+    <AdminPageHero label="热门推荐" title="首页轮播图">
+      <template #description>
+        用户点击轮播会进入所选景点详情。图片上传到 OSS 后为
+        <code>figure/banner_编号.jpg（或 .png / .webp）</code>
+        ，后缀与上传文件一致。
       </template>
+      <template #end>
+        <el-button type="primary" size="large" @click="openEdit()">
+          <el-icon class="btn-icon"><Plus /></el-icon>
+          新建轮播
+        </el-button>
+      </template>
+    </AdminPageHero>
 
+    <el-card class="banner-card" shadow="hover">
       <el-table
         v-loading="loading"
         :data="rows"
@@ -122,6 +119,7 @@ import * as api from '@/api/adminBanner'
 import * as scenicApi from '@/api/adminScenic'
 import type { Banner } from '@/types/admin'
 import { formatCnDateTime } from '@/utils/datetime'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 const loading = ref(false)
 const saving = ref(false)
@@ -274,44 +272,8 @@ onMounted(async () => {
 }
 
 .banner-card {
-  border-radius: 12px;
   border: none;
   overflow: hidden;
-}
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.head-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.title {
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-  letter-spacing: 0.02em;
-}
-
-.subtitle {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.6;
-  color: #909399;
-}
-
-.subtitle code {
-  font-size: 12px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: #f4f4f5;
-  color: #606266;
 }
 
 .btn-icon {

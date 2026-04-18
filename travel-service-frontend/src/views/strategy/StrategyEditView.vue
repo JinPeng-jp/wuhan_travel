@@ -1,12 +1,12 @@
 <template>
   <div class="page">
-    <el-card shadow="hover" class="card">
-      <template #header>
-        <div class="head">
-          <h2 class="title">{{ isNew ? '新建攻略' : '编辑攻略' }}</h2>
-          <el-button @click="router.push('/strategy')">返回</el-button>
-        </div>
+    <AdminPageHero label="精选攻略" :title="isNew ? '新建攻略' : '编辑攻略'" description="维护标题、封面与正文；发布后在小程序攻略频道展示。">
+      <template #end>
+        <el-button size="large" @click="router.push('/strategy')">返回列表</el-button>
       </template>
+    </AdminPageHero>
+
+    <el-card shadow="hover" class="card">
       <el-tabs v-model="tab" type="border-card">
         <el-tab-pane label="内容" name="main">
           <el-form v-loading="loading" :model="form" label-width="100px" class="form">
@@ -61,6 +61,7 @@ import type { UploadRequestOptions } from 'element-plus'
 import * as api from '@/api/adminStrategy'
 import type { Strategy } from '@/types/admin'
 import CommentManagePanel from '@/components/admin/CommentManagePanel.vue'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -151,18 +152,7 @@ onMounted(() => load())
   padding: 8px 4px 28px;
 }
 .card {
-  border-radius: 12px;
   border: none;
-}
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
 }
 .form {
   padding-top: 8px;

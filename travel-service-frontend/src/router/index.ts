@@ -97,7 +97,7 @@ const router = createRouter({
         {
           path: 'home-hot',
           name: 'home-hot',
-          meta: { title: '首页热门' },
+          meta: { title: '热门推荐' },
           component: () => import('@/views/home-hot/HomeHotListView.vue'),
         },
         { path: 'map-config', redirect: '/wuhan/stats/scenic' },

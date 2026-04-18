@@ -88,6 +88,7 @@ D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\se
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\entity\Feedback.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\admin\impl\AdminScenicServiceImpl.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\mapper\PoiMapper.java
+D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\vo\HomeHotRecommendItemVO.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\vo\ScenicStatRowVO.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\service\admin\AdminActivityService.java
 D:\web-ai-code\travel-service\travel-service-backend\src\main\java\com\travel\service\entity\Strategy.java

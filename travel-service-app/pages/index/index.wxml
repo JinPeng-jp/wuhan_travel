@@ -79,7 +79,7 @@
       </view>
     </view>
 
-    <!-- 热门推荐（数据与「特色景点」同源：热门景点接口） -->
+    <!-- 热门推荐：与管理端「热门推荐位」home_hot_poi 一致，点击进入 POI 详情 -->
     <view class="block">
       <view class="block-head">
         <view class="block-title-wrap">

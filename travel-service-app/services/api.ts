@@ -47,6 +47,11 @@ export const api = {
     return request('/api/scenic/hot', 'GET');
   },
 
+  /** 首页「热门推荐」横滑：与管理端 home_hot_poi 槽位一致（玩转武汉 POI） */
+  getHomeHotRecommend: () => {
+    return request('/api/poi/home-hot', 'GET');
+  },
+
   getScenicDetail: (id: number) => {
     return request(`/api/scenic/detail/${id}`, 'GET');
   },

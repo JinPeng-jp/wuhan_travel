@@ -1,18 +1,15 @@
 <template>
   <div class="page">
-    <el-card shadow="hover" class="card">
-      <template #header>
-        <div class="head">
-          <div>
-            <h2 class="title">活动日历</h2>
-            <p class="sub">维护首页与日历活动数据</p>
-          </div>
-          <el-button type="primary" @click="router.push('/activity/edit/new')">
-            <el-icon><Plus /></el-icon>
-            新建活动
-          </el-button>
-        </div>
+    <AdminPageHero label="活动日历" title="活动管理" description="维护首页与日历活动数据；与小程序活动入口联动。">
+      <template #end>
+        <el-button type="primary" size="large" @click="router.push('/activity/edit/new')">
+          <el-icon><Plus /></el-icon>
+          新建活动
+        </el-button>
       </template>
+    </AdminPageHero>
+
+    <el-card shadow="hover" class="card">
       <el-form :inline="true" class="filters">
         <el-form-item label="关键词">
           <el-input v-model="filters.keyword" clearable class="w220" />
@@ -67,6 +64,7 @@ import { ElMessageBox } from 'element-plus'
 import { Plus, Search } from '@element-plus/icons-vue'
 import * as api from '@/api/adminActivity'
 import type { Activity } from '@/types/admin'
+import AdminPageHero from '@/components/admin/AdminPageHero.vue'
 
 const router = useRouter()
 const loading = ref(false)
@@ -123,23 +121,7 @@ onMounted(() => load())
   padding: 8px 4px 28px;
 }
 .card {
-  border-radius: 12px;
   border: none;
-}
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-.title {
-  margin: 0 0 6px;
-  font-size: 20px;
-  font-weight: 600;
-}
-.sub {
-  margin: 0;
-  font-size: 13px;
-  color: #909399;
 }
 .filters {
   margin-bottom: 16px;
