@@ -1,5 +1,7 @@
 package com.travel.service.controller;
 
+import com.travel.service.entity.PoiCategory;
+import com.travel.service.mapper.PoiCategoryMapper;
 import com.travel.service.service.PoiService;
 import com.travel.service.service.UserBanService;
 import com.travel.service.service.UserBanService.WriteBlock;
@@ -21,7 +23,16 @@ public class PoiController {
     private PoiService poiService;
 
     @Autowired
+    private PoiCategoryMapper poiCategoryMapper;
+
+    @Autowired
     private UserBanService userBanService;
+
+    /** 小程序首页/地图：启用标签，顺序与后台 sort_order 一致 */
+    @GetMapping("/categories")
+    public Result<List<PoiCategory>> categories() {
+        return Result.success(poiCategoryMapper.selectEnabledOrdered());
+    }
 
     @GetMapping("/list")
     public Result<List<PoiCardVO>> list(@RequestParam(value = "categoryCode", required = false) String categoryCode) {

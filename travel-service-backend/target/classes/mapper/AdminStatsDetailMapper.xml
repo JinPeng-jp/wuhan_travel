@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.AdminStatsDetailMapper">
+
+    <select id="countPageViews" resultType="long">
+        SELECT COUNT(*) FROM `user_page_view`
+    </select>
+
+    <select id="selectPageViews" resultType="com.travel.service.vo.admin.StatPageViewRowVO">
+        SELECT v.id,
+               v.user_id AS userId,
+               u.nickname AS userNickname,
+               v.target_type AS targetType,
+               v.target_id AS targetId,
+               (CASE v.target_type
+                    WHEN 'SCENIC' THEN (SELECT s.name FROM `scenic_spot` s WHERE s.id = v.target_id LIMIT 1)
+                    WHEN 'POI' THEN (SELECT p.name FROM `poi_spot` p WHERE p.id = v.target_id LIMIT 1)
+                    WHEN 'ACTIVITY' THEN (SELECT a.title FROM `activity` a WHERE a.id = v.target_id LIMIT 1)
+                    WHEN 'STRATEGY' THEN (SELECT st.title FROM `strategy` st WHERE st.id = v.target_id LIMIT 1)
+                    WHEN 'FEEDBACK' THEN CONCAT('反馈 #', v.target_id)
+                    ELSE CONCAT(IFNULL(v.target_type, '?'), ' #', IFNULL(v.target_id, 0))
+                   END) AS targetTitle,
+               (CASE v.target_type
+                    WHEN 'ACTIVITY' THEN '活动日历'
+                    WHEN 'STRATEGY' THEN '精选攻略'
+                    WHEN 'FEEDBACK' THEN '反馈与投诉'
+                    WHEN 'SCENIC' THEN '玩转武汉·特色景点'
+                    WHEN 'POI' THEN CONCAT('玩转武汉·', IFNULL(pvc.name, '地点'))
+                    ELSE CONCAT('其他·', IFNULL(v.target_type, '?'))
+                   END) AS contentTypeLabel,
+               v.create_time AS createTime
+        FROM `user_page_view` v
+                 LEFT JOIN `user` u ON u.id = v.user_id
+                 LEFT JOIN `poi_spot` pv ON v.target_type = 'POI' AND pv.id = v.target_id
+                 LEFT JOIN `poi_category` pvc ON pvc.id = pv.category_id
+        ORDER BY v.create_time DESC, v.id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countFavLikes" resultType="long">
+        SELECT (SELECT COUNT(*) FROM `favorite` WHERE poi_id IS NOT NULL)
+                   + (SELECT COUNT(*) FROM `strategy_user_like`)
+    </select>
+
+    <select id="selectFavLikes" resultType="com.travel.service.vo.admin.StatFavLikeRowVO">
+        SELECT * FROM (
+                          SELECT f.id,
+                                 'POI_FAVORITE' AS kind,
+                                 f.user_id AS userId,
+                                 u.nickname AS userNickname,
+                                 p.name AS targetTitle,
+                                 f.poi_id AS refId,
+                                 f.create_time AS createTime
+                          FROM `favorite` f
+                                   LEFT JOIN `user` u ON u.id = f.user_id
+                                   LEFT JOIN `poi_spot` p ON p.id = f.poi_id
+                          WHERE f.poi_id IS NOT NULL
+                          UNION ALL
+                          SELECT sul.id,
+                                 'STRATEGY_LIKE' AS kind,
+                                 sul.user_id AS userId,
+                                 u2.nickname AS userNickname,
+                                 st.title AS targetTitle,
+                                 sul.strategy_id AS refId,
+                                 sul.create_time AS createTime
+                          FROM `strategy_user_like` sul
+                                   LEFT JOIN `user` u2 ON u2.id = sul.user_id
+                                   LEFT JOIN `strategy` st ON st.id = sul.strategy_id
+                      ) t
+        ORDER BY t.createTime DESC, t.id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countPoiCheckins" resultType="long">
+        SELECT COUNT(*) FROM `checkin` WHERE poi_id IS NOT NULL
+    </select>
+
+    <select id="selectPoiCheckins" resultType="com.travel.service.vo.admin.StatPoiCheckinRowVO">
+        SELECT c.id,
+               c.user_id AS userId,
+               u.nickname AS userNickname,
+               c.poi_id AS poiId,
+               p.name AS targetTitle,
+               CONCAT('玩转武汉·', IFNULL(pc.name, '地点')) AS contentTypeLabel,
+               c.create_time AS createTime
+        FROM `checkin` c
+                 LEFT JOIN `user` u ON u.id = c.user_id
+                 LEFT JOIN `poi_spot` p ON p.id = c.poi_id
+                 LEFT JOIN `poi_category` pc ON pc.id = p.category_id
+        WHERE c.poi_id IS NOT NULL
+        ORDER BY c.create_time DESC, c.id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countAppComments" resultType="long">
+        SELECT COUNT(*)
+        FROM `comment` c
+        WHERE (c.poi_id IS NOT NULL OR c.strategy_id IS NOT NULL)
+          AND c.status = 1
+    </select>
+
+    <select id="selectAppComments" resultType="com.travel.service.vo.admin.StatAppCommentRowVO">
+        SELECT c.id,
+               c.user_id AS userId,
+               u.nickname AS userNickname,
+               CASE WHEN c.strategy_id IS NOT NULL THEN 'STRATEGY' ELSE 'POI' END AS kind,
+               COALESCE(p.name, st.title, '') AS targetTitle,
+               LEFT(c.content, 160) AS contentPreview,
+               CASE WHEN c.strategy_id IS NOT NULL THEN '精选攻略'
+                    ELSE CONCAT('玩转武汉·', IFNULL(pcat.name, '地点'))
+                   END AS contentTypeLabel,
+               c.create_time AS createTime
+        FROM `comment` c
+                 LEFT JOIN `user` u ON u.id = c.user_id
+                 LEFT JOIN `poi_spot` p ON p.id = c.poi_id
+                 LEFT JOIN `poi_category` pcat ON pcat.id = p.category_id
+                 LEFT JOIN `strategy` st ON st.id = c.strategy_id
+        WHERE (c.poi_id IS NOT NULL OR c.strategy_id IS NOT NULL)
+          AND c.status = 1
+        ORDER BY c.create_time DESC, c.id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+</mapper>

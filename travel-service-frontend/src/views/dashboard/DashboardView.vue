@@ -159,7 +159,7 @@ const entries: {
     key: 'stats-scenic',
     to: '/wuhan/stats/scenic',
     name: '统计信息',
-    desc: '特色景点访问量、收藏、打卡与评论汇总',
+    desc: '全站浏览、收藏与点赞、地点打卡、评论汇总与明细',
     icon: DataLine,
     tone: 'tone-cyan',
   },

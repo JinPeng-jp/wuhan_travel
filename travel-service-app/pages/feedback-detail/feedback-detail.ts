@@ -1,4 +1,5 @@
 import api from '../../services/api';
+import { trackDetailPageView } from '../../utils/trackDetailView';
 import { formatDisplayTime } from '../../utils/datetime';
 
 const STORAGE_WX_LOGIN = 'wxProfileLogin';
@@ -50,6 +51,7 @@ Page({
       return;
     }
     this.setData({ id });
+    trackDetailPageView('FEEDBACK', id);
   },
 
   onShow() {

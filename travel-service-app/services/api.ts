@@ -51,6 +51,11 @@ export const api = {
     return request(`/api/scenic/detail/${id}`, 'GET');
   },
 
+  /** 启用中的 POI 标签，顺序与后台 sort_order 一致（小程序首页/地图/我的列表） */
+  getPoiCategories: () => {
+    return request('/api/poi/categories', 'GET');
+  },
+
   getPoiList: (categoryCode: string) => {
     const c = encodeURIComponent(categoryCode);
     return request(`/api/poi/list?categoryCode=${c}`, 'GET');
@@ -139,7 +144,36 @@ export const api = {
   submitFeedbackUnsatisfied: (id: number, note?: string) => {
     return request(`/api/user/feedback/${id}/unsatisfied`, 'POST', note ? { note } : {});
   },
+
+  /** 详情页浏览上报（失败静默，不打断用户） */
+  postPageView: (body: { targetType: string; targetId: number; clientTs?: number }) => {
+    return silentPost('/api/user/page-view', body);
+  },
 };
+
+function silentPost(url: string, data: any): Promise<any> {
+  const userId = wx.getStorageSync('userId');
+  return new Promise((resolve, reject) => {
+    wx.request({
+      url: BASE_URL + url,
+      method: 'POST',
+      data,
+      header: {
+        'Content-Type': 'application/json',
+        'X-User-Id': userId ? String(userId) : '',
+      },
+      success: (res: any) => {
+        const result = res.data;
+        if (res.statusCode === 200 && result.code === 0) {
+          resolve(result.data);
+        } else {
+          reject(result);
+        }
+      },
+      fail: (err) => reject(err),
+    });
+  });
+}
 
 // Global request wrapper with auth
 function request(url: string, method: 'GET' | 'POST' = 'GET', data?: any): Promise<any> {

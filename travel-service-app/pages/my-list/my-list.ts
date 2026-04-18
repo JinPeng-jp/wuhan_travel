@@ -2,6 +2,7 @@
 import api from '../../services/api';
 import { formatDisplayTime } from '../../utils/datetime';
 import { resolveMediaUrl } from '../../utils/media';
+import { categoryCodesInDisplayOrder } from '../../utils/poiCategoryUi';
 import { buildMyListSections, type MyListSection } from '../../utils/myListSections';
 
 const STORAGE_WX_LOGIN = 'wxProfileLogin';
@@ -70,7 +71,14 @@ Page({
         return base;
       });
 
-      const sections = buildMyListSections(list, type);
+      let catOrder: string[] | undefined;
+      try {
+        const cats = await api.getPoiCategories();
+        catOrder = categoryCodesInDisplayOrder(Array.isArray(cats) ? cats : []);
+      } catch {
+        catOrder = undefined;
+      }
+      const sections = buildMyListSections(list, type, catOrder);
       this.setData({ list, sections });
     } catch (err: any) {
       console.error('获取列表失败:', err);

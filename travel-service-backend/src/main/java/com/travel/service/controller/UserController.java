@@ -8,8 +8,10 @@ import com.travel.service.mapper.UserMapper;
 import com.travel.service.mapper.CheckinMapper;
 import com.travel.service.mapper.FavoriteMapper;
 import com.travel.service.mapper.CommentMapper;
+import com.travel.service.entity.UserPageView;
 import com.travel.service.mapper.FeedbackMapper;
 import com.travel.service.mapper.FeedbackMessageMapper;
+import com.travel.service.mapper.UserPageViewMapper;
 import com.travel.service.entity.Feedback;
 import com.travel.service.entity.FeedbackMessage;
 import com.travel.service.vo.user.UserFeedbackDetailVo;
@@ -23,7 +25,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/user")
@@ -50,6 +56,12 @@ public class UserController {
 
     @Autowired
     private UserBanService userBanService;
+
+    @Autowired
+    private UserPageViewMapper userPageViewMapper;
+
+    private static final Set<String> PAGE_VIEW_TYPES = Set.of(
+            "SCENIC", "POI", "ACTIVITY", "STRATEGY", "FEEDBACK");
 
     /** 用于确认当前运行的是本项目的最新后端（小程序可先请求此地址） */
     @GetMapping("/ping")
@@ -98,6 +110,35 @@ public class UserController {
             System.out.println("更新用户: " + user.getId());
         }
         return Result.success(user);
+    }
+
+    /**
+     * 小程序详情页浏览上报；需已登录（X-User-Id）。每次进入详情页记一条，同一用户多次进入累计多次。
+     */
+    @PostMapping("/page-view")
+    public Result<Map<String, Object>> recordPageView(@RequestBody PageViewRequest req,
+                                                      @RequestHeader(value = "X-User-Id", required = false) Long userId) {
+        Map<String, Object> body = new HashMap<>();
+        if (userId == null || userId <= 0) {
+            body.put("recorded", false);
+            body.put("reason", "no_user");
+            return Result.success(body);
+        }
+        if (req == null || req.getTargetId() == null || req.getTargetId() <= 0) {
+            return Result.error(400, "targetId 无效");
+        }
+        String type = req.getTargetType() == null ? "" : req.getTargetType().trim().toUpperCase(Locale.ROOT);
+        if (!PAGE_VIEW_TYPES.contains(type)) {
+            return Result.error(400, "非法 targetType");
+        }
+        UserPageView row = new UserPageView();
+        row.setUserId(userId);
+        row.setTargetType(type);
+        row.setTargetId(req.getTargetId());
+        row.setClientTs(req.getClientTs());
+        userPageViewMapper.insert(row);
+        body.put("recorded", true);
+        return Result.success(body);
     }
 
     @PostMapping("/feedback")
@@ -342,5 +383,35 @@ public class UserController {
             list.add(m);
         }
         return list;
+    }
+
+    public static class PageViewRequest {
+        private String targetType;
+        private Long targetId;
+        private Long clientTs;
+
+        public String getTargetType() {
+            return targetType;
+        }
+
+        public void setTargetType(String targetType) {
+            this.targetType = targetType;
+        }
+
+        public Long getTargetId() {
+            return targetId;
+        }
+
+        public void setTargetId(Long targetId) {
+            this.targetId = targetId;
+        }
+
+        public Long getClientTs() {
+            return clientTs;
+        }
+
+        public void setClientTs(Long clientTs) {
+            this.clientTs = clientTs;
+        }
     }
 }

@@ -4,22 +4,22 @@
 
     <select id="findAll" resultType="com.travel.service.entity.Banner">
         SELECT id, image_url AS imageUrl, link_type AS linkType, link_id AS linkId, create_time AS createTime
-        FROM banner
+        FROM `banner`
         ORDER BY id ASC
     </select>
 
     <select id="findById" resultType="com.travel.service.entity.Banner">
         SELECT id, image_url AS imageUrl, link_type AS linkType, link_id AS linkId, create_time AS createTime
-        FROM banner WHERE id = #{id}
+        FROM `banner` WHERE id = #{id}
     </select>
 
     <insert id="insert" parameterType="com.travel.service.entity.Banner" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO banner (image_url, link_type, link_id)
+        INSERT INTO `banner` (image_url, link_type, link_id)
         VALUES (#{imageUrl}, #{linkType}, #{linkId})
     </insert>
 
     <update id="updateById" parameterType="com.travel.service.entity.Banner">
-        UPDATE banner
+        UPDATE `banner`
         SET image_url = #{imageUrl},
             link_type = #{linkType},
             link_id = #{linkId}
@@ -27,6 +27,6 @@
     </update>
 
     <delete id="deleteById">
-        DELETE FROM banner WHERE id = #{id}
+        DELETE FROM `banner` WHERE id = #{id}
     </delete>
 </mapper>

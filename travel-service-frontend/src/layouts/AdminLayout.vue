@@ -82,7 +82,7 @@
             </template>
             <el-menu-item index="/wuhan/stats/scenic">
               <el-icon><Histogram /></el-icon>
-              <span>特色景点数据</span>
+              <span>小程序数据统计</span>
             </el-menu-item>
           </el-sub-menu>
 

@@ -3,20 +3,20 @@
 <mapper namespace="com.travel.service.mapper.UserMapper">
     
     <select id="findByOpenid" resultType="com.travel.service.entity.User">
-        SELECT * FROM user WHERE openid = #{openid} LIMIT 1
+        SELECT * FROM `user` WHERE openid = #{openid} LIMIT 1
     </select>
     
     <insert id="insert" parameterType="com.travel.service.entity.User" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO user (openid, nickname, avatar)
+        INSERT INTO `user` (openid, nickname, avatar)
         VALUES (#{openid}, #{nickname}, #{avatar})
     </insert>
     
     <select id="findById" resultType="com.travel.service.entity.User">
-        SELECT * FROM user WHERE id = #{id}
+        SELECT * FROM `user` WHERE id = #{id}
     </select>
     
     <update id="update">
-        UPDATE user 
+        UPDATE `user` 
         SET nickname = #{nickname}, avatar = #{avatar}
         WHERE id = #{id}
     </update>
@@ -39,19 +39,19 @@
     </sql>
 
     <select id="countAdminPage" resultType="long">
-        SELECT COUNT(*) FROM user
+        SELECT COUNT(*) FROM `user`
         <include refid="AdminUserWhere"/>
     </select>
 
     <select id="selectAdminPage" resultType="com.travel.service.entity.User">
-        SELECT * FROM user
+        SELECT * FROM `user`
         <include refid="AdminUserWhere"/>
         ORDER BY id DESC
         LIMIT #{size} OFFSET #{offset}
     </select>
 
     <update id="updateStatus" parameterType="com.travel.service.entity.User">
-        UPDATE user
+        UPDATE `user`
         SET status = #{status},
             ban_reason = #{banReason},
             ban_until = #{banUntil}

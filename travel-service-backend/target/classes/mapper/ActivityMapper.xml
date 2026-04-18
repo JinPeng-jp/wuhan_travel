@@ -21,7 +21,7 @@
                a.create_time       AS createTime,
                p.latitude          AS venueLatitude,
                p.longitude         AS venueLongitude
-        FROM activity a
+        FROM `activity` a
                  LEFT JOIN poi_spot p ON p.id = a.venue_poi_id
     </sql>
 
@@ -51,7 +51,7 @@
     </sql>
 
     <select id="countPageAdmin" resultType="long">
-        SELECT COUNT(1) FROM activity a
+        SELECT COUNT(1) FROM `activity` a
         <include refid="AdminActivityWhere"/>
     </select>
 
@@ -63,14 +63,14 @@
     </select>
 
     <insert id="insert" parameterType="com.travel.service.entity.Activity" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO activity (title, tag, cover_image, venue_name, venue_poi_id, event_date, start_at, end_at,
+        INSERT INTO `activity` (title, tag, cover_image, venue_name, venue_poi_id, event_date, start_at, end_at,
                               description, fee_hint, organizer, traffic_tip, status, sort_weight)
         VALUES (#{title}, #{tag}, #{coverImage}, #{venueName}, #{venuePoiId}, #{eventDate}, #{startAt}, #{endAt},
                 #{description}, #{feeHint}, #{organizer}, #{trafficTip}, #{status}, #{sortWeight})
     </insert>
 
     <update id="updateById" parameterType="com.travel.service.entity.Activity">
-        UPDATE activity
+        UPDATE `activity`
         SET title = #{title},
             tag = #{tag},
             cover_image = #{coverImage},
@@ -93,7 +93,7 @@
         WHERE a.status = 1
           AND COALESCE(a.event_date, DATE(a.start_at)) IS NOT NULL
           AND COALESCE(a.event_date, DATE(a.start_at)) &gt;= #{fromDate}
-        ORDER BY COALESCE(a.event_date, DATE(a.start_at), '2099-12-31') ASC,
+        ORDER BY COALESCE(a.event_date, DATE(a.start_at), CAST('2099-12-31' AS DATE)) ASC,
                  a.start_at ASC,
                  a.sort_weight DESC,
                  a.id ASC

@@ -62,7 +62,7 @@
     <select id="selectFavoriteUsersPageByScenicId" resultType="com.travel.service.vo.admin.ScenicUserActionJoinRow">
         SELECT u.id AS userId, u.nickname AS nickname, u.openid AS openid, f.create_time AS createTime
         FROM favorite f
-        INNER JOIN user u ON f.user_id = u.id
+        INNER JOIN `user` u ON f.user_id = u.id
         WHERE f.scenic_id = #{scenicId}
         ORDER BY f.create_time DESC
         LIMIT #{size} OFFSET #{offset}
@@ -86,7 +86,7 @@
     <select id="selectFavoriteUsersPageByPoiId" resultType="com.travel.service.vo.admin.ScenicUserActionJoinRow">
         SELECT u.id AS userId, u.nickname AS nickname, u.openid AS openid, f.create_time AS createTime
         FROM favorite f
-        INNER JOIN user u ON f.user_id = u.id
+        INNER JOIN `user` u ON f.user_id = u.id
         WHERE f.poi_id = #{poiId}
         ORDER BY f.create_time DESC
         LIMIT #{size} OFFSET #{offset}

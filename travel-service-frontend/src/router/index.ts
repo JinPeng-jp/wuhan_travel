@@ -104,8 +104,14 @@ const router = createRouter({
         {
           path: 'wuhan/stats/scenic',
           name: 'wuhan-stats-scenic',
-          meta: { title: '特色景点统计' },
+          meta: { title: '小程序数据统计' },
           component: () => import('@/views/stats/StatisticsScenicView.vue'),
+        },
+        {
+          path: 'wuhan/stats/scenic/detail/:metric',
+          name: 'wuhan-stats-mini-detail',
+          meta: { title: '统计明细' },
+          component: () => import('@/views/stats/MiniStatDetailView.vue'),
         },
         {
           path: 'banner',

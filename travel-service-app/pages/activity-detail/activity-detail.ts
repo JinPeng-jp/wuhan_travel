@@ -1,4 +1,5 @@
 import api from '../../services/api';
+import { trackDetailPageView } from '../../utils/trackDetailView';
 import { resolveMediaUrl } from '../../utils/media';
 import { weekLabelCn } from '../../utils/activityUi';
 
@@ -17,6 +18,11 @@ Page({
     this.setData({ id });
     if (id) this.load();
     else this.setData({ loaded: true });
+  },
+
+  onShow() {
+    const id = Number(this.data.id);
+    if (id > 0) trackDetailPageView('ACTIVITY', id);
   },
 
   async load() {

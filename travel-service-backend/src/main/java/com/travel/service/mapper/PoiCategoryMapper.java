@@ -11,6 +11,9 @@ public interface PoiCategoryMapper {
 
     List<PoiCategory> selectAll();
 
+    /** 小程序端：仅启用，顺序与后台「标签管理」一致 */
+    List<PoiCategory> selectEnabledOrdered();
+
     PoiCategory findByCode(@Param("code") String code);
 
     int updateByCode(PoiCategory row);

@@ -11,7 +11,7 @@
         SELECT
         id, title, summary, cover_image AS coverImage, author_name AS authorName, tag,
         NULL AS content, like_count AS likeCount, status, published_at AS publishedAt, create_time AS createTime
-        FROM strategy
+        FROM `strategy`
         WHERE status = 1
         <if test="tag != null and tag != ''">
             AND tag = #{tag}
@@ -31,30 +31,30 @@
     <select id="selectPublishedById" resultType="com.travel.service.entity.Strategy">
         SELECT
         <include refid="StrategyColumns"/>
-        FROM strategy
+        FROM `strategy`
         WHERE id = #{id} AND status = 1
     </select>
 
     <update id="incrementLikeCount">
-        UPDATE strategy
+        UPDATE `strategy`
         SET like_count = like_count + 1
         WHERE id = #{id} AND status = 1
     </update>
 
     <insert id="insertUserLikeIgnore">
-        INSERT IGNORE INTO strategy_user_like (user_id, strategy_id)
+        INSERT IGNORE INTO `strategy_user_like` (user_id, strategy_id)
         VALUES (#{userId}, #{strategyId})
     </insert>
 
     <select id="countUserLike" resultType="int">
-        SELECT COUNT(1) FROM strategy_user_like
+        SELECT COUNT(1) FROM `strategy_user_like`
         WHERE user_id = #{userId} AND strategy_id = #{strategyId}
     </select>
 
     <select id="selectByIdAnyStatus" resultType="com.travel.service.entity.Strategy">
         SELECT
         <include refid="StrategyColumns"/>
-        FROM strategy
+        FROM `strategy`
         WHERE id = #{id}
     </select>
 
@@ -76,19 +76,19 @@
     <select id="selectPageAdmin" resultType="com.travel.service.entity.Strategy">
         SELECT
         <include refid="StrategyColumns"/>
-        FROM strategy
+        FROM `strategy`
         <include refid="AdminStrategyWhere"/>
         ORDER BY published_at DESC, id DESC
         LIMIT #{size} OFFSET #{offset}
     </select>
 
     <insert id="insert" parameterType="com.travel.service.entity.Strategy" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO strategy (title, summary, cover_image, author_name, tag, content, like_count, status, published_at)
+        INSERT INTO `strategy` (title, summary, cover_image, author_name, tag, content, like_count, status, published_at)
         VALUES (#{title}, #{summary}, #{coverImage}, #{authorName}, #{tag}, #{content}, #{likeCount}, #{status}, #{publishedAt})
     </insert>
 
     <update id="updateById" parameterType="com.travel.service.entity.Strategy">
-        UPDATE strategy
+        UPDATE `strategy`
         SET title = #{title},
             summary = #{summary},
             cover_image = #{coverImage},
@@ -102,6 +102,6 @@
     </update>
 
     <delete id="deleteById">
-        DELETE FROM strategy WHERE id = #{id}
+        DELETE FROM `strategy` WHERE id = #{id}
     </delete>
 </mapper>

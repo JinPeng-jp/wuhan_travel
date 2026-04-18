@@ -9,22 +9,22 @@
                content,
                create_time AS createTime,
                update_time AS updateTime
-        FROM comment_official_reply
+        FROM `comment_official_reply`
         WHERE comment_id = #{commentId}
         LIMIT 1
     </select>
 
     <insert id="insert" parameterType="com.travel.service.entity.CommentOfficialReply" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO comment_official_reply (comment_id, admin_user_id, content)
+        INSERT INTO `comment_official_reply` (comment_id, admin_user_id, content)
         VALUES (#{commentId}, #{adminUserId}, #{content})
     </insert>
 
     <delete id="deleteByCommentId">
-        DELETE FROM comment_official_reply WHERE comment_id = #{commentId}
+        DELETE FROM `comment_official_reply` WHERE comment_id = #{commentId}
     </delete>
 
     <update id="updateByCommentId" parameterType="com.travel.service.entity.CommentOfficialReply">
-        UPDATE comment_official_reply
+        UPDATE `comment_official_reply`
         SET content = #{content},
             admin_user_id = #{adminUserId}
         WHERE comment_id = #{commentId}

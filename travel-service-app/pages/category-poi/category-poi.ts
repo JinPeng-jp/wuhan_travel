@@ -64,9 +64,20 @@ Page({
     loaded: false,
   },
 
-  onLoad(q: Record<string, string>) {
+  async onLoad(q: Record<string, string>) {
     const raw = (q.code || '').trim().toUpperCase();
-    const navTitle = TITLE_MAP[raw] || '分类';
+    let navTitle = TITLE_MAP[raw] || '分类';
+    try {
+      const cats = await api.getPoiCategories();
+      if (Array.isArray(cats)) {
+        const row = cats.find((c: any) => String(c.code || '').toUpperCase() === raw);
+        if (row && (row.name || row.Name)) {
+          navTitle = String(row.name || row.Name).trim();
+        }
+      }
+    } catch {
+      /* 使用 TITLE_MAP */
+    }
     this.setData({
       code: raw,
       navTitle,

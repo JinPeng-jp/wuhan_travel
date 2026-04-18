@@ -5,20 +5,28 @@
     <select id="selectAll" resultType="com.travel.service.entity.PoiCategory">
         SELECT id, code, name, icon_key AS iconKey, icon_url AS iconUrl, map_icon_url AS mapIconUrl,
                sort_order AS sortOrder, status, create_time AS createTime
-        FROM poi_category
+        FROM `poi_category`
+        ORDER BY sort_order DESC, id ASC
+    </select>
+
+    <select id="selectEnabledOrdered" resultType="com.travel.service.entity.PoiCategory">
+        SELECT id, code, name, icon_key AS iconKey, icon_url AS iconUrl, map_icon_url AS mapIconUrl,
+               sort_order AS sortOrder, status, create_time AS createTime
+        FROM `poi_category`
+        WHERE status = 1
         ORDER BY sort_order DESC, id ASC
     </select>
 
     <select id="findByCode" resultType="com.travel.service.entity.PoiCategory">
         SELECT id, code, name, icon_key AS iconKey, icon_url AS iconUrl, map_icon_url AS mapIconUrl,
                sort_order AS sortOrder, status, create_time AS createTime
-        FROM poi_category
+        FROM `poi_category`
         WHERE UPPER(code) = UPPER(#{code})
         LIMIT 1
     </select>
 
     <update id="updateByCode" parameterType="com.travel.service.entity.PoiCategory">
-        UPDATE poi_category
+        UPDATE `poi_category`
         SET name = #{name},
             icon_key = #{iconKey},
             icon_url = #{iconUrl},
@@ -29,7 +37,7 @@
     </update>
 
     <insert id="insert" parameterType="com.travel.service.entity.PoiCategory" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO poi_category (code, name, icon_key, icon_url, map_icon_url, sort_order, status)
+        INSERT INTO `poi_category` (code, name, icon_key, icon_url, map_icon_url, sort_order, status)
         VALUES (#{code}, #{name}, #{iconKey}, #{iconUrl}, #{mapIconUrl}, #{sortOrder}, #{status})
     </insert>
 </mapper>

@@ -29,7 +29,7 @@
     
     <select id="findHotList" resultType="com.travel.service.entity.ScenicSpot">
         SELECT <include refid="ScenicColumns"/>
-        FROM scenic_spot
+        FROM `scenic_spot`
         WHERE is_hot = 1 AND status = 1
         ORDER BY sort_weight DESC, create_time DESC
         LIMIT 10
@@ -38,14 +38,14 @@
     <!-- 用户端详情/校验：仅上架 -->
     <select id="findById" resultType="com.travel.service.entity.ScenicSpot">
         SELECT <include refid="ScenicColumns"/>
-        FROM scenic_spot
+        FROM `scenic_spot`
         WHERE id = #{id} AND status = 1
     </select>
 
     <!-- 管理端：含下架 -->
     <select id="findByIdForAdmin" resultType="com.travel.service.entity.ScenicSpot">
         SELECT <include refid="ScenicColumns"/>
-        FROM scenic_spot
+        FROM `scenic_spot`
         WHERE id = #{id}
     </select>
 
@@ -63,21 +63,21 @@
                s.updated_at AS updatedAt, s.updated_by AS updatedBy, s.create_time AS createTime,
                (SELECT COUNT(*) FROM checkin ck WHERE ck.scenic_id = s.id) AS checkinCount,
                (SELECT COUNT(*) FROM favorite fv WHERE fv.scenic_id = s.id) AS favoriteCount
-        FROM scenic_spot s
+        FROM `scenic_spot` s
         <include refid="AdminPageWhere"/>
         ORDER BY s.sort_weight DESC, s.id ASC
         LIMIT #{size} OFFSET #{offset}
     </select>
     
     <insert id="insert" parameterType="com.travel.service.entity.ScenicSpot" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO scenic_spot (name, location, short_address, play_time, description, short_intro, cover_images, latitude, longitude, price_amount, price_label, is_hot, status, sort_weight)
+        INSERT INTO `scenic_spot` (name, location, short_address, play_time, description, short_intro, cover_images, latitude, longitude, price_amount, price_label, is_hot, status, sort_weight)
         VALUES (#{name}, #{location}, #{shortAddress}, #{playTime}, #{description}, #{shortIntro}, #{coverImages},
                 #{latitude}, #{longitude}, #{priceAmount}, #{priceLabel},
                 #{isHot}, #{status}, #{sortWeight})
     </insert>
 
     <update id="updateById" parameterType="com.travel.service.entity.ScenicSpot">
-        UPDATE scenic_spot
+        UPDATE `scenic_spot`
         SET name = #{name},
             location = #{location},
             short_address = #{shortAddress},
@@ -98,12 +98,12 @@
     </update>
 
     <delete id="deleteById">
-        DELETE FROM scenic_spot WHERE id = #{id}
+        DELETE FROM `scenic_spot` WHERE id = #{id}
     </delete>
     
     <select id="findByIds" resultType="com.travel.service.entity.ScenicSpot">
         SELECT <include refid="ScenicColumns"/>
-        FROM scenic_spot
+        FROM `scenic_spot`
         WHERE status = 1 AND id IN
         <foreach collection="ids" item="id" open="(" separator="," close=")">
             #{id}
@@ -121,29 +121,39 @@
                IFNULL(fv.cnt, 0) AS favoriteCount,
                IFNULL(ck.cnt, 0) AS checkinCount,
                IFNULL(cm.cnt, 0) AS commentCount
-        FROM scenic_spot s
-        LEFT JOIN poi_spot p ON p.legacy_scenic_id = s.id
+        FROM `scenic_spot` s
+        LEFT JOIN `poi_spot` p ON p.legacy_scenic_id = s.id
         LEFT JOIN (
-            SELECT target_id, COUNT(*) AS cnt
-            FROM user_page_view
-            WHERE target_type = 'POI'
-            GROUP BY target_id
-        ) vw ON vw.target_id = p.id
+            SELECT x.scenic_id, SUM(x.cnt) AS cnt
+            FROM (
+                SELECT v.target_id AS scenic_id, COUNT(*) AS cnt
+                FROM `user_page_view` v
+                WHERE v.target_type = 'SCENIC'
+                GROUP BY v.target_id
+                UNION ALL
+                SELECT p2.legacy_scenic_id AS scenic_id, COUNT(*) AS cnt
+                FROM `user_page_view` v2
+                INNER JOIN poi_spot p2 ON v2.target_type = 'POI' AND v2.target_id = p2.id
+                WHERE p2.legacy_scenic_id IS NOT NULL
+                GROUP BY p2.legacy_scenic_id
+            ) x
+            GROUP BY x.scenic_id
+        ) vw ON vw.scenic_id = s.id
         LEFT JOIN (
             SELECT scenic_id, COUNT(*) AS cnt
-            FROM favorite
+            FROM `favorite`
             WHERE scenic_id IS NOT NULL
             GROUP BY scenic_id
         ) fv ON fv.scenic_id = s.id
         LEFT JOIN (
             SELECT scenic_id, COUNT(*) AS cnt
-            FROM checkin
+            FROM `checkin`
             WHERE scenic_id IS NOT NULL
             GROUP BY scenic_id
         ) ck ON ck.scenic_id = s.id
         LEFT JOIN (
             SELECT scenic_id, COUNT(*) AS cnt
-            FROM comment
+            FROM `comment`
             WHERE scenic_id IS NOT NULL AND status != 3
             GROUP BY scenic_id
         ) cm ON cm.scenic_id = s.id

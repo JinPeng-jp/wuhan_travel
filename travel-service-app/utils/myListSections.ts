@@ -44,12 +44,22 @@ function sectionKeyForRow(row: any, listType: string): string {
   return 'SCENIC';
 }
 
-function sortIndex(key: string): number {
+function sortIndex(key: string, categoryOrder: string[]): number {
+  if (key === 'STRATEGY') return -1;
+  const custom = categoryOrder.indexOf(key);
+  if (custom >= 0) return custom;
   const i = (SECTION_ORDER as readonly string[]).indexOf(key);
-  return i === -1 ? 100 : i;
+  return i === -1 ? 500 + key.charCodeAt(0) : 100 + i;
 }
 
-export function buildMyListSections(rows: any[], listType: string): MyListSection[] {
+/**
+ * @param categoryOrder 后台启用标签的 code 顺序（不含 STRATEGY）；不传则沿用内置顺序
+ */
+export function buildMyListSections(rows: any[], listType: string, categoryOrder?: string[]): MyListSection[] {
+  const order =
+    categoryOrder && categoryOrder.length
+      ? categoryOrder.map((c) => String(c).toUpperCase())
+      : (SECTION_ORDER as readonly string[]).filter((k) => k !== 'STRATEGY');
   const buckets = new Map<string, any[]>();
   for (const row of rows || []) {
     const key = sectionKeyForRow(row, listType);
@@ -57,8 +67,8 @@ export function buildMyListSections(rows: any[], listType: string): MyListSectio
     buckets.get(key)!.push(row);
   }
   const keys = Array.from(buckets.keys()).sort((a, b) => {
-    const da = sortIndex(a);
-    const db = sortIndex(b);
+    const da = sortIndex(a, order);
+    const db = sortIndex(b, order);
     if (da !== db) return da - db;
     return a.localeCompare(b);
   });

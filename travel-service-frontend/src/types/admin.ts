@@ -179,6 +179,109 @@ export interface ScenicStatRow {
   commentCount: number
 }
 
+/** 全站 + 景点维度汇总（今日 / 近7日 / 累计） */
+export interface ScenicStatsSummary {
+  allDetailViewsTotal?: number | null
+  allDetailViewsToday?: number | null
+  allDetailViewsLast7?: number | null
+  scenicDetailViewsTotal?: number | null
+  scenicDetailViewsToday?: number | null
+  scenicDetailViewsLast7?: number | null
+  /** 玩转武汉 POI 收藏 + 攻略点赞 */
+  favLikeTotal?: number | null
+  favLikeToday?: number | null
+  favLikeLast7?: number | null
+  /** 玩转武汉 POI 打卡 */
+  poiCheckinTotal?: number | null
+  poiCheckinToday?: number | null
+  poiCheckinLast7?: number | null
+  /** 地点评论 + 攻略评论（status=1） */
+  appCommentTotal?: number | null
+  appCommentToday?: number | null
+  appCommentLast7?: number | null
+  favoriteTotal?: number | null
+  favoriteToday?: number | null
+  favoriteLast7?: number | null
+  checkinTotal?: number | null
+  checkinToday?: number | null
+  checkinLast7?: number | null
+  commentTotal?: number | null
+  commentToday?: number | null
+  commentLast7?: number | null
+}
+
+export interface StatPageViewRow {
+  id?: number
+  userId?: number | null
+  userNickname?: string | null
+  targetType?: string | null
+  targetId?: number | null
+  targetTitle?: string | null
+  /** 活动日历 / 精选攻略 / 玩转武汉·分类 / 反馈与投诉 */
+  contentTypeLabel?: string | null
+  createTime?: string | null
+}
+
+export interface StatFavLikeRow {
+  id?: number
+  kind?: string | null
+  userId?: number | null
+  userNickname?: string | null
+  targetTitle?: string | null
+  refId?: number | null
+  createTime?: string | null
+}
+
+export interface StatPoiCheckinRow {
+  id?: number
+  userId?: number | null
+  userNickname?: string | null
+  poiId?: number | null
+  targetTitle?: string | null
+  /** 玩转武汉·分类名 */
+  contentTypeLabel?: string | null
+  createTime?: string | null
+}
+
+export interface StatAppCommentRow {
+  id?: number
+  userId?: number | null
+  userNickname?: string | null
+  kind?: string | null
+  targetTitle?: string | null
+  contentPreview?: string | null
+  /** 精选攻略 或 玩转武汉·分类名 */
+  contentTypeLabel?: string | null
+  createTime?: string | null
+}
+
+export interface ScenicTrendPoint {
+  day: string
+  /** 全站详情页浏览（user_page_view 按日计数，与后端字段名 scenicViews 一致） */
+  scenicViews?: number | null
+  favorites?: number | null
+  checkins?: number | null
+  comments?: number | null
+}
+
+/** 按详情浏览量排序的单条内容（玩转武汉 / 活动 / 攻略） */
+export interface ContentViewRankItem {
+  refId?: number | null
+  /** 玩转武汉合并榜：POI / SCENIC */
+  refKind?: string | null
+  title?: string | null
+  coverImage?: string | null
+  viewCount?: number | null
+}
+
+export interface ScenicHeatDashboard {
+  summary: ScenicStatsSummary
+  trendLast7Days: ScenicTrendPoint[]
+  rankWuhanPoiByViews: ContentViewRankItem[]
+  rankActivityByViews: ContentViewRankItem[]
+  rankStrategyByViews: ContentViewRankItem[]
+}
+
 export interface FeedbackMessage {
   id?: number
   feedbackId?: number

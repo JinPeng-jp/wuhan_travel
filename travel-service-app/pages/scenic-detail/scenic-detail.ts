@@ -1,5 +1,6 @@
 // scenic-detail.ts - 优化版，底部固定输入框 + 美化评论
 import api from '../../services/api';
+import { trackDetailPageView } from '../../utils/trackDetailView';
 import { formatDisplayTime } from '../../utils/datetime';
 import { resolveMediaUrl } from '../../utils/media';
 import { buildScenicDetailImageUrls } from '../../utils/scenicMedia';
@@ -18,21 +19,33 @@ Page({
     this.loadDetail();
   },
 
+  onShow() {
+    const id = Number(this.data.id);
+    if (id > 0) trackDetailPageView('SCENIC', id);
+  },
+
   async loadDetail() {
     this.setData({ loading: true });
+    let scenic: any = {};
+    let comments: any[] = [];
     try {
-      const [scenicData, commentsData] = await Promise.all([
-        api.getScenicDetail(this.data.id),
-        api.getComments(this.data.id)
-      ]);
-      
-      const comments = (commentsData || []).map((c: any) => ({
-        ...c,
-        avatar: resolveMediaUrl(c.avatar),
-        displayCreateTime: formatDisplayTime(c.createTime),
-        displayOfficialReplyTime: formatDisplayTime(c.officialReplyTime),
-      }));
-      const scenic = scenicData || {};
+      try {
+        scenic = (await api.getScenicDetail(this.data.id)) || {};
+      } catch (e) {
+        console.error('getScenicDetail', e);
+        wx.showToast({ title: '景点信息加载失败', icon: 'none' });
+      }
+      try {
+        const commentsData = await api.getComments(this.data.id);
+        comments = (commentsData || []).map((c: any) => ({
+          ...c,
+          avatar: resolveMediaUrl(c.avatar),
+          displayCreateTime: formatDisplayTime(c.createTime),
+          displayOfficialReplyTime: formatDisplayTime(c.officialReplyTime),
+        }));
+      } catch (e) {
+        console.error('getComments', e);
+      }
       const images = buildScenicDetailImageUrls(scenic);
       const scenicSwiperMulti = images.length > 1;
       this.setData({
@@ -43,9 +56,6 @@ Page({
         },
         comments,
       });
-    } catch (err) {
-      console.error(err);
-      wx.showToast({ title: '加载失败', icon: 'none' });
     } finally {
       this.setData({ loading: false });
     }

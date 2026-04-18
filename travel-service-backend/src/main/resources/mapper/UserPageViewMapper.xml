@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.UserPageViewMapper">
+
+    <insert id="insert" parameterType="com.travel.service.entity.UserPageView" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `user_page_view` (user_id, target_type, target_id, client_ts)
+        VALUES (#{userId}, #{targetType}, #{targetId}, #{clientTs})
+    </insert>
+</mapper>

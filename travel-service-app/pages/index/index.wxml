@@ -23,7 +23,7 @@
       </view>
       <scroll-view scroll-x class="cat-scroll" enhanced="true" show-scrollbar="{{false}}">
         <view class="cat-row">
-          <view class="cat-item" wx:for="{{categories}}" wx:key="id" bindtap="onCategoryTap" data-code="{{item.code}}">
+          <view class="cat-item" wx:for="{{categories}}" wx:key="code" bindtap="onCategoryTap" data-code="{{item.code}}">
             <view class="cat-icon-wrap" style="background: {{item.bg}};">
               <text class="cat-icon">{{item.emoji}}</text>
             </view>

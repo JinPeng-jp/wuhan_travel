@@ -394,7 +394,7 @@ CREATE TABLE IF NOT EXISTS `map_config` (
 CREATE TABLE IF NOT EXISTS `user_page_view` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) NOT NULL,
-  `target_type` varchar(16) NOT NULL COMMENT 'POI|STRATEGY|ACTIVITY',
+  `target_type` varchar(16) NOT NULL COMMENT 'SCENIC|POI|ACTIVITY|STRATEGY|FEEDBACK',
   `target_id` bigint(20) NOT NULL,
   `client_ts` bigint(20) DEFAULT NULL,
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -823,7 +823,7 @@ SELECT '周末城市慢行日', '休闲', '武昌江滩绿道示范段', (SELECT
        '免费报名', '武汉文旅小程序示例社群', '请提前15分钟签到；极端天气活动取消并推送消息。',
        'https://jp-java-01.oss-cn-beijing.aliyuncs.com/figure/scenic_7_2.jpg', 1, 20
 FROM (SELECT 1 a) t
-WHERE NOT EXISTS (SELECT 1 FROM activity WHERE title = '周末城市慢行日' LIMIT 1);
+WHERE NOT EXISTS (SELECT 1 FROM `activity` WHERE title = '周末城市慢行日' LIMIT 1);
 
 -- ---------------------------------------------------------------------------
 -- 结构升级（在「已有旧表、CREATE IF NOT EXISTS 不会改表」时执行；重复执行报错可忽略已存在列）

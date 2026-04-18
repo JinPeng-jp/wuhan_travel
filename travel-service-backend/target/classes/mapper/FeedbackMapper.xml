@@ -33,7 +33,7 @@
 
     <select id="countAdminPage" resultType="long">
         SELECT COUNT(*) FROM feedback f
-        LEFT JOIN user u ON f.user_id = u.id
+        LEFT JOIN `user` u ON f.user_id = u.id
         <include refid="AdminFeedbackWhere"/>
     </select>
 
@@ -45,7 +45,7 @@
                f.handled_at AS handledAt, f.create_time AS createTime,
                u.nickname AS userNickname
         FROM feedback f
-        LEFT JOIN user u ON f.user_id = u.id
+        LEFT JOIN `user` u ON f.user_id = u.id
         <include refid="AdminFeedbackWhere"/>
         ORDER BY f.id DESC
         LIMIT #{size} OFFSET #{offset}

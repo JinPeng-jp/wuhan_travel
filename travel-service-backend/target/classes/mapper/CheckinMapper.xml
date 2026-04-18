@@ -52,7 +52,7 @@
     <select id="selectCheckinUsersPageByScenicId" resultType="com.travel.service.vo.admin.ScenicUserActionJoinRow">
         SELECT u.id AS userId, u.nickname AS nickname, u.openid AS openid, c.create_time AS createTime
         FROM checkin c
-        INNER JOIN user u ON c.user_id = u.id
+        INNER JOIN `user` u ON c.user_id = u.id
         WHERE c.scenic_id = #{scenicId}
         ORDER BY c.create_time DESC
         LIMIT #{size} OFFSET #{offset}
@@ -61,7 +61,7 @@
     <select id="selectCheckinUsersPageByPoiId" resultType="com.travel.service.vo.admin.ScenicUserActionJoinRow">
         SELECT u.id AS userId, u.nickname AS nickname, u.openid AS openid, c.create_time AS createTime
         FROM checkin c
-        INNER JOIN user u ON c.user_id = u.id
+        INNER JOIN `user` u ON c.user_id = u.id
         WHERE c.poi_id = #{poiId}
         ORDER BY c.create_time DESC
         LIMIT #{size} OFFSET #{offset}

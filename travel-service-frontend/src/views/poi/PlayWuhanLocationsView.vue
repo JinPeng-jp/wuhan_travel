@@ -4,7 +4,7 @@
       <div class="hero-text">
         <p class="hero-kicker">玩转武汉</p>
         <h1 class="hero-title">地点管理</h1>
-        <p class="hero-desc">酒店、美食、书房、景点等统一维护；通过<strong>标签</strong>归类，小程序首页仍按原分类入口展示。</p>
+        <p class="hero-desc">酒店、美食、书房、景点等统一维护；通过<strong>标签</strong>归类。</p>
       </div>
       <el-button type="primary" size="large" class="hero-btn" @click="goNew">
         <el-icon><Plus /></el-icon>

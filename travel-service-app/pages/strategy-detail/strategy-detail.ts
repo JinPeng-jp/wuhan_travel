@@ -1,4 +1,5 @@
 import api from '../../services/api';
+import { trackDetailPageView } from '../../utils/trackDetailView';
 import { formatDisplayTime } from '../../utils/datetime';
 import { parseGuideMarkdown } from '../../utils/guideContent';
 import { resolveMediaUrl } from '../../utils/media';
@@ -34,6 +35,11 @@ Page({
     this.setData({ id });
     if (id) this.load();
     else this.setData({ loaded: true });
+  },
+
+  onShow() {
+    const id = Number(this.data.id);
+    if (id > 0) trackDetailPageView('STRATEGY', id);
   },
 
   async load() {

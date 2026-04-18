@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.ScenicStatsMapper">
+
+    <!-- 景点相关详情访问：景点详情(SCENIC) + 已迁移为 POI 且仍挂 legacy 的 POI 详情 -->
+    <sql id="scenicScopePageView">
+        (v.target_type = 'SCENIC'
+            OR (v.target_type = 'POI' AND EXISTS (
+                SELECT 1 FROM `poi_spot` p WHERE p.id = v.target_id AND p.legacy_scenic_id IS NOT NULL)))
+    </sql>
+
+    <select id="selectScenicStatsSummary" resultType="com.travel.service.vo.admin.ScenicStatsSummaryVO">
+        SELECT
+            (SELECT COUNT(*) FROM `user_page_view`) AS allDetailViewsTotal,
+            (SELECT COUNT(*) FROM `user_page_view` v WHERE v.create_time &gt;= CURDATE()
+                AND v.create_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)) AS allDetailViewsToday,
+            (SELECT COUNT(*) FROM `user_page_view` v WHERE v.create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)) AS allDetailViewsLast7,
+
+            (SELECT COUNT(*) FROM `user_page_view` v WHERE <include refid="scenicScopePageView"/>) AS scenicDetailViewsTotal,
+            (SELECT COUNT(*) FROM `user_page_view` v WHERE <include refid="scenicScopePageView"/>
+                AND v.create_time &gt;= CURDATE() AND v.create_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)) AS scenicDetailViewsToday,
+            (SELECT COUNT(*) FROM `user_page_view` v WHERE <include refid="scenicScopePageView"/>
+                AND v.create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)) AS scenicDetailViewsLast7,
+
+            ( (SELECT COUNT(*) FROM `favorite` WHERE poi_id IS NOT NULL)
+                + (SELECT COUNT(*) FROM `strategy_user_like`) ) AS favLikeTotal,
+            ( (SELECT COUNT(*) FROM `favorite` WHERE poi_id IS NOT NULL AND create_time &gt;= CURDATE()
+                AND create_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY))
+                + (SELECT COUNT(*) FROM `strategy_user_like` WHERE create_time &gt;= CURDATE()
+                AND create_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)) ) AS favLikeToday,
+            ( (SELECT COUNT(*) FROM `favorite` WHERE poi_id IS NOT NULL AND create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY))
+                + (SELECT COUNT(*) FROM `strategy_user_like` WHERE create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)) ) AS favLikeLast7,
+
+            (SELECT COUNT(*) FROM `checkin` WHERE poi_id IS NOT NULL) AS poiCheckinTotal,
+            (SELECT COUNT(*) FROM `checkin` WHERE poi_id IS NOT NULL AND create_time &gt;= CURDATE()
+                AND create_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)) AS poiCheckinToday,
+            (SELECT COUNT(*) FROM `checkin` WHERE poi_id IS NOT NULL AND create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)) AS poiCheckinLast7,
+
+            (SELECT COUNT(*) FROM `comment` WHERE (poi_id IS NOT NULL OR strategy_id IS NOT NULL) AND status = 1) AS appCommentTotal,
+            (SELECT COUNT(*) FROM `comment` WHERE (poi_id IS NOT NULL OR strategy_id IS NOT NULL) AND status = 1
+                AND create_time &gt;= CURDATE() AND create_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)) AS appCommentToday,
+            (SELECT COUNT(*) FROM `comment` WHERE (poi_id IS NOT NULL OR strategy_id IS NOT NULL) AND status = 1
+                AND create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)) AS appCommentLast7,
+
+            (SELECT COUNT(*) FROM `favorite` WHERE scenic_id IS NOT NULL) AS favoriteTotal,
+            (SELECT COUNT(*) FROM `favorite` WHERE scenic_id IS NOT NULL AND create_time &gt;= CURDATE()
+                AND create_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)) AS favoriteToday,
+            (SELECT COUNT(*) FROM `favorite` WHERE scenic_id IS NOT NULL AND create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)) AS favoriteLast7,
+
+            (SELECT COUNT(*) FROM `checkin` WHERE scenic_id IS NOT NULL) AS checkinTotal,
+            (SELECT COUNT(*) FROM `checkin` WHERE scenic_id IS NOT NULL AND create_time &gt;= CURDATE()
+                AND create_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)) AS checkinToday,
+            (SELECT COUNT(*) FROM `checkin` WHERE scenic_id IS NOT NULL AND create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)) AS checkinLast7,
+
+            (SELECT COUNT(*) FROM `comment` WHERE scenic_id IS NOT NULL AND (status IS NULL OR status != 3)) AS commentTotal,
+            (SELECT COUNT(*) FROM `comment` WHERE scenic_id IS NOT NULL AND (status IS NULL OR status != 3)
+                AND create_time &gt;= CURDATE() AND create_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)) AS commentToday,
+            (SELECT COUNT(*) FROM `comment` WHERE scenic_id IS NOT NULL AND (status IS NULL OR status != 3)
+                AND create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)) AS commentLast7
+    </select>
+
+    <!-- 近 7 日趋势：与小程序全站四类指标口径一致 -->
+    <select id="selectScenicTrendViews" resultType="com.travel.service.vo.admin.ScenicTrendPointVO">
+        SELECT DATE_FORMAT(v.create_time, '%Y-%m-%d') AS day,
+               COUNT(*) AS scenicViews
+        FROM `user_page_view` v
+        WHERE v.create_time &gt;= #{startDate}
+        GROUP BY DATE_FORMAT(v.create_time, '%Y-%m-%d')
+        ORDER BY day ASC
+    </select>
+
+    <select id="selectScenicTrendFavorites" resultType="com.travel.service.vo.admin.ScenicTrendPointVO">
+        SELECT day, SUM(cnt) AS favorites
+        FROM (
+                 SELECT DATE_FORMAT(f.create_time, '%Y-%m-%d') AS day, COUNT(*) AS cnt
+                 FROM `favorite` f
+                 WHERE f.poi_id IS NOT NULL
+                   AND f.create_time &gt;= #{startDate}
+                 GROUP BY DATE_FORMAT(f.create_time, '%Y-%m-%d')
+                 UNION ALL
+                 SELECT DATE_FORMAT(sul.create_time, '%Y-%m-%d') AS day, COUNT(*) AS cnt
+                 FROM `strategy_user_like` sul
+                 WHERE sul.create_time &gt;= #{startDate}
+                 GROUP BY DATE_FORMAT(sul.create_time, '%Y-%m-%d')
+             ) x
+        GROUP BY day
+        ORDER BY day ASC
+    </select>
+
+    <select id="selectScenicTrendCheckins" resultType="com.travel.service.vo.admin.ScenicTrendPointVO">
+        SELECT DATE_FORMAT(c.create_time, '%Y-%m-%d') AS day,
+               COUNT(*) AS checkins
+        FROM `checkin` c
+        WHERE c.poi_id IS NOT NULL
+          AND c.create_time &gt;= #{startDate}
+        GROUP BY DATE_FORMAT(c.create_time, '%Y-%m-%d')
+        ORDER BY day ASC
+    </select>
+
+    <select id="selectScenicTrendComments" resultType="com.travel.service.vo.admin.ScenicTrendPointVO">
+        SELECT DATE_FORMAT(cm.create_time, '%Y-%m-%d') AS day,
+               COUNT(*) AS comments
+        FROM `comment` cm
+        WHERE (cm.poi_id IS NOT NULL OR cm.strategy_id IS NOT NULL)
+          AND cm.status = 1
+          AND cm.create_time &gt;= #{startDate}
+        GROUP BY DATE_FORMAT(cm.create_time, '%Y-%m-%d')
+        ORDER BY day ASC
+    </select>
+
+    <select id="selectTopPlayWuhanViews" resultType="com.travel.service.vo.admin.ContentViewRankVO">
+        SELECT merged.refId,
+               merged.refKind,
+               merged.title,
+               merged.coverImage,
+               merged.viewCount
+        FROM (
+                 SELECT p.id AS refId,
+                        'POI' AS refKind,
+                        p.name AS title,
+                        NULLIF(TRIM(SUBSTRING_INDEX(IFNULL(p.cover_images, ''), ',', 1)), '') AS coverImage,
+                        t.cnt AS viewCount
+                 FROM (
+                          SELECT v.target_id AS id, COUNT(*) AS cnt
+                          FROM `user_page_view` v
+                          WHERE v.target_type = 'POI'
+                          GROUP BY v.target_id
+                      ) t
+                          INNER JOIN `poi_spot` p ON p.id = t.id
+                 UNION ALL
+                 SELECT s.id AS refId,
+                        'SCENIC' AS refKind,
+                        s.name AS title,
+                        NULLIF(TRIM(SUBSTRING_INDEX(IFNULL(s.cover_images, ''), ',', 1)), '') AS coverImage,
+                        t2.cnt AS viewCount
+                 FROM (
+                          SELECT v.target_id AS id, COUNT(*) AS cnt
+                          FROM `user_page_view` v
+                          WHERE v.target_type = 'SCENIC'
+                          GROUP BY v.target_id
+                      ) t2
+                          INNER JOIN `scenic_spot` s ON s.id = t2.id
+             ) merged
+        ORDER BY merged.viewCount DESC, merged.refKind ASC, merged.refId ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectTopActivityViews" resultType="com.travel.service.vo.admin.ContentViewRankVO">
+        SELECT a.id AS refId,
+               a.title AS title,
+               NULLIF(TRIM(a.cover_image), '') AS coverImage,
+               t.cnt AS viewCount
+        FROM (
+                 SELECT v.target_id AS aid, COUNT(*) AS cnt
+                 FROM `user_page_view` v
+                 WHERE v.target_type = 'ACTIVITY'
+                 GROUP BY v.target_id
+             ) t
+                 INNER JOIN `activity` a ON a.id = t.aid
+        ORDER BY t.cnt DESC, a.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectTopStrategyViews" resultType="com.travel.service.vo.admin.ContentViewRankVO">
+        SELECT s.id AS refId,
+               s.title AS title,
+               NULLIF(TRIM(s.cover_image), '') AS coverImage,
+               t.cnt AS viewCount
+        FROM (
+                 SELECT v.target_id AS sid, COUNT(*) AS cnt
+                 FROM `user_page_view` v
+                 WHERE v.target_type = 'STRATEGY'
+                 GROUP BY v.target_id
+             ) t
+                 INNER JOIN `strategy` s ON s.id = t.sid
+        ORDER BY t.cnt DESC, s.id ASC
+        LIMIT #{limit}
+    </select>
+</mapper>

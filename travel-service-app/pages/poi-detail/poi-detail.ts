@@ -1,4 +1,5 @@
 import api from '../../services/api';
+import { trackDetailPageView } from '../../utils/trackDetailView';
 import { formatDisplayTime } from '../../utils/datetime';
 import { resolveMediaUrl } from '../../utils/media';
 import { buildPoiImageUrls } from '../../utils/poiMedia';
@@ -23,6 +24,11 @@ Page({
     this.setData({ id });
     if (id) this.loadAll();
     else this.setData({ loaded: true });
+  },
+
+  onShow() {
+    const id = Number(this.data.id);
+    if (id > 0) trackDetailPageView('POI', id);
   },
 
   async loadAll() {

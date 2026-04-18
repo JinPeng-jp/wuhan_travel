@@ -1,4 +1,5 @@
 import api from '../../services/api';
+import { buildHomeCategorySlots } from '../../utils/poiCategoryUi';
 import { weekLabelCn } from '../../utils/activityUi';
 import { resolveMediaUrl } from '../../utils/media';
 import { splitStrategyMasonry } from '../../utils/strategyMasonry';
@@ -71,16 +72,7 @@ Page({
 
   data: {
     banners: [] as any[],
-    categories: [
-      { id: 1, code: 'SCENIC', name: '特色景点', emoji: '📍', bg: 'linear-gradient(145deg,#10b981,#059669)' },
-      { id: 2, code: 'HOTEL', name: '酒店民宿', emoji: '🏨', bg: 'linear-gradient(145deg,#6366f1,#4f46e5)' },
-      { id: 3, code: 'LIBRARY', name: '城市书房', emoji: '📚', bg: 'linear-gradient(145deg,#f59e0b,#d97706)' },
-      { id: 4, code: 'FOOD', name: '特色美食', emoji: '☕', bg: 'linear-gradient(145deg,#ef4444,#dc2626)' },
-      { id: 5, code: 'SHOP', name: '购物休闲', emoji: '🛍', bg: 'linear-gradient(145deg,#ec4899,#db2777)' },
-      { id: 6, code: 'MUSEUM', name: '文博场馆', emoji: '🏛', bg: 'linear-gradient(145deg,#8b5cf6,#7c3aed)' },
-      { id: 7, code: 'PARK', name: '公园绿地', emoji: '🌿', bg: 'linear-gradient(145deg,#22c55e,#16a34a)' },
-      { id: 8, code: 'SHOW', name: '文艺演出', emoji: '🎵', bg: 'linear-gradient(145deg,#06b6d4,#0891b2)' },
-    ] as any[],
+    categories: buildHomeCategorySlots([]) as any[],
     activities: [] as any[],
     strategyLeft: [] as any[],
     strategyRight: [] as any[],
@@ -138,11 +130,12 @@ Page({
   async loadHomeData() {
     this.setData({ loading: true });
     try {
-      const [banners, hotScenics, upcomingActs, strategyPage] = await Promise.all([
+      const [banners, hotScenics, upcomingActs, strategyPage, poiCats] = await Promise.all([
         api.getBanners(),
         api.getHotScenics(),
         api.getActivityUpcoming(6).catch(() => []),
         api.getStrategyList(1, 8).catch(() => ({ list: [], total: 0 })),
+        api.getPoiCategories().catch(() => []),
       ]);
       const g = (this as any)._userGeo;
       const hotRecommend = (hotScenics || []).map((s: any, i: number) =>
@@ -159,6 +152,7 @@ Page({
         strategyLeft,
         strategyRight,
         strategyTotal: Number((strategyPage as any)?.total) || 0,
+        categories: buildHomeCategorySlots(Array.isArray(poiCats) ? poiCats : []),
         homeReady: true,
       });
       this.refreshUserGeoAndHotDistances();

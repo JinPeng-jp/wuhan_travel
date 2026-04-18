@@ -18,8 +18,8 @@
                u.avatar AS avatar,
                cor.content AS officialReply,
                cor.create_time AS officialReplyTime
-        FROM comment c
-        LEFT JOIN user u ON c.user_id = u.id
+        FROM `comment` c
+        LEFT JOIN `user` u ON c.user_id = u.id
         LEFT JOIN comment_official_reply cor ON cor.comment_id = c.id
         WHERE c.scenic_id = #{scenicId} AND c.status = 1
         ORDER BY c.create_time DESC
@@ -41,8 +41,8 @@
                u.avatar AS avatar,
                cor.content AS officialReply,
                cor.create_time AS officialReplyTime
-        FROM comment c
-        LEFT JOIN user u ON c.user_id = u.id
+        FROM `comment` c
+        LEFT JOIN `user` u ON c.user_id = u.id
         LEFT JOIN comment_official_reply cor ON cor.comment_id = c.id
         WHERE c.poi_id = #{poiId} AND c.status = 1
         ORDER BY c.create_time DESC
@@ -64,15 +64,15 @@
                u.avatar AS avatar,
                cor.content AS officialReply,
                cor.create_time AS officialReplyTime
-        FROM comment c
-        LEFT JOIN user u ON c.user_id = u.id
+        FROM `comment` c
+        LEFT JOIN `user` u ON c.user_id = u.id
         LEFT JOIN comment_official_reply cor ON cor.comment_id = c.id
         WHERE c.strategy_id = #{strategyId} AND c.status = 1
         ORDER BY c.create_time DESC
     </select>
     
     <insert id="insert" parameterType="com.travel.service.entity.Comment" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO comment (user_id, scenic_id, poi_id, strategy_id, content)
+        INSERT INTO `comment` (user_id, scenic_id, poi_id, strategy_id, content)
         VALUES (#{userId}, #{scenicId}, #{poiId}, #{strategyId}, #{content})
     </insert>
     
@@ -88,8 +88,8 @@
                pc.name AS poiCategoryName,
                cor.content AS officialReply,
                cor.create_time AS officialReplyTime
-        FROM comment c
-        LEFT JOIN user u ON c.user_id = u.id
+        FROM `comment` c
+        LEFT JOIN `user` u ON c.user_id = u.id
         LEFT JOIN scenic_spot s ON c.scenic_id = s.id
         LEFT JOIN poi_spot p ON c.poi_id = p.id
         LEFT JOIN poi_category pc ON p.category_id = pc.id
@@ -100,19 +100,19 @@
     </select>
 
     <select id="countByScenicId" resultType="int">
-        SELECT COUNT(*) FROM comment WHERE scenic_id = #{scenicId}
+        SELECT COUNT(*) FROM `comment` WHERE scenic_id = #{scenicId}
     </select>
 
     <select id="countByPoiId" resultType="int">
-        SELECT COUNT(*) FROM comment WHERE poi_id = #{poiId}
+        SELECT COUNT(*) FROM `comment` WHERE poi_id = #{poiId}
     </select>
 
     <select id="countByStrategyId" resultType="int">
-        SELECT COUNT(*) FROM comment WHERE strategy_id = #{strategyId}
+        SELECT COUNT(*) FROM `comment` WHERE strategy_id = #{strategyId}
     </select>
 
     <select id="countByUserId" resultType="int">
-        SELECT COUNT(*) FROM comment WHERE user_id = #{userId}
+        SELECT COUNT(*) FROM `comment` WHERE user_id = #{userId}
     </select>
 
     <sql id="AdminCommentWhere">
@@ -135,7 +135,7 @@
     </sql>
 
     <select id="countAdminPage" resultType="long">
-        SELECT COUNT(*) FROM comment c
+        SELECT COUNT(*) FROM `comment` c
         <include refid="AdminCommentWhere"/>
     </select>
 
@@ -146,8 +146,8 @@
                c.create_time AS createTime,
                u.nickname AS nickname, u.avatar AS avatar, COALESCE(p.name, s.name, st.title) AS scenicName,
                cor.content AS officialReply, cor.create_time AS officialReplyTime
-        FROM comment c
-        LEFT JOIN user u ON c.user_id = u.id
+        FROM `comment` c
+        LEFT JOIN `user` u ON c.user_id = u.id
         LEFT JOIN scenic_spot s ON c.scenic_id = s.id
         LEFT JOIN poi_spot p ON c.poi_id = p.id
         LEFT JOIN strategy st ON c.strategy_id = st.id
@@ -164,8 +164,8 @@
                c.create_time AS createTime,
                u.nickname AS nickname, u.avatar AS avatar, COALESCE(p.name, s.name, st.title) AS scenicName,
                cor.content AS officialReply, cor.create_time AS officialReplyTime
-        FROM comment c
-        LEFT JOIN user u ON c.user_id = u.id
+        FROM `comment` c
+        LEFT JOIN `user` u ON c.user_id = u.id
         LEFT JOIN scenic_spot s ON c.scenic_id = s.id
         LEFT JOIN poi_spot p ON c.poi_id = p.id
         LEFT JOIN strategy st ON c.strategy_id = st.id
@@ -174,7 +174,7 @@
     </select>
 
     <update id="updateAdmin" parameterType="com.travel.service.entity.Comment">
-        UPDATE comment
+        UPDATE `comment`
         SET status = #{status},
             hidden_reason = #{hiddenReason},
             deleted_at = #{deletedAt},
@@ -183,7 +183,7 @@
     </update>
 
     <select id="countByUserIdForAdmin" resultType="long">
-        SELECT COUNT(*) FROM comment WHERE user_id = #{userId}
+        SELECT COUNT(*) FROM `comment` WHERE user_id = #{userId}
     </select>
 
     <select id="selectByUserIdForAdmin" resultType="com.travel.service.entity.Comment">
@@ -193,8 +193,8 @@
                c.create_time AS createTime,
                u.nickname AS nickname, u.avatar AS avatar, COALESCE(s.name, st.title) AS scenicName,
                cor.content AS officialReply, cor.create_time AS officialReplyTime
-        FROM comment c
-        LEFT JOIN user u ON c.user_id = u.id
+        FROM `comment` c
+        LEFT JOIN `user` u ON c.user_id = u.id
         LEFT JOIN scenic_spot s ON c.scenic_id = s.id
         LEFT JOIN strategy st ON c.strategy_id = st.id
         LEFT JOIN comment_official_reply cor ON cor.comment_id = c.id
