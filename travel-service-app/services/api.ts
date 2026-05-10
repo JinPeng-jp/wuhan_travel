@@ -150,6 +150,31 @@ export const api = {
     return request(`/api/user/feedback/${id}/unsatisfied`, 'POST', note ? { note } : {});
   },
 
+  // ==================== AI 助手 ====================
+  getQuickQuestions: () => {
+    return request('/api/ai/quick-questions', 'GET');
+  },
+
+  askAI: (question: string, conversationId?: number) => {
+    return request('/api/ai/ask', 'POST', { question, conversationId });
+  },
+
+  getConversations: (page = 1, size = 20) => {
+    return request(`/api/ai/conversations?page=${page}&size=${size}`, 'GET');
+  },
+
+  getMessages: (conversationId: number, page = 1, size = 50) => {
+    return request(`/api/ai/conversations/${conversationId}/messages?page=${page}&size=${size}`, 'GET');
+  },
+
+  archiveConversation: (conversationId: number) => {
+    return request(`/api/ai/conversations/${conversationId}/archive`, 'POST');
+  },
+
+  submitAIFeedback: (messageId: number, feedback: number, text?: string) => {
+    return request('/api/ai/feedback', 'POST', { messageId, feedback, text });
+  },
+
   /** 详情页浏览上报（失败静默，不打断用户） */
   postPageView: (body: { targetType: string; targetId: number; clientTs?: number }) => {
     return silentPost('/api/user/page-view', body);

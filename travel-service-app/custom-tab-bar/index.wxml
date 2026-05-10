@@ -27,10 +27,21 @@
       class="tab-bar-item {{selected === 2 ? 'active' : ''}}"
       bindtap="switchTab"
       data-index="2"
+      data-path="/pages/ai-chat/ai-chat"
+    >
+      <cover-view class="tab-inner">
+        <cover-image class="tab-icon-img" src="{{selected === 2 ? icons.aiOn : icons.ai}}" mode="aspectFit" />
+        <cover-view class="tab-text">AI 助手</cover-view>
+      </cover-view>
+    </cover-view>
+    <cover-view
+      class="tab-bar-item {{selected === 3 ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-index="3"
       data-path="/pages/user/user"
     >
       <cover-view class="tab-inner">
-        <cover-image class="tab-icon-img" src="{{selected === 2 ? icons.userOn : icons.user}}" mode="aspectFit" />
+        <cover-image class="tab-icon-img" src="{{selected === 3 ? icons.userOn : icons.user}}" mode="aspectFit" />
         <cover-view class="tab-text">我的</cover-view>
       </cover-view>
     </cover-view>

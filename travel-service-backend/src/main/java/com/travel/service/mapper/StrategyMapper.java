@@ -36,6 +36,9 @@ public interface StrategyMapper {
                                    @Param("offset") int offset,
                                    @Param("size") int size);
 
+    List<Strategy> searchForAi(@Param("keyword") String keyword,
+                               @Param("limit") int limit);
+
     int insert(Strategy row);
 
     int updateById(Strategy row);

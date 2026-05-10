@@ -16,7 +16,8 @@
     "pages/feedback-detail/feedback-detail",
     "pages/feedback-submit/feedback-submit",
     "pages/my-list/my-list",
-    "pages/logs/logs"
+    "pages/logs/logs",
+    "pages/ai-chat/ai-chat"
   ],
   "window": {
     "navigationBarTextStyle": "black",
@@ -37,6 +38,10 @@
       {
         "pagePath": "pages/map/map",
         "text": "地图"
+      },
+      {
+        "pagePath": "pages/ai-chat/ai-chat",
+        "text": "AI 助手"
       },
       {
         "pagePath": "pages/user/user",

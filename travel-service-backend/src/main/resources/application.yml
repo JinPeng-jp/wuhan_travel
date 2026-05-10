@@ -50,3 +50,12 @@ admin:
     username: ${ADMIN_BOOTSTRAP_USERNAME:admin}
     password: ${ADMIN_BOOTSTRAP_PASSWORD:}
     display-name: ${ADMIN_BOOTSTRAP_DISPLAY_NAME:系统管理员}
+
+# AI 助手配置（支持 OpenAI 兼容接口 / DashScope 兼容模式）
+openai:
+  enabled: ${OPENAI_ENABLED:true}
+  api-key: ${OPENAI_API_KEY:}
+  base-url: ${OPENAI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+  model: ${OPENAI_MODEL:qwen-turbo}
+  max-tokens: ${OPENAI_MAX_TOKENS:800}
+  temperature: ${OPENAI_TEMPERATURE:0.7}

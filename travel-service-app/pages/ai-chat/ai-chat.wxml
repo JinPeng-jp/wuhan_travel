@@ -1,0 +1,177 @@
+<view class="page">
+  <navigation-bar title="{{currentTitle}}" back="{{false}}" background="#f6fbff" color="#102033" />
+
+  <view class="topbar">
+    <view class="tool-btn" bindtap="toggleHistory">历史</view>
+    <view class="status-pill">武汉文旅助手</view>
+    <view class="tool-btn primary" bindtap="newChat">新对话</view>
+  </view>
+
+  <view class="notice-bar">
+    <view class="notice-mark">i</view>
+    <view class="notice-text">AI 生成内容仅供参考，门票和开放时间以当天公告为准</view>
+    <view wx:if="{{conversationId}}" class="notice-action" bindtap="archiveCurrent">归档</view>
+  </view>
+
+  <view class="history-mask" wx:if="{{historyOpen}}" bindtap="closeHistory"></view>
+  <view class="history-panel {{historyOpen ? 'show' : ''}}">
+    <view class="history-head">
+      <view>
+        <view class="history-title">对话历史</view>
+        <view class="history-subtitle">继续之前的路线、活动和美食咨询</view>
+      </view>
+      <view class="history-close" bindtap="closeHistory">×</view>
+    </view>
+    <scroll-view class="history-list" scroll-y="true">
+      <view wx:if="{{conversations.length === 0}}" class="history-empty">暂无历史对话</view>
+      <view
+        wx:for="{{conversations}}"
+        wx:key="id"
+        class="history-item {{conversationId === item.id ? 'active' : ''}}"
+        bindtap="openConversation"
+        data-id="{{item.id}}"
+      >
+        <view class="history-item-title">{{item.title || '新对话'}}</view>
+        <view class="history-item-time">{{item.displayTime}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <scroll-view class="chat-list" scroll-y="true" scroll-into-view="{{scrollTo}}" scroll-with-animation="true">
+    <view wx:if="{{messages.length === 0}}" class="welcome">
+      <view class="hero-card">
+        <view class="hero-main">
+          <view class="hero-mark">AI</view>
+          <view class="hero-copy">
+            <view class="hero-kicker">WUHAN TRAVEL COPILOT</view>
+            <view class="hero-title">问我武汉怎么玩</view>
+            <view class="hero-desc">路线、景点、活动、美食、亲子出行都可以问。我会优先结合当前库里的地点资料回答。</view>
+          </view>
+        </view>
+        <view class="cap-row">
+          <view class="cap-chip">路线</view>
+          <view class="cap-chip">景点</view>
+          <view class="cap-chip">活动</view>
+          <view class="cap-chip">美食</view>
+        </view>
+      </view>
+
+      <view class="quick-block">
+        <view class="section-head">
+          <view class="section-title">热门问题</view>
+          <view class="section-subtitle">轻点一个问题开始</view>
+        </view>
+        <scroll-view class="quick-scroll" scroll-x="true" enable-flex="true">
+          <view class="quick-row">
+            <view
+              wx:for="{{quickQuestions}}"
+              wx:key="*this"
+              class="quick-chip"
+              bindtap="useQuickQuestion"
+              data-text="{{item}}"
+            >{{item}}</view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view class="group-grid">
+        <view wx:for="{{questionGroups}}" wx:key="title" class="group-card">
+          <view class="group-head">
+            <view class="group-icon">{{item.icon}}</view>
+            <view class="group-title">{{item.title}}</view>
+          </view>
+          <view
+            wx:for="{{item.questions}}"
+            wx:for-item="question"
+            wx:key="*this"
+            class="group-question"
+            bindtap="useQuickQuestion"
+            data-text="{{question}}"
+          >{{question}}</view>
+        </view>
+      </view>
+    </view>
+
+    <block wx:for="{{messages}}" wx:key="id">
+      <view id="msg-{{item.id}}" class="msg-row {{item.role === 'user' ? 'user' : 'ai'}}">
+        <view wx:if="{{item.role !== 'user'}}" class="avatar">文</view>
+        <view class="msg-main">
+          <view class="bubble {{item.role === 'user' ? 'user-bubble' : 'ai-bubble'}}" bindlongpress="copyMessage" data-content="{{item.content}}">
+            <text selectable="true">{{item.content}}</text>
+          </view>
+          <view wx:if="{{item.displayTime}}" class="msg-time">{{item.displayTime}}</view>
+
+          <view wx:if="{{item.sources && item.sources.length > 0}}" class="source-wrap">
+            <view class="source-title">参考来源</view>
+            <view
+              wx:for="{{item.sources}}"
+              wx:for-item="source"
+              wx:key="id"
+              class="source-card"
+              bindtap="openSource"
+              data-path="{{source.path}}"
+            >
+              <view class="source-type">{{source.typeLabel || source.type}}</view>
+              <view class="source-content">
+                <view class="source-name">{{source.title}}</view>
+                <view wx:if="{{source.subtitle}}" class="source-subtitle">{{source.subtitle}}</view>
+                <view wx:if="{{source.snippet}}" class="source-snippet">{{source.snippet}}</view>
+              </view>
+              <view wx:if="{{source.clickable}}" class="source-arrow">›</view>
+            </view>
+          </view>
+
+          <view wx:if="{{item.followUpQuestions && item.followUpQuestions.length > 0}}" class="follow-wrap">
+            <view
+              wx:for="{{item.followUpQuestions}}"
+              wx:for-item="follow"
+              wx:key="*this"
+              class="follow-chip"
+              bindtap="useQuickQuestion"
+              data-text="{{follow}}"
+            >{{follow}}</view>
+          </view>
+
+          <view wx:if="{{item.role !== 'user' && item.id}}" class="message-actions">
+            <view class="mini-action {{item.feedback === 1 ? 'active' : ''}}" bindtap="submitFeedback" data-id="{{item.id}}" data-feedback="1">有用</view>
+            <view class="mini-action {{item.feedback === -1 ? 'active' : ''}}" bindtap="submitFeedback" data-id="{{item.id}}" data-feedback="-1">需改进</view>
+            <view class="mini-action" bindtap="copyMessage" data-content="{{item.content}}">复制</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view wx:if="{{loading}}" class="msg-row ai loading-row">
+      <view class="avatar">文</view>
+      <view class="typing">
+        <view class="dot"></view>
+        <view class="dot"></view>
+        <view class="dot"></view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="input-panel" style="transform: translateY(-{{keyboardHeight}}px);">
+    <view class="composer">
+      <view class="input-shell">
+        <textarea
+          class="input"
+          value="{{inputValue}}"
+          placeholder="输入您的问题"
+          maxlength="500"
+          auto-height="true"
+          disable-default-padding="{{true}}"
+          cursor-spacing="160"
+          adjust-position="{{true}}"
+          show-confirm-bar="{{false}}"
+          confirm-type="send"
+          bindinput="onInput"
+          bindfocus="onInputFocus"
+          bindblur="onInputBlur"
+          bindconfirm="sendMessage"
+        />
+      </view>
+      <button class="send-btn {{canSend && !loading ? 'ready' : ''}}" bindtap="sendMessage" disabled="{{!canSend || loading}}">发送</button>
+    </view>
+  </view>
+</view>

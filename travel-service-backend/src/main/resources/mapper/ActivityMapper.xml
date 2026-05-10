@@ -63,6 +63,22 @@
         LIMIT #{size} OFFSET #{offset}
     </select>
 
+    <select id="searchForAi" resultType="com.travel.service.entity.Activity">
+        <include refid="ActivitySelect"/>
+        WHERE a.status = 1
+        <if test="keyword != null and keyword != ''">
+            AND (
+                a.title LIKE CONCAT('%', #{keyword}, '%')
+                OR a.tag LIKE CONCAT('%', #{keyword}, '%')
+                OR a.venue_name LIKE CONCAT('%', #{keyword}, '%')
+                OR a.description LIKE CONCAT('%', #{keyword}, '%')
+                OR a.traffic_tip LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        ORDER BY COALESCE(a.event_date, DATE(a.start_at), CURRENT_DATE) ASC, a.sort_weight DESC, a.id DESC
+        LIMIT #{limit}
+    </select>
+
     <insert id="insert" parameterType="com.travel.service.entity.Activity" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO `activity` (title, tag, cover_image, venue_name, venue_poi_id, event_date, cycle_weekday, start_at, end_at,
                               description, fee_hint, organizer, traffic_tip, status, sort_weight)

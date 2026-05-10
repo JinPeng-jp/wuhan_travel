@@ -82,6 +82,23 @@
         LIMIT #{size} OFFSET #{offset}
     </select>
 
+    <select id="searchForAi" resultType="com.travel.service.entity.Strategy">
+        SELECT
+        <include refid="StrategyColumns"/>
+        FROM `strategy`
+        WHERE status = 1
+        <if test="keyword != null and keyword != ''">
+            AND (
+                title LIKE CONCAT('%', #{keyword}, '%')
+                OR summary LIKE CONCAT('%', #{keyword}, '%')
+                OR tag LIKE CONCAT('%', #{keyword}, '%')
+                OR content LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        ORDER BY like_count DESC, published_at DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
     <insert id="insert" parameterType="com.travel.service.entity.Strategy" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO `strategy` (title, summary, cover_image, author_name, tag, content, like_count, status, published_at)
         VALUES (#{title}, #{summary}, #{coverImage}, #{authorName}, #{tag}, #{content}, #{likeCount}, #{status}, #{publishedAt})

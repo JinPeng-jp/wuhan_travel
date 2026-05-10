@@ -871,3 +871,46 @@ INSERT IGNORE INTO `poi_spot_tag` (`poi_id`, `tag_code`)
 SELECT p.`id`, UPPER(TRIM(c.`code`))
 FROM `poi_spot` p
          INNER JOIN `poi_category` c ON c.`id` = p.`category_id`;
+
+-- ---------------------------------------------------------------------------
+-- AI 助手功能相关表（会话、消息、知识库）
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `ai_conversation` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) NOT NULL,
+  `title` varchar(200) DEFAULT NULL,
+  `status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1=活跃 0=归档',
+  `meta` json DEFAULT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_ai_conv_user` (`user_id`,`updated_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `ai_message` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `conversation_id` bigint(20) NOT NULL,
+  `role` enum('user','assistant','system') NOT NULL,
+  `content` text NOT NULL,
+  `tokens` int(11) DEFAULT NULL,
+  `model` varchar(50) DEFAULT NULL,
+  `sources` json DEFAULT NULL,
+  `feedback` tinyint(1) DEFAULT 0 COMMENT '-1=差评 0=未评 1=好评',
+  `feedback_text` varchar(500) DEFAULT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_ai_msg_conv` (`conversation_id`,`created_at`),
+  CONSTRAINT `fk_ai_msg_conv` FOREIGN KEY (`conversation_id`) REFERENCES `ai_conversation` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `ai_knowledge_doc` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `doc_type` enum('POI','ACTIVITY','STRATEGY','STAT','FAQ') NOT NULL,
+  `ref_id` bigint(20) DEFAULT NULL,
+  `title` varchar(200) NOT NULL,
+  `content` text NOT NULL,
+  `version` int(11) DEFAULT 1,
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_ai_kd_type_ref` (`doc_type`,`ref_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

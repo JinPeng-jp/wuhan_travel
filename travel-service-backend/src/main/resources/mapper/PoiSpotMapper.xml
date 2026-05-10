@@ -57,6 +57,31 @@
         LIMIT #{size} OFFSET #{offset}
     </select>
 
+    <select id="searchForAi" resultType="com.travel.service.entity.PoiSpot">
+        SELECT
+        <include refid="PoiSpotColumns"/>,
+        c.code AS categoryCode,
+        c.name AS categoryName,
+        (SELECT COUNT(1) FROM favorite f WHERE f.poi_id = p.id) AS favoriteCount,
+        (SELECT COUNT(1) FROM checkin ch WHERE ch.poi_id = p.id) AS checkinCount
+        FROM poi_spot p
+        INNER JOIN poi_category c ON c.id = p.category_id
+        WHERE p.status = 1
+        <if test="keyword != null and keyword != ''">
+            AND (
+                p.name LIKE CONCAT('%', #{keyword}, '%')
+                OR p.location LIKE CONCAT('%', #{keyword}, '%')
+                OR p.short_address LIKE CONCAT('%', #{keyword}, '%')
+                OR p.short_intro LIKE CONCAT('%', #{keyword}, '%')
+                OR p.description LIKE CONCAT('%', #{keyword}, '%')
+                OR c.name LIKE CONCAT('%', #{keyword}, '%')
+                OR c.code LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        ORDER BY p.is_hot DESC, p.sort_weight DESC, p.id ASC
+        LIMIT #{limit}
+    </select>
+
     <select id="findCategoryIdByCode" resultType="java.lang.Long">
         SELECT id FROM poi_category WHERE UPPER(code) = UPPER(#{code}) LIMIT 1
     </select>

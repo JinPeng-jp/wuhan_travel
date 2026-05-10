@@ -29,6 +29,9 @@ public interface ActivityMapper {
                                    @Param("offset") int offset,
                                    @Param("size") int size);
 
+    List<Activity> searchForAi(@Param("keyword") String keyword,
+                               @Param("limit") int limit);
+
     int insert(Activity row);
 
     int updateById(Activity row);

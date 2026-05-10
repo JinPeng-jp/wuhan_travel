@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.service.mapper.AIConversationMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ai_conversation (user_id, title, status, meta, created_at, updated_at)
+        VALUES (#{userId}, #{title}, #{status}, #{meta}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="findById" resultType="com.travel.service.entity.AIConversation">
+        SELECT * FROM ai_conversation WHERE id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultType="com.travel.service.entity.AIConversation">
+        SELECT * FROM ai_conversation
+        WHERE user_id = #{userId} AND status = 1
+        ORDER BY updated_at DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(*) FROM ai_conversation WHERE user_id = #{userId}
+    </select>
+
+    <update id="update">
+        UPDATE ai_conversation
+        SET title = #{title}, status = #{status}, meta = #{meta}, updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

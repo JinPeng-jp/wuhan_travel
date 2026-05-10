@@ -23,6 +23,9 @@ public interface PoiSpotMapper {
                                    @Param("offset") int offset,
                                    @Param("size") int size);
 
+    List<PoiSpot> searchForAi(@Param("keyword") String keyword,
+                              @Param("limit") int limit);
+
     Long findCategoryIdByCode(@Param("code") String code);
 
     int insert(PoiSpot row);
