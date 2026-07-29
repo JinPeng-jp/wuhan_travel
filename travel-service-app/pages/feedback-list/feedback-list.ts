@@ -18,7 +18,7 @@ function statusMeta(status: number, userSatisfied?: number, userUnsatisfiedAt?: 
 
 Page({
   data: {
-    list: [],
+    list: [] as any[],
     total: 0,
     loading: false,
   },

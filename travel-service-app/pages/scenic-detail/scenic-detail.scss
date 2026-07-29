@@ -139,6 +139,11 @@
   white-space: nowrap;
 }
 
+.nav-action .nav-ico,
+.nav-action .action-label {
+  color: #1989fa;
+}
+
 /* 未打卡：图标略灰；已打卡：文案与图标偏橙红 */
 .checkin-action:not(.is-active) .flag-ico {
   opacity: 0.88;

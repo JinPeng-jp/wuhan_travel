@@ -1,4 +1,5 @@
 // app.ts - 静默创建后端用户；微信头像昵称请用户在「我的」页通过官方填写能力完成
+import { API_BASE_URL } from './config/env';
 
 interface IAppOption {
   globalData: {
@@ -9,6 +10,13 @@ interface IAppOption {
   };
   silentLogin: () => Promise<void>;
   request: (url: string, method?: string, data?: any) => Promise<any>;
+}
+
+function ensureLocalOpenid(preferred?: string): string {
+  const cached = wx.getStorageSync('openid');
+  const openid = preferred || cached || 'wx_' + Date.now().toString(36);
+  wx.setStorageSync('openid', openid);
+  return openid;
 }
 
 App<IAppOption>({
@@ -29,15 +37,12 @@ App<IAppOption>({
     if (cached && cached.id) {
       this.globalData.userId = cached.id;
       this.globalData.userInfo = cached;
-      if (!wx.getStorageSync('openid')) {
-        wx.setStorageSync('openid', 'wx_' + Date.now().toString(36));
-      }
+      this.globalData.openid = ensureLocalOpenid(cached.openid);
       console.log('使用缓存用户:', cached.nickname);
       return;
     }
 
-    const openid = 'wx_' + Date.now().toString(36);
-    wx.setStorageSync('openid', openid);
+    const openid = ensureLocalOpenid();
     try {
       const user = await this.request('/api/user/login', 'POST', {
         openid: openid,
@@ -45,6 +50,7 @@ App<IAppOption>({
         avatar: 'https://picsum.photos/id/64/200/200',
       });
       this.globalData.userId = user.id;
+      this.globalData.openid = openid;
       this.globalData.userInfo = user;
       wx.setStorageSync('userId', user.id);
       wx.setStorageSync('userInfo', user);
@@ -57,7 +63,7 @@ App<IAppOption>({
 
   request(url: string, method: string = 'GET', data?: any) {
     const userId = wx.getStorageSync('userId');
-    const baseUrl = 'http://localhost:8080';
+    const baseUrl = API_BASE_URL;
 
     return new Promise((resolve, reject) => {
       wx.request({

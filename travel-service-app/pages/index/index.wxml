@@ -12,6 +12,20 @@
   </swiper>
 
   <view class="page-inner">
+    <view class="home-search" bindtap="onSearchTap">
+      <text class="home-search-icon">⌕</text>
+      <text class="home-search-placeholder">搜索景点、活动、攻略、美食</text>
+      <text class="home-search-action">搜索</text>
+    </view>
+
+    <view class="trip-entry" bindtap="onTripPlannerTap">
+      <view class="trip-entry-main">
+        <text class="trip-entry-kicker">智能行程</text>
+        <text class="trip-entry-title">按天数和偏好生成武汉路线</text>
+      </view>
+      <text class="trip-entry-action">去规划</text>
+    </view>
+
     <!-- 玩转武汉 -->
     <view class="block">
       <view class="block-head">

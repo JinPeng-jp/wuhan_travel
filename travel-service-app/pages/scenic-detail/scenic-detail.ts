@@ -4,6 +4,8 @@ import { trackDetailPageView } from '../../utils/trackDetailView';
 import { formatDisplayTime } from '../../utils/datetime';
 import { resolveMediaUrl } from '../../utils/media';
 import { buildScenicDetailImageUrls } from '../../utils/scenicMedia';
+import { requireProfileLogin } from '../../utils/auth';
+import { openNavigation } from '../../utils/navigation';
 
 Page({
   data: {
@@ -61,7 +63,26 @@ Page({
     }
   },
 
+  onOpenMap() {
+    const scenic = this.data.scenic || {};
+    const latitude = Number(scenic.latitude ?? scenic.lat);
+    const longitude = Number(scenic.longitude ?? scenic.lng);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || (Math.abs(latitude) < 1e-6 && Math.abs(longitude) < 1e-6)) {
+      wx.showToast({ title: '暂无精确坐标', icon: 'none' });
+      return;
+    }
+
+    openNavigation({
+      latitude,
+      longitude,
+      name: scenic.name || '目的地',
+      address: scenic.location || '',
+      scale: 16,
+    });
+  },
+
   async handleFavorite() {
+    if (!requireProfileLogin('收藏景点')) return;
     try {
       await api.toggleFavorite(this.data.id);
       const updated = await api.getScenicDetail(this.data.id);
@@ -83,6 +104,7 @@ Page({
   },
 
   async handleCheckin() {
+    if (!requireProfileLogin('打卡')) return;
     try {
       await api.checkin(this.data.id);
       wx.showToast({ title: '打卡成功！', icon: 'success' });
@@ -99,6 +121,7 @@ Page({
   async submitComment() {
     const content = this.data.commentInput.trim();
     if (!content) return;
+    if (!requireProfileLogin('发表评论')) return;
 
     try {
       await api.addComment(this.data.id, content);

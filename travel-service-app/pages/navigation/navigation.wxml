@@ -1,0 +1,24 @@
+<navigation-bar title="导航" back="{{true}}" color="#1f2937" background="#fff"></navigation-bar>
+
+<view class="nav-page">
+  <map
+    class="nav-map"
+    latitude="{{latitude}}"
+    longitude="{{longitude}}"
+    scale="{{scale}}"
+    markers="{{markers}}"
+    show-location
+  ></map>
+
+  <view class="destination-card">
+    <view class="destination-main">
+      <text class="destination-name">{{target.name || '目的地'}}</text>
+      <text class="destination-address">{{target.address || '暂无详细地址'}}</text>
+      <text wx:if="{{isDevtools}}" class="devtools-tip">开发者工具中显示地图预览，完整路线导航请用真机预览。</text>
+    </view>
+    <view class="destination-actions">
+      <button class="secondary-btn" bindtap="copyTarget">复制地址</button>
+      <button class="primary-btn" bindtap="openNativeNavigation">{{isDevtools ? '真机导航' : '打开导航'}}</button>
+    </view>
+  </view>
+</view>

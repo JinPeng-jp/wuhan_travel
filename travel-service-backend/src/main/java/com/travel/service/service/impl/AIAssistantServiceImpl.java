@@ -29,7 +29,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -39,6 +42,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 
 @Service
 @RequiredArgsConstructor
@@ -48,6 +52,8 @@ public class AIAssistantServiceImpl implements AIAssistantService {
     private static final int MAX_CONTEXT_ITEMS = 8;
     private static final int MAX_HISTORY_ITEMS = 10;
     private static final String MODEL_FALLBACK = "local-travel-assistant";
+    private static final ZoneId APP_ZONE = ZoneId.of("Asia/Shanghai");
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy年M月d日");
 
     private final AIConversationMapper conversationMapper;
     private final AIMessageMapper messageMapper;
@@ -189,7 +195,7 @@ public class AIAssistantServiceImpl implements AIAssistantService {
             if (isGenericTerm(term) && hasHighConfidenceSource(found)) {
                 continue;
             }
-            for (AIKnowledgeDoc doc : knowledgeDocMapper.searchForAi(term, 3)) {
+            for (AIKnowledgeDoc doc : safeSearch("knowledge", () -> knowledgeDocMapper.searchForAi(term, 3))) {
                 AskResponseVO.SourceItem item = source("FAQ".equals(doc.getDocType()) ? "faq" : doc.getDocType().toLowerCase(Locale.ROOT),
                         doc.getRefId() != null ? doc.getRefId() : doc.getId(),
                         doc.getTitle(),
@@ -198,19 +204,19 @@ public class AIAssistantServiceImpl implements AIAssistantService {
                         null);
                 addSource(found, item, scoreSource(question, term, item));
             }
-            for (PoiSpot poi : poiSpotMapper.searchForAi(term, 4)) {
+            for (PoiSpot poi : safeSearch("poi", () -> poiSpotMapper.searchForAi(term, 4))) {
                 AskResponseVO.SourceItem item = source("poi", poi.getId(), poi.getName(), poi.getCategoryName(),
                         joinNonBlank(poi.getShortIntro(), poi.getShortAddress(), poi.getPriceLabel(), poi.getPlayTime()),
                         "/pages/poi-detail/poi-detail?id=" + poi.getId());
                 addSource(found, item, scoreSource(question, term, item));
             }
-            for (Activity activity : activityMapper.searchForAi(term, 3)) {
+            for (Activity activity : safeSearch("activity", () -> activityMapper.searchForAi(term, 3))) {
                 AskResponseVO.SourceItem item = source("activity", activity.getId(), activity.getTitle(), activity.getVenueName(),
                         joinNonBlank(activity.getDescription(), activity.getFeeHint(), activity.getTrafficTip()),
                         "/pages/activity-detail/activity-detail?id=" + activity.getId());
                 addSource(found, item, scoreSource(question, term, item));
             }
-            for (Strategy strategy : strategyMapper.searchForAi(term, 3)) {
+            for (Strategy strategy : safeSearch("strategy", () -> strategyMapper.searchForAi(term, 3))) {
                 AskResponseVO.SourceItem item = source("strategy", strategy.getId(), strategy.getTitle(), strategy.getTag(),
                         joinNonBlank(strategy.getSummary(), strategy.getContent()),
                         "/pages/strategy-detail/strategy-detail?id=" + strategy.getId());
@@ -222,7 +228,7 @@ public class AIAssistantServiceImpl implements AIAssistantService {
         }
 
         if (found.isEmpty() && shouldUseDiscoveryFallback(question)) {
-            for (PoiSpot poi : poiSpotMapper.searchForAi(null, 4)) {
+            for (PoiSpot poi : safeSearch("poi-discovery", () -> poiSpotMapper.searchForAi(null, 4))) {
                 AskResponseVO.SourceItem item = source("poi", poi.getId(), poi.getName(), poi.getCategoryName(),
                         joinNonBlank(poi.getShortIntro(), poi.getShortAddress(), poi.getPriceLabel(), poi.getPlayTime()),
                         "/pages/poi-detail/poi-detail?id=" + poi.getId());
@@ -236,6 +242,16 @@ public class AIAssistantServiceImpl implements AIAssistantService {
                 .map(RankedSource::item)
                 .limit(MAX_CONTEXT_ITEMS)
                 .toList();
+    }
+
+    private <T> List<T> safeSearch(String sourceName, Supplier<List<T>> supplier) {
+        try {
+            List<T> rows = supplier.get();
+            return rows == null ? List.of() : rows;
+        } catch (RuntimeException e) {
+            log.warn("AI source search skipped: {}", sourceName, e);
+            return List.of();
+        }
     }
 
     private Set<String> extractSearchTerms(String question) {
@@ -331,6 +347,10 @@ public class AIAssistantServiceImpl implements AIAssistantService {
     }
 
     private String generateAnswer(String question, List<AIMessage> history, List<AskResponseVO.SourceItem> sources) {
+        String realtimeAnswer = answerRealtimeQuestion(question);
+        if (realtimeAnswer != null) {
+            return realtimeAnswer;
+        }
         if (openAIProperties.isEnabled() && !openAIProperties.getApiKey().isBlank()) {
             return callOpenAICompatible(question, history, sources);
         }
@@ -339,6 +359,29 @@ public class AIAssistantServiceImpl implements AIAssistantService {
         }
         log.info("No LLM provider configured, using local travel assistant fallback");
         return generateLocalAnswer(question, sources);
+    }
+
+    private String answerRealtimeQuestion(String question) {
+        boolean asksDate = containsAny(question, List.of("今天的日期", "今天日期", "今天几号", "今天是几号", "今天星期", "今天是什么日子",
+                "当前日期", "现在日期", "日期是什么", "几月几日", "星期几"));
+        boolean asksWeather = containsAny(question, List.of("天气", "气温", "温度", "下雨吗", "会不会下雨", "会下雨", "热不热", "冷不冷", "穿什么"))
+                && containsAny(question, List.of("武汉", "今天", "现在", "当前", "实时", "此刻", "明天", "本周", "最近", "这几天"));
+        if (!asksDate && !asksWeather) {
+            return null;
+        }
+
+        StringBuilder answer = new StringBuilder();
+        if (asksDate) {
+            answer.append("今天是").append(today().format(DATE_FORMATTER)).append("。");
+        }
+        if (asksWeather) {
+            if (answer.length() > 0) {
+                answer.append("\n\n");
+            }
+            answer.append("我目前没有接入实时天气接口，不能直接判断武汉此刻的天气，也不会用旧数据猜测。建议出行前查看手机天气、中国天气网或气象部门实时预报。");
+            answer.append("\n\n如果天气晴好，可以优先安排东湖、江滩、黄鹤楼这类户外点位；如果下雨或降温，建议把湖北省博物馆、武汉美术馆、商圈、剧场等室内行程放到前面。你也可以把实时天气发给我，我再帮你调整路线。");
+        }
+        return answer.toString();
     }
 
     @SuppressWarnings("unchecked")
@@ -417,14 +460,17 @@ public class AIAssistantServiceImpl implements AIAssistantService {
     }
 
     private String buildSystemPrompt() {
+        String currentDate = today().format(DATE_FORMATTER);
         return """
+                当前日期：%s（Asia/Shanghai）。
                 你是武汉文旅小程序里的 AI 智能问答助手。回答要求：
                 1. 使用简体中文，语气自然、明确、亲切。
                 2. 优先依据“本地知识上下文”回答；不确定的信息要说明需要以官方当天公告为准。
                 3. 尽量给出可执行建议，例如路线顺序、适合人群、预计耗时、注意事项。
                 4. 不要编造门票、开放时间、交通管制、活动日期等高时效信息。
                 5. 回答控制在 3 到 6 段，必要时用编号。
-                """;
+                6. 遇到今天、明天、本周、天气、开放时间、活动状态等实时问题时，必须使用上面的当前日期；没有实时数据时要明确说明无法实时确认，并给出可替代的出行建议。
+                """.formatted(currentDate);
     }
 
     private String buildContextBlock(List<AskResponseVO.SourceItem> sources) {
@@ -554,5 +600,16 @@ public class AIAssistantServiceImpl implements AIAssistantService {
 
     private boolean notBlank(String value) {
         return value != null && !value.isBlank();
+    }
+
+    private boolean containsAny(String text, List<String> keywords) {
+        if (text == null || text.isBlank()) {
+            return false;
+        }
+        return keywords.stream().anyMatch(text::contains);
+    }
+
+    private LocalDate today() {
+        return LocalDate.now(APP_ZONE);
     }
 }

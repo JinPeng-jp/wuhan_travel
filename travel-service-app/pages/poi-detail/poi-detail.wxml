@@ -56,6 +56,10 @@
 </scroll-view>
 
 <view class="bottom-action-bar">
+  <view class="bar-action nav-action" bindtap="onOpenMap">
+    <text class="action-icon nav-ico">↗</text>
+    <text class="action-label">导航</text>
+  </view>
   <view class="bar-action checkin-action {{detail.checkedInToday ? 'is-active' : ''}}" bindtap="handleCheckin">
     <text class="action-icon flag-ico">🚩</text>
     <text class="action-label">{{detail.checkedInToday ? '已打卡' : '打卡'}}</text>

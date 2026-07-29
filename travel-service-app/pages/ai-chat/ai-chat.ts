@@ -58,6 +58,15 @@ const questionGroups = [
   }
 ];
 
+const ENTER_SUBMIT_LOCK_MS = 260;
+const AI_PENDING_QUESTION_KEY = 'aiPendingQuestion';
+let enterSendLocked = false;
+let enterSubmitSnapshot = '';
+
+function stripTrailingEnter(value: string) {
+  return value.replace(/\r?\n$/, '');
+}
+
 Page({
   data: {
     messages: [] as Message[],
@@ -78,6 +87,7 @@ Page({
   onLoad() {
     this.loadQuickQuestions();
     this.loadConversations();
+    this.consumePendingQuestion();
   },
 
   onShow() {
@@ -85,6 +95,19 @@ Page({
       this.getTabBar().setData({ selected: 2, hidden: false });
     }
     this.loadConversations();
+    this.consumePendingQuestion();
+  },
+
+  consumePendingQuestion() {
+    const pending = String(wx.getStorageSync(AI_PENDING_QUESTION_KEY) || '').trim();
+    if (!pending || this.data.loading) return;
+    wx.removeStorageSync(AI_PENDING_QUESTION_KEY);
+    this.setData({
+      inputValue: pending,
+      canSend: true,
+      historyOpen: false,
+    });
+    this.sendMessage();
   },
 
   async loadQuickQuestions() {
@@ -111,10 +134,40 @@ Page({
 
   onInput(e: WechatMiniprogram.Input) {
     const value = e.detail.value || '';
+    if (enterSendLocked && stripTrailingEnter(value).trim() === enterSubmitSnapshot.trim()) {
+      this.setData({
+        inputValue: '',
+        canSend: false
+      });
+      return;
+    }
     this.setData({
       inputValue: value,
       canSend: !!value.trim()
     });
+  },
+
+  onInputKeydown(e: any) {
+    const detail = e?.detail || {};
+    const keyCode = Number(detail.keyCode || detail.which || e?.keyCode || e?.which || 0);
+    const key = detail.key || detail.code || e?.key || e?.code;
+    const isEnter = keyCode === 13 || key === 'Enter' || key === 'NumpadEnter';
+    const isShiftEnter = !!(detail.shiftKey || e?.shiftKey);
+    if (!isEnter || isShiftEnter) {
+      return true;
+    }
+
+    if (enterSendLocked) {
+      return false;
+    }
+    enterSendLocked = true;
+    enterSubmitSnapshot = this.data.inputValue;
+    this.sendMessage();
+    setTimeout(() => {
+      enterSendLocked = false;
+      enterSubmitSnapshot = '';
+    }, ENTER_SUBMIT_LOCK_MS);
+    return false;
   },
 
   useQuickQuestion(e: WechatMiniprogram.TouchEvent) {
@@ -125,7 +178,7 @@ Page({
   },
 
   async sendMessage() {
-    const question = this.data.inputValue.trim();
+    const question = this.data.inputValue.replace(/\r\n/g, '\n').trim();
     if (!question || this.data.loading) return;
     const isFirstQuestionInChat = !this.data.conversationId && this.data.messages.length === 0;
 

@@ -1,0 +1,72 @@
+<navigation-bar title="行程规划" back="{{true}}" color="#1f2937" background="#fff"></navigation-bar>
+
+<scroll-view scroll-y class="trip-page">
+  <view class="trip-hero">
+    <text class="hero-kicker">武汉路线助手</text>
+    <text class="hero-title">选择天数和偏好，生成可调整的行程单</text>
+    <text class="hero-desc">先给出一版顺路路线，再交给 AI 补充交通、用餐和避坑提醒。</text>
+  </view>
+
+  <view class="control-section">
+    <view class="section-title">出行时长</view>
+    <view class="chip-row">
+      <view
+        wx:for="{{durationOptions}}"
+        wx:key="key"
+        class="option-chip {{duration === item.key ? 'is-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onDurationTap"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="control-section">
+    <view class="section-title">偏好</view>
+    <view class="chip-row chip-row-wrap">
+      <view
+        wx:for="{{themeOptions}}"
+        wx:key="key"
+        class="option-chip {{theme === item.key ? 'is-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onThemeTap"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="action-row">
+    <button class="secondary-btn" bindtap="regeneratePlan" loading="{{loading}}">换一版</button>
+    <button class="secondary-btn" bindtap="savePlan" disabled="{{!planDays.length}}">保存</button>
+    <button class="primary-btn" bindtap="askAI" disabled="{{!planDays.length}}">让 AI 优化</button>
+  </view>
+
+  <text wx:if="{{savedAt}}" class="saved-line">{{savedAt}}</text>
+
+  <view wx:if="{{loading && !loaded}}" class="state-block">正在生成行程...</view>
+
+  <view wx:elif="{{planDays.length}}" class="plan-list">
+    <view class="plan-day" wx:for="{{planDays}}" wx:key="day">
+      <view class="day-head">
+        <text class="day-title">{{item.title}}</text>
+        <text class="day-summary">{{item.summary}}</text>
+      </view>
+      <view class="stop-list">
+        <view class="stop-card" wx:for="{{item.stops}}" wx:for-item="stop" wx:key="key">
+          <view class="stop-time">{{stop.timeLabel}}</view>
+          <image wx:if="{{stop.cover}}" class="stop-cover" src="{{stop.cover}}" mode="aspectFill" bindtap="openStop" data-url="{{stop.url}}" />
+          <view wx:else class="stop-cover stop-cover-empty" bindtap="openStop" data-url="{{stop.url}}">武汉</view>
+          <view class="stop-body" bindtap="openStop" data-url="{{stop.url}}">
+            <view class="stop-title-row">
+              <text class="stop-title">{{stop.name}}</text>
+              <text class="stop-kind">{{stop.kind === 'SCENIC' ? '景区' : '玩乐'}}</text>
+            </view>
+            <text class="stop-desc">{{stop.desc || stop.location || '点击查看详情'}}</text>
+            <text class="stop-hint">{{stop.stayHint}}</text>
+          </view>
+          <view class="map-btn" data-key="{{stop.key}}" bindtap="openStopMap">导航</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="state-block">暂无可生成的路线，请确认后端数据已启动</view>
+</scroll-view>

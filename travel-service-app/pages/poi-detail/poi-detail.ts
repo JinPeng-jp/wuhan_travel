@@ -3,6 +3,8 @@ import { trackDetailPageView } from '../../utils/trackDetailView';
 import { formatDisplayTime } from '../../utils/datetime';
 import { resolveMediaUrl } from '../../utils/media';
 import { buildPoiImageUrls } from '../../utils/poiMedia';
+import { requireProfileLogin } from '../../utils/auth';
+import { openNavigation } from '../../utils/navigation';
 
 Page({
   data: {
@@ -73,7 +75,26 @@ Page({
     }
   },
 
+  onOpenMap() {
+    const detail = this.data.detail || {};
+    const latitude = Number(detail.latitude ?? detail.lat);
+    const longitude = Number(detail.longitude ?? detail.lng);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || (Math.abs(latitude) < 1e-6 && Math.abs(longitude) < 1e-6)) {
+      wx.showToast({ title: '暂无精确坐标', icon: 'none' });
+      return;
+    }
+
+    openNavigation({
+      latitude,
+      longitude,
+      name: detail.name || '目的地',
+      address: detail.location || detail.shortAddress || detail.short_address || '',
+      scale: 16,
+    });
+  },
+
   async handleFavorite() {
+    if (!requireProfileLogin('收藏地点')) return;
     try {
       await api.togglePoiFavorite(this.data.id);
       const detail = await api.getPoiDetail(this.data.id);
@@ -93,6 +114,7 @@ Page({
   },
 
   async handleCheckin() {
+    if (!requireProfileLogin('打卡')) return;
     try {
       await api.poiCheckin(this.data.id);
       wx.showToast({ title: '打卡成功！', icon: 'success' });
@@ -109,6 +131,7 @@ Page({
   async submitComment() {
     const content = this.data.commentInput.trim();
     if (!content) return;
+    if (!requireProfileLogin('发表评论')) return;
     try {
       await api.addCommentPoi(this.data.id, content);
       this.setData({ commentInput: '' });

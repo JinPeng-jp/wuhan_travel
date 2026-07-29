@@ -19,9 +19,23 @@ const HOT_MARKER_BASE = 900_000_000;
 
 type LegendItem = { code: string; label: string; tint: string; count: number };
 
+type MapMarker = {
+  id: number;
+  latitude: number;
+  longitude: number;
+  iconPath?: string;
+  title?: string;
+  width?: number;
+  height?: number;
+  zIndex?: number;
+  anchor?: { x: number; y: number };
+  callout?: Record<string, unknown>;
+  label?: Record<string, unknown>;
+};
+
 type MarkerSource = {
   layerCode: string;
-  marker: WechatMiniprogram.MapMarker;
+  marker: MapMarker;
 };
 
 type MarkerRegistry = Record<number, { kind: 'poi' | 'scenic'; id: number }>;
@@ -152,7 +166,7 @@ Page({
     latitude: DEFAULT_LAT,
     longitude: DEFAULT_LNG,
     scale: 12,
-    markers: [] as WechatMiniprogram.MapMarker[],
+    markers: [] as MapMarker[],
     legend: [] as LegendItem[],
     /** 单选：ALL 展示全部；否则仅展示对应品类 */
     activeLayer: 'ALL' as string,

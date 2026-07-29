@@ -1,0 +1,86 @@
+<navigation-bar title="搜索" back="{{true}}" color="#1f2937" background="#fff"></navigation-bar>
+
+<view class="search-page">
+  <view class="search-head">
+    <view class="search-box">
+      <text class="search-icon">⌕</text>
+      <input
+        class="search-input"
+        type="text"
+        value="{{query}}"
+        focus="{{true}}"
+        placeholder="搜索景点、活动、攻略、美食"
+        confirm-type="search"
+        bindinput="onQueryInput"
+        bindconfirm="onSearchConfirm" />
+      <text wx:if="{{query}}" class="clear-btn" bindtap="onClear">×</text>
+      <button class="search-submit" bindtap="onSearchConfirm">搜索</button>
+    </view>
+
+    <view wx:if="{{!query && history.length}}" class="history-block">
+      <view class="history-head">
+        <text class="history-title">最近搜索</text>
+        <text class="history-clear" bindtap="onClearHistory">清空</text>
+      </view>
+      <view class="history-list">
+        <text
+          class="history-chip"
+          wx:for="{{history}}"
+          wx:key="*this"
+          data-keyword="{{item}}"
+          bindtap="onHistoryTap"
+        >{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tabs">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="tab {{activeType === item.key ? 'is-active' : ''}}"
+      data-type="{{item.key}}"
+      bindtap="onTabTap"
+    >
+      <text>{{item.label}}</text>
+      <text class="tab-count">{{item.count}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading && !sourceReady}}" class="state-block">
+    <text class="state-title">正在整理武汉内容...</text>
+  </view>
+
+  <view wx:elif="{{displayItems.length}}" class="result-list">
+    <view class="result-summary">
+      <text>{{query ? '搜索结果' : '推荐内容'}}</text>
+      <text class="summary-count">{{displayItems.length}} 条</text>
+    </view>
+    <view
+      class="result-card"
+      wx:for="{{displayItems}}"
+      wx:key="key"
+      data-url="{{item.url}}"
+      bindtap="onItemTap"
+    >
+      <image wx:if="{{item.cover}}" class="result-cover" src="{{item.cover}}" mode="aspectFill" />
+      <view wx:else class="result-cover result-cover-empty">
+        <text>{{item.typeLabel}}</text>
+      </view>
+      <view class="result-body">
+        <view class="result-title-row">
+          <text class="type-pill">{{item.typeLabel}}</text>
+          <text class="result-title">{{item.title}}</text>
+        </view>
+        <text class="result-subtitle">{{item.subtitle || '暂无简介'}}</text>
+        <text wx:if="{{item.meta}}" class="result-meta">{{item.meta}}</text>
+      </view>
+      <text class="result-arrow">›</text>
+    </view>
+  </view>
+
+  <view wx:else class="state-block">
+    <text class="state-title">{{query ? '没有找到相关内容' : '输入关键词开始搜索'}}</text>
+    <text class="state-sub">可以试试“黄鹤楼”“东湖”“美食”“亲子”等关键词</text>
+  </view>
+</view>

@@ -55,6 +55,10 @@
 
 <!-- 底部操作栏：打卡 / 收藏 未操作与已操作样式区分（文案：x人收藏） -->
 <view class="bottom-action-bar">
+  <view class="bar-action nav-action" bindtap="onOpenMap">
+    <text class="action-icon nav-ico">↗</text>
+    <text class="action-label">导航</text>
+  </view>
   <view class="bar-action checkin-action {{scenic.checkedInToday ? 'is-active' : ''}}" bindtap="handleCheckin">
     <text class="action-icon flag-ico">🚩</text>
     <text class="action-label">{{scenic.checkedInToday ? '已打卡' : '打卡'}}</text>

@@ -51,40 +51,53 @@
     </view>
   </scroll-view>
 
-  <!-- 登录弹层：chooseAvatar + nickname，仅此处使用微信填写能力 -->
+  <!-- 登录弹层：头像和昵称直接使用微信原生填写能力 -->
   <view wx:if="{{showLoginPanel}}" class="login-mask" bindtap="closeLoginPanel" catchtouchmove="noop">
     <view class="login-sheet" catchtap="noop">
       <view class="login-sheet-title">用户登录</view>
-      <view class="login-sheet-sub">请选择头像并填写昵称（可选用微信昵称）</view>
+      <view class="login-sheet-sub">点击头像选择图片，昵称可同步微信昵称或手动输入</view>
 
-      <button class="login-sheet-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseWechatAvatar">
-        <image
-          wx:if="{{loginPreviewAvatar}}"
-          class="login-sheet-avatar-img"
-          src="{{loginPreviewAvatar}}"
-          mode="aspectFill"
-        />
-        <view wx:else class="login-sheet-avatar-placeholder">
-          <text>点击选择头像</text>
-        </view>
-      </button>
-
-      <!-- type=nickname 用「微信昵称」时，bindinput 可能不同步；按官方建议用 form 提交收集 -->
       <form bindsubmit="onLoginFormSubmit">
-        <view class="nickname-row login-nickname-row">
+        <view class="profile-field-title">头像</view>
+        <view class="avatar-picker-wrap">
+          <button
+            class="login-sheet-avatar-preview avatar-picker-button"
+            open-type="chooseAvatar"
+            bindchooseavatar="onChooseWechatAvatar"
+            binderror="onWechatProfileError"
+          >
+            <image
+              wx:if="{{loginPreviewAvatar}}"
+              class="login-sheet-avatar-img"
+              src="{{loginPreviewAvatar}}"
+              mode="aspectFill"
+            />
+            <view wx:else class="login-sheet-avatar-placeholder">
+              <text>点击选择</text>
+            </view>
+          </button>
+          <view class="profile-source-text">{{avatarSourceLabel || '点击头像选择微信头像或相册图片'}}</view>
+        </view>
+
+        <view class="profile-field-title">昵称</view>
+        <label class="nickname-row login-nickname-row" for="loginNicknameInput" bindtap="focusNicknameInput">
           <text class="nickname-label">昵称</text>
           <input
+            id="loginNicknameInput"
             class="nickname-input"
             name="nickname"
             type="nickname"
-            placeholder="请输入或选用微信昵称"
+            value="{{draftNickname}}"
+            placeholder="点击同步微信昵称，也可手动输入"
+            focus="{{nicknameInputFocus}}"
             bindinput="onNicknameInput"
+            bindfocus="onNicknameFocus"
             bindblur="onNicknameBlur"
             adjust-position="{{true}}"
             cursor-spacing="120"
           />
-        </view>
-        <button class="login-submit-btn" form-type="submit">登录</button>
+        </label>
+        <button class="login-submit-btn" form-type="submit" loading="{{isUploadingAvatar}}" disabled="{{isUploadingAvatar}}">登录</button>
       </form>
       <button class="login-cancel-btn" bindtap="closeLoginPanel">取消</button>
     </view>

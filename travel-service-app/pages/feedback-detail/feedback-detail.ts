@@ -6,6 +6,12 @@ const STORAGE_WX_LOGIN = 'wxProfileLogin';
 
 let detailPollTimer: ReturnType<typeof setInterval> | null = null;
 
+type FeedbackRow = Record<string, any>;
+type FeedbackDetailResponse = FeedbackRow & {
+  feedback?: FeedbackRow;
+  messages?: any[];
+};
+
 function labelForKind(kind: string) {
   if (kind === 'COMPLAINT') return '您的投诉';
   if (kind === 'ADMIN_REPLY') return '官方回复';
@@ -27,7 +33,7 @@ function panelClassForKind(kind: string) {
 Page({
   data: {
     id: 0,
-    row: null,
+    row: null as FeedbackRow | null,
     timeline: [] as any[],
     hasAdminReply: false,
     steps: [] as any[],
@@ -126,11 +132,9 @@ Page({
       this.setData({ loading: true });
     }
     try {
-      const raw = (await api.getFeedbackDetail(this.data.id)) as {
-        feedback?: Record<string, any>;
-        messages?: any[];
-      };
-      const row = raw.feedback || raw;
+      const raw = (await api.getFeedbackDetail(this.data.id)) as FeedbackDetailResponse;
+      const rawObj = raw && typeof raw === 'object' ? raw : {};
+      const row = (rawObj.feedback && typeof rawObj.feedback === 'object' ? rawObj.feedback : rawObj) as FeedbackRow;
       const messages = Array.isArray(raw.messages) ? raw.messages : [];
       const hasAdminReply = messages.some((m: any) => m.kind === 'ADMIN_REPLY');
       const timeline = messages.map((m: any, i: number) => ({

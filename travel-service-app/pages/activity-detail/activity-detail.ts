@@ -2,6 +2,7 @@ import api from '../../services/api';
 import { trackDetailPageView } from '../../utils/trackDetailView';
 import { resolveMediaUrl } from '../../utils/media';
 import { weekLabelCn } from '../../utils/activityUi';
+import { openNavigation } from '../../utils/navigation';
 
 Page({
   data: {
@@ -57,7 +58,7 @@ Page({
       wx.showToast({ title: '暂无精确坐标', icon: 'none' });
       return;
     }
-    wx.openLocation({
+    openNavigation({
       latitude: lat,
       longitude: lng,
       name: d.venueName || '活动地点',

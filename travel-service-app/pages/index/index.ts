@@ -192,6 +192,14 @@ Page({
     wx.navigateTo({ url: '/pages/category-scenic/category-scenic' });
   },
 
+  onSearchTap() {
+    wx.navigateTo({ url: '/pages/search/search' });
+  },
+
+  onTripPlannerTap() {
+    wx.navigateTo({ url: '/pages/trip-planner/trip-planner' });
+  },
+
   onCategoryTap(e: any) {
     const code = e.currentTarget.dataset.code as string;
     if (code === 'SCENIC') {

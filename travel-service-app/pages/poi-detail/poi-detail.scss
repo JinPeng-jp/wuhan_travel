@@ -161,6 +161,11 @@
   white-space: nowrap;
 }
 
+.nav-action .nav-ico,
+.nav-action .action-label {
+  color: #1989fa;
+}
+
 .checkin-action:not(.is-active) .flag-ico {
   opacity: 0.88;
 }

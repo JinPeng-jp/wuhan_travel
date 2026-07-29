@@ -1,6 +1,9 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/search/search",
+    "pages/trip-planner/trip-planner",
+    "pages/navigation/navigation",
     "pages/hot-recommend-list/hot-recommend-list",
     "pages/activity-calendar/activity-calendar",
     "pages/activity-detail/activity-detail",

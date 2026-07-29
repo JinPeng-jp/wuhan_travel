@@ -1,14 +1,14 @@
-# 复制本文件为 application-local.yml 后填写真实值（application-local.yml 已被 .gitignore 忽略）
-#
-# 方式一（推荐）：本文件 + 同名键覆盖 application.yml
-# 方式二：使用环境变量 MYSQL_PASSWORD、ALIYUN_OSS_*、ADMIN_JWT_SECRET 等
-
+# Copy this file to application-local.yml and fill in local/private values.
+# application-local.yml is ignored by Git.
+# You can also provide MYSQL_PASSWORD, ALIYUN_OSS_*, ADMIN_JWT_SECRET, and related values through environment variables.
 spring:
   datasource:
     password: CHANGEME
 
 aliyun:
   oss:
+    enabled: false
+    endpoint: oss-cn-beijing.aliyuncs.com
     bucket: your-bucket
     public-base-url: https://your-bucket.oss-cn-xxx.aliyuncs.com
     access-key-id: CHANGEME
@@ -16,6 +16,12 @@ aliyun:
 
 admin:
   jwt:
-    secret: "至少32字符的随机串"
+    secret: "change-me-to-a-random-string-at-least-32-chars"
   bootstrap:
     password: CHANGEME
+
+openai:
+  enabled: false
+  api-key: CHANGEME
+  base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+  model: qwen-turbo

@@ -1,11 +1,11 @@
 spring:
   application:
     name: travel-service
-  # 若存在 application-local.yml 则合并，且后者覆盖同名项；文件不存在也不报错
+  # Import local overrides when application-local.yml exists.
   config:
     import: optional:classpath:application-local.yml
   datasource:
-    url: jdbc:mysql://localhost:3306/travel_db?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3306/travel_db?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
     username: ${MYSQL_USERNAME:root}
     password: ${MYSQL_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -27,7 +27,7 @@ server:
 upload:
   path: uploads/avatars
 
-# OSS：密钥请放在 application-local.yml 或环境变量中，勿在此文件写明文
+# OSS credentials should be provided by application-local.yml or environment variables.
 aliyun:
   oss:
     enabled: ${ALIYUN_OSS_ENABLED:true}
@@ -40,7 +40,7 @@ aliyun:
 api:
   base-url: http://localhost:8080/api
 
-# 管理端 JWT / 初始化账号：敏感值请用 application-local.yml 或环境变量覆盖
+# Admin JWT and bootstrap credentials.
 admin:
   jwt:
     secret: ${ADMIN_JWT_SECRET:}
@@ -49,9 +49,9 @@ admin:
     enabled: true
     username: ${ADMIN_BOOTSTRAP_USERNAME:admin}
     password: ${ADMIN_BOOTSTRAP_PASSWORD:}
-    display-name: ${ADMIN_BOOTSTRAP_DISPLAY_NAME:系统管理员}
+    display-name: ${ADMIN_BOOTSTRAP_DISPLAY_NAME:System Admin}
 
-# AI 助手配置（支持 OpenAI 兼容接口 / DashScope 兼容模式）
+# AI assistant config. The default endpoint is DashScope OpenAI-compatible mode.
 openai:
   enabled: ${OPENAI_ENABLED:true}
   api-key: ${OPENAI_API_KEY:}
